@@ -120,7 +120,7 @@ overrides:
   # vulnerable >=3.0.0 <8.1.0; fixed in 8.1.0. Exact pin; cannot resolve to 9.x.
   "css-what@>=3.0.0 <8.1.0": "8.1.0"
 allowBuilds:
-  "@mendable/firecrawl-rs": true
+  "@mendable/webcrawl-rs": true
   bigint-buffer: true
   # Optional native accelerator for fast-crc32c (pulled in by
   # @google-cloud/bigtable); the pure-JS fallback is fine for our payload

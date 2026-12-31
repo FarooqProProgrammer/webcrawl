@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /** A provider the run would have used but skipped because its data terms are not accepted. */
 final class AgentSkippedProvider

@@ -793,7 +793,7 @@ describe("request-schemas", () => {
       // Search: skips rules when scrapeOptions is omitted, runs rules when provided
       const kindsBeforeSearchNoScrape = observedKinds.length;
       const searchNoScrape = schemas.search.safeParse({
-        query: "firecrawl",
+        query: "webcrawl",
         searchOnlyTag: "s1",
       });
       expect(searchNoScrape.success).toBe(true);
@@ -803,7 +803,7 @@ describe("request-schemas", () => {
       }
 
       const searchWithScrape = schemas.search.safeParse({
-        query: "firecrawl",
+        query: "webcrawl",
         scrapeOptions: {
           formats: ["markdown", "customMetric"],
           timeout: 30_000,

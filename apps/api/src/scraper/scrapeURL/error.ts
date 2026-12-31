@@ -325,7 +325,7 @@ export class SiteError extends TransportableError {
     const errorExplanations = new Map<string, string>([
       [
         "ERR_TUNNEL_CONNECTION_FAILED",
-        "Firecrawl encountered an internal proxy error while establishing the tunnel.",
+        "Webcrawl encountered an internal proxy error while establishing the tunnel.",
       ],
       [
         "ERR_TIMED_OUT",
@@ -349,7 +349,7 @@ export class SiteError extends TransportableError {
       ],
       [
         "ERR_PROXY_CONNECTION_FAILED",
-        "Firecrawl encountered an internal proxy error while connecting to the proxy.",
+        "Webcrawl encountered an internal proxy error while connecting to the proxy.",
       ],
       [
         "ERR_CONNECTION_RESET",
@@ -368,7 +368,7 @@ export class SiteError extends TransportableError {
       "The website returned an error or could not be loaded properly.";
 
     const followUp = isProxyError
-      ? "This is an internal Firecrawl proxy error. Please retry or contact support."
+      ? "This is an internal Webcrawl proxy error. Please retry or contact support."
       : "Please verify the URL is correct and the website is accessible.";
 
     super(
@@ -559,8 +559,8 @@ export class UnsupportedFileError extends TransportableError {
     super(
       "SCRAPE_UNSUPPORTED_FILE_ERROR",
       reason.startsWith("File exceeds size limit")
-        ? `The file at this URL is too large for Firecrawl to process: ${reason}.`
-        : `The URL returned a file type that Firecrawl cannot process: ${reason}. Firecrawl supports HTML web pages, PDFs, and common document formats. Raster images (PNG, JPEG, JPEG 2000, TIFF, GIF, BMP, WebP, AVIF) are OCR'd when the parsers option includes "image" (the default), where image parsing is available. Other binary files like videos, executables, archives, and other image formats are not supported. If you expected this URL to return a web page, the server may be misconfigured or returning the wrong content type.`,
+        ? `The file at this URL is too large for Webcrawl to process: ${reason}.`
+        : `The URL returned a file type that Webcrawl cannot process: ${reason}. Webcrawl supports HTML web pages, PDFs, and common document formats. Raster images (PNG, JPEG, JPEG 2000, TIFF, GIF, BMP, WebP, AVIF) are OCR'd when the parsers option includes "image" (the default), where image parsing is available. Other binary files like videos, executables, archives, and other image formats are not supported. If you expected this URL to return a web page, the server may be misconfigured or returning the wrong content type.`,
     );
   }
 
@@ -774,7 +774,7 @@ export class NoCachedDataError extends TransportableError {
   constructor() {
     super(
       "SCRAPE_NO_CACHED_DATA",
-      "No cached data is available for this URL that meets your specified age requirements. This error occurs when you use the minAge parameter to request only cached data, but Firecrawl has no cached version of this URL (or no version within the specified age range). To resolve this, either remove the minAge parameter to allow a fresh scrape, or try again later after the URL has been scraped and cached.",
+      "No cached data is available for this URL that meets your specified age requirements. This error occurs when you use the minAge parameter to request only cached data, but Webcrawl has no cached version of this URL (or no version within the specified age range). To resolve this, either remove the minAge parameter to allow a fresh scrape, or try again later after the URL has been scraped and cached.",
     );
   }
 
@@ -830,7 +830,7 @@ export class ZDRViolationError extends TransportableError {
   constructor(public feature: string) {
     super(
       "SCRAPE_ZDR_VIOLATION_ERROR",
-      `The feature "${feature}" is not available when using Zero Data Retention (ZDR) mode. ZDR mode ensures that no scraped content is stored on Firecrawl servers, but this limits certain features that require data storage (such as the index engine, certain proxy modes, or advanced processing). To use this feature, you need to disable ZDR mode. Contact support@firecrawl.com if you need help.`,
+      `The feature "${feature}" is not available when using Zero Data Retention (ZDR) mode. ZDR mode ensures that no scraped content is stored on Webcrawl servers, but this limits certain features that require data storage (such as the index engine, certain proxy modes, or advanced processing). To use this feature, you need to disable ZDR mode. Contact support@webcrawl.com if you need help.`,
     );
   }
 
@@ -888,7 +888,7 @@ export class PDFPrefetchFailed extends TransportableError {
   ];
 
   constructor() {
-    const message = `Failed to prefetch the PDF file because the website's anti-bot protection blocked the initial download attempt. This typically happens when the PDF is protected by a CAPTCHA, login wall, or aggressive bot detection. Firecrawl tried to bypass the protection but was unsuccessful. ${messages().filePrefetchFailedContact()}`;
+    const message = `Failed to prefetch the PDF file because the website's anti-bot protection blocked the initial download attempt. This typically happens when the PDF is protected by a CAPTCHA, login wall, or aggressive bot detection. Webcrawl tried to bypass the protection but was unsuccessful. ${messages().filePrefetchFailedContact()}`;
 
     super("SCRAPE_PDF_PREFETCH_FAILED", message);
   }
@@ -973,7 +973,7 @@ export class DocumentPrefetchFailed extends TransportableError {
   ];
 
   constructor() {
-    const message = `Failed to prefetch the document file because the website's anti-bot protection blocked the initial download attempt. This typically happens when the document (DOCX, XLSX, etc.) is protected by a CAPTCHA, login wall, or aggressive bot detection. Firecrawl tried to bypass the protection but was unsuccessful. ${messages().filePrefetchFailedContact()}`;
+    const message = `Failed to prefetch the document file because the website's anti-bot protection blocked the initial download attempt. This typically happens when the document (DOCX, XLSX, etc.) is protected by a CAPTCHA, login wall, or aggressive bot detection. Webcrawl tried to bypass the protection but was unsuccessful. ${messages().filePrefetchFailedContact()}`;
 
     super("SCRAPE_DOCUMENT_PREFETCH_FAILED", message);
   }
@@ -1006,14 +1006,14 @@ export class AgentIndexOnlyError extends TransportableError {
   get httpResponseFields(): JsonObject {
     return {
       sponsor_status: "pending",
-      login_url: "https://firecrawl.dev/signin",
+      login_url: "https://webcrawl.dev/signin",
     };
   }
 
   constructor() {
     super(
       "AGENT_INDEX_ONLY",
-      "This page is not available in Firecrawl's index. Your API key was provisioned by an agent and the account has not yet been confirmed by the account holder. Until the account is confirmed, only pages already in Firecrawl's index can be served. Please ask the account holder to check their email and confirm the account to unlock full scraping capabilities, or visit https://firecrawl.dev/signin to claim the account.",
+      "This page is not available in Webcrawl's index. Your API key was provisioned by an agent and the account has not yet been confirmed by the account holder. Until the account is confirmed, only pages already in Webcrawl's index can be served. Please ask the account holder to check their email and confirm the account to unlock full scraping capabilities, or visit https://webcrawl.dev/signin to claim the account.",
     );
   }
 

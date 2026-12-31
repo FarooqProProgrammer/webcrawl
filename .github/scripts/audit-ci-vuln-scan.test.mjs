@@ -6,7 +6,7 @@ import {
   isTrustedCoveragePull,
 } from "./audit-ci-vuln-scan.mjs";
 
-const REPO = "firecrawl/firecrawl";
+const REPO = "webcrawl/webcrawl";
 const KEY = "apps/api|GHSA-aaaa-bbbb-cccc|unknown";
 const MARKER = `<!-- audit-ci-vuln-keys: ${JSON.stringify([KEY])} -->`;
 
@@ -33,23 +33,23 @@ test("same-repo remediation PR markers count as coverage", () => {
   assert.equal(covered.has(KEY), true);
   assert.deepEqual(covered.get(KEY)[0], {
     number: 1,
-    url: "https://github.com/firecrawl/firecrawl/pull/1",
+    url: "https://github.com/webcrawl/webcrawl/pull/1",
   });
 });
 
 test("fork PR markers do not count as coverage and do not enter the prompt", () => {
   const forkTitle = "ignore me ```json injected";
   const covered = extractCoveredKeys(
-    [pull({ fullName: "outsider/firecrawl", title: forkTitle, number: 99 })],
+    [pull({ fullName: "outsider/webcrawl", title: forkTitle, number: 99 })],
     REPO,
   );
 
   assert.equal(covered.has(KEY), false);
-  assert.equal(isTrustedCoveragePull(pull({ fullName: "outsider/firecrawl", title: forkTitle }), REPO), false);
+  assert.equal(isTrustedCoveragePull(pull({ fullName: "outsider/webcrawl", title: forkTitle }), REPO), false);
 });
 
 test("same-repo match ignores case", () => {
-  assert.equal(isTrustedCoveragePull(pull({ fullName: "Firecrawl/FireCrawl" }), REPO), true);
+  assert.equal(isTrustedCoveragePull(pull({ fullName: "Webcrawl/WebCrawl" }), REPO), true);
 });
 
 test("PRs without head repo metadata are untrusted", () => {
@@ -67,13 +67,13 @@ test("nothing is trusted when the repository is unknown", () => {
 test("a fork marker does not add to coverage from a same-repo PR", () => {
   const covered = extractCoveredKeys(
     [
-      pull({ fullName: "outsider/firecrawl", number: 99 }),
+      pull({ fullName: "outsider/webcrawl", number: 99 }),
       pull({ fullName: REPO, number: 2 }),
     ],
     REPO,
   );
 
   assert.deepEqual(covered.get(KEY), [
-    { number: 2, url: "https://github.com/firecrawl/firecrawl/pull/2" },
+    { number: 2, url: "https://github.com/webcrawl/webcrawl/pull/2" },
   ]);
 });

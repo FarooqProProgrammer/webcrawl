@@ -3,7 +3,7 @@ import { config } from "../../../../config";
 
 /**
  * In-process semaphore bounding concurrent native PDF extractions
- * (`processPdf` / `detectPdf` via @mendable/firecrawl-rs).
+ * (`processPdf` / `detectPdf` via @mendable/webcrawl-rs).
  *
  * Why this exists: those calls run on tokio's blocking thread pool, which is
  * unbounded — under bursty PDF load, a single pod could have many extractions

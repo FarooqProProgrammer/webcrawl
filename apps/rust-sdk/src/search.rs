@@ -1,4 +1,4 @@
-//! Search endpoint for Firecrawl API v2.
+//! Search endpoint for Webcrawl API v2.
 
 use serde::{Deserialize, Serialize};
 
@@ -8,7 +8,7 @@ use crate::types::{
     DiscoveredTool, Document, Format, SearchCategory, SearchResultImage, SearchResultNews,
     SearchResultWeb, SearchSource,
 };
-use crate::FirecrawlError;
+use crate::WebcrawlError;
 
 /// Search lane for `/v2/search`.
 #[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq, Eq)]
@@ -211,7 +211,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::{Client, SearchOptions, SearchSource};
+    /// use webcrawl::{Client, SearchOptions, SearchSource};
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -221,10 +221,10 @@ impl Client {
     ///     let results = client.search("rust programming", None).await?;
     ///     for result in results.data.web.unwrap_or_default() {
     ///         match result {
-    ///             firecrawl::SearchResultOrDocument::WebResult(r) => {
+    ///             webcrawl::SearchResultOrDocument::WebResult(r) => {
     ///                 println!("URL: {}", r.url);
     ///             }
-    ///             firecrawl::SearchResultOrDocument::Document(d) => {
+    ///             webcrawl::SearchResultOrDocument::Document(d) => {
     ///                 println!("Content: {:?}", d.markdown);
     ///             }
     ///         }
@@ -245,9 +245,9 @@ impl Client {
         &self,
         query: impl AsRef<str>,
         options: impl Into<Option<SearchOptions>>,
-    ) -> Result<SearchResponse, FirecrawlError> {
+    ) -> Result<SearchResponse, WebcrawlError> {
         if query.as_ref().trim().is_empty() {
-            return Err(FirecrawlError::Misuse("Query cannot be empty".into()));
+            return Err(WebcrawlError::Misuse("Query cannot be empty".into()));
         }
         let mut options = options.into().unwrap_or_default();
         if options
@@ -260,7 +260,7 @@ impl Client {
                     .any(|format| matches!(format, Format::Network(_)))
             })
         {
-            return Err(FirecrawlError::Misuse(
+            return Err(WebcrawlError::Misuse(
                 "The network format is not supported for search".into(),
             ));
         }
@@ -282,7 +282,7 @@ impl Client {
             .send()
             .await
             .map_err(|e| {
-                FirecrawlError::HttpError(format!("Searching for {:?}", query.as_ref()), e)
+                WebcrawlError::HttpError(format!("Searching for {:?}", query.as_ref()), e)
             })?;
 
         self.handle_response(response, "search").await
@@ -304,7 +304,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -323,7 +323,7 @@ impl Client {
         &self,
         query: impl AsRef<str>,
         limit: u32,
-    ) -> Result<Vec<Document>, FirecrawlError> {
+    ) -> Result<Vec<Document>, WebcrawlError> {
         let options = SearchOptions {
             limit: Some(limit),
             scrape_options: Some(ScrapeOptions::default()),
@@ -666,7 +666,7 @@ mod tests {
         let client = Client::new_selfhosted("http://127.0.0.1:9", Some("test_key")).unwrap();
         let result = client
             .search(
-                "firecrawl",
+                "webcrawl",
                 SearchOptions {
                     scrape_options: Some(ScrapeOptions {
                         formats: Some(vec![Format::Network(crate::NetworkFormatOptions {
@@ -680,8 +680,8 @@ mod tests {
             .await;
 
         assert!(
-            matches!(result, Err(FirecrawlError::Misuse(ref msg)) if msg.contains("network")),
-            "Expected FirecrawlError::Misuse for network format in search, got: {result:?}"
+            matches!(result, Err(WebcrawlError::Misuse(ref msg)) if msg.contains("network")),
+            "Expected WebcrawlError::Misuse for network format in search, got: {result:?}"
         );
     }
 }

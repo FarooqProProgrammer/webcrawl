@@ -110,7 +110,7 @@ async fn allowed_targets(
       // Names the guard treats as local ("localhost", "*.internal") are
       // refused before any lookup, the same as for a URL.
       let as_url = Url::parse(&format!("http://{name}:{port}/")).map_err(|_| {
-        Refused::policy(format!("'{name}' is not a host Firecrawl Local may reach"))
+        Refused::policy(format!("'{name}' is not a host Webcrawl Local may reach"))
       })?;
       guard::check_url(&as_url, policy).map_err(|e| Refused::policy(e.0))?;
       let resolved: Vec<SocketAddr> = tokio::net::lookup_host((name.as_str(), port))

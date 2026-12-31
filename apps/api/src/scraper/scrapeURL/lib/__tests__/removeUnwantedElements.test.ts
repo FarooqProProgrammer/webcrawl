@@ -10,7 +10,7 @@ const { mockTransformHtml, mockTransformHtmlChecked } = vi.hoisted(() => ({
     .mockRejectedValue(new Error("force cheerio fallback")),
 }));
 
-vi.mock("@mendable/firecrawl-rs", () => ({
+vi.mock("@mendable/webcrawl-rs", () => ({
   transformHtml: mockTransformHtml,
   transformHtmlChecked: mockTransformHtmlChecked,
 }));

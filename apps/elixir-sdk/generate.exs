@@ -1,20 +1,20 @@
 #!/usr/bin/env elixir
-# generate.exs — Auto-generates the Firecrawl Elixir SDK from the OpenAPI spec.
+# generate.exs — Auto-generates the Webcrawl Elixir SDK from the OpenAPI spec.
 #
 # Usage:
 #   mix run generate.exs                                    # fetch the latest spec
-#   FIRECRAWL_OPENAPI_SPEC=openapi.json mix run generate.exs  # offline, from the vendored copy
+#   WEBCRAWL_OPENAPI_SPEC=openapi.json mix run generate.exs  # offline, from the vendored copy
 #
 # This script:
-# 1. Fetches the Firecrawl v2 OpenAPI JSON spec
+# 1. Fetches the Webcrawl v2 OpenAPI JSON spec
 # 2. Parses all endpoints and generates Elixir wrapper functions with NimbleOptions validation
-# 3. If the code changed, writes lib/firecrawl.ex (keeping its HAND-WRITTEN region
+# 3. If the code changed, writes lib/webcrawl.ex (keeping its HAND-WRITTEN region
 #    verbatim) and saves the spec it came from as openapi.json
 # 4. Bumps the version in mix.exs if the generated code changed
 
-defmodule Firecrawl.Generator do
-  @openapi_url "https://raw.githubusercontent.com/firecrawl/firecrawl-docs/main/api-reference/v2-openapi.json"
-  @output_file "lib/firecrawl.ex"
+defmodule Webcrawl.Generator do
+  @openapi_url "https://raw.githubusercontent.com/webcrawl/webcrawl-docs/main/api-reference/v2-openapi.json"
+  @output_file "lib/webcrawl.ex"
   @spec_file "openapi.json"
   @mix_file "mix.exs"
 
@@ -26,7 +26,7 @@ defmodule Firecrawl.Generator do
     "getHistoricalTokenUsage"
   ])
 
-  # Routes implemented in the HAND-WRITTEN region of lib/firecrawl.ex, so a spec
+  # Routes implemented in the HAND-WRITTEN region of lib/webcrawl.ex, so a spec
   # entry for them never generates a second definition.
   @hand_written_routes MapSet.new([
     {"get", "/parse/formats"},
@@ -84,8 +84,8 @@ defmodule Firecrawl.Generator do
   defp fetch_spec do
     Application.ensure_all_started(:req)
 
-    # Set FIRECRAWL_OPENAPI_SPEC to a local file to generate without the network.
-    case System.get_env("FIRECRAWL_OPENAPI_SPEC") do
+    # Set WEBCRAWL_OPENAPI_SPEC to a local file to generate without the network.
+    case System.get_env("WEBCRAWL_OPENAPI_SPEC") do
       nil -> fetch_remote_spec()
       path -> {:ok, File.read!(path)}
     end
@@ -121,7 +121,7 @@ defmodule Firecrawl.Generator do
     base_url =
       case get_in(spec, ["servers"]) do
         [%{"url" => url} | _] -> url
-        _ -> "https://api.firecrawl.dev/v2"
+        _ -> "https://api.webcrawl.dev/v2"
       end
 
     api_version = get_in(spec, ["info", "version"]) || "v2"
@@ -166,9 +166,9 @@ defmodule Firecrawl.Generator do
     # inside the HAND-WRITTEN region, which regeneration keeps verbatim.
     # Re-generate with: mix run generate.exs
 
-    defmodule Firecrawl do
+    defmodule Webcrawl do
       @moduledoc \"\"\"
-      Auto-generated Firecrawl API #{escape_source_text(api_version)} client.
+      Auto-generated Webcrawl API #{escape_source_text(api_version)} client.
 
       Generated from the OpenAPI spec at:
       #{@openapi_url}
@@ -177,11 +177,11 @@ defmodule Firecrawl.Generator do
 
       Set your API key in application config:
 
-          config :firecrawl, api_key: "fc-your-api-key"
+          config :webcrawl, api_key: "fc-your-api-key"
 
       Or pass it as an option to any function:
 
-          Firecrawl.scrape_and_extract_from_url([url: "https://example.com"], api_key: "fc-your-api-key")
+          Webcrawl.scrape_and_extract_from_url([url: "https://example.com"], api_key: "fc-your-api-key")
 
       ## Options
 
@@ -193,17 +193,17 @@ defmodule Firecrawl.Generator do
 
       ## Usage
 
-          {:ok, response} = Firecrawl.scrape_and_extract_from_url(
+          {:ok, response} = Webcrawl.scrape_and_extract_from_url(
             url: "https://example.com"
           )
 
-          {:ok, response} = Firecrawl.crawl_urls(
+          {:ok, response} = Webcrawl.crawl_urls(
             url: "https://example.com",
             limit: 100
           )
       \"\"\"
 
-      @type response :: {:ok, Req.Response.t()} | {:error, Exception.t() | Firecrawl.Error.t()}
+      @type response :: {:ok, Req.Response.t()} | {:error, Exception.t() | Webcrawl.Error.t()}
 
       @base_url #{inspect(base_url)}
       # Sourced from mix.exs at compile time so the origin header cannot drift
@@ -214,7 +214,7 @@ defmodule Firecrawl.Generator do
       defp client(opts) do
         api_key =
           Keyword.get_lazy(opts, :api_key, fn ->
-            Application.get_env(:firecrawl, :api_key)
+            Application.get_env(:webcrawl, :api_key)
           end)
 
         # A nil/empty key is allowed: scrape, search, and interact fall back to the
@@ -242,11 +242,11 @@ defmodule Firecrawl.Generator do
           headers: headers
         )
         |> Req.merge(opts)
-        |> Req.Request.append_response_steps(firecrawl_error_handler: &handle_api_error/1)
+        |> Req.Request.append_response_steps(webcrawl_error_handler: &handle_api_error/1)
       end
 
       defp handle_api_error({request, %Req.Response{status: status} = response}) when status >= 400 do
-        {request, Firecrawl.Error.exception(status: status, body: response.body)}
+        {request, Webcrawl.Error.exception(status: status, body: response.body)}
       end
 
       defp handle_api_error({request, response}), do: {request, response}
@@ -922,7 +922,7 @@ defmodule Firecrawl.Generator do
     if Map.get(operation, "deprecated", false) do
       note =
         Map.get(operation, "x-deprecation-note") ||
-          "Deprecated in the Firecrawl API. See the function docs for the replacement."
+          "Deprecated in the Webcrawl API. See the function docs for the replacement."
 
       "  @deprecated #{inspect(to_string(note))}"
     end
@@ -1269,4 +1269,4 @@ defmodule Firecrawl.Generator do
   end
 end
 
-unless Code.ensure_loaded?(Mix) and Mix.env() == :test, do: Firecrawl.Generator.run()
+unless Code.ensure_loaded?(Mix) and Mix.env() == :test, do: Webcrawl.Generator.run()

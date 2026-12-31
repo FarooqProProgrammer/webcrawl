@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"context"
@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/firecrawl/firecrawl/apps/go-sdk/option"
+	"github.com/webcrawl/webcrawl/apps/go-sdk/option"
 )
 
 func TestJobStartsSendSDKOrigin(t *testing.T) {
@@ -40,7 +40,7 @@ func TestJobStartsSendSDKOrigin(t *testing.T) {
 		{
 			name:     "StartCrawl",
 			path:     "/v2/crawl",
-			response: `{"success":true,"id":"crawl-1","url":"https://api.firecrawl.dev/v2/crawl/crawl-1"}`,
+			response: `{"success":true,"id":"crawl-1","url":"https://api.webcrawl.dev/v2/crawl/crawl-1"}`,
 			call: func(c *Client) error {
 				_, err := c.StartCrawl(context.Background(), "https://example.com", &CrawlOptions{Limit: Int(5)})
 				return err
@@ -49,7 +49,7 @@ func TestJobStartsSendSDKOrigin(t *testing.T) {
 		{
 			name:     "StartBatchScrape",
 			path:     "/v2/batch/scrape",
-			response: `{"success":true,"id":"batch-1","url":"https://api.firecrawl.dev/v2/batch/scrape/batch-1"}`,
+			response: `{"success":true,"id":"batch-1","url":"https://api.webcrawl.dev/v2/batch/scrape/batch-1"}`,
 			call: func(c *Client) error {
 				_, err := c.StartBatchScrape(context.Background(), []string{"https://example.com"}, &BatchScrapeOptions{
 					ScrapeOptions: &ScrapeOptions{Formats: []string{"markdown"}},

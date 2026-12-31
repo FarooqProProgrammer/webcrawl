@@ -1,18 +1,18 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Firecrawl API",
+    "title": "Webcrawl API",
     "version": "v2",
-    "description": "API for interacting with Firecrawl services to perform web scraping and crawling tasks.",
+    "description": "API for interacting with Webcrawl services to perform web scraping and crawling tasks.",
     "contact": {
-      "name": "Firecrawl Support",
-      "url": "https://firecrawl.dev/support",
-      "email": "support@firecrawl.dev"
+      "name": "Webcrawl Support",
+      "url": "https://webcrawl.dev/support",
+      "email": "support@webcrawl.dev"
     }
   },
   "servers": [
     {
-      "url": "https://api.firecrawl.dev/v2"
+      "url": "https://api.webcrawl.dev/v2"
     }
   ],
   "paths": {
@@ -73,7 +73,7 @@
                       "timezone": "UTC"
                     },
                     "webhook": {
-                      "url": "https://example.com/webhooks/firecrawl",
+                      "url": "https://example.com/webhooks/webcrawl",
                       "events": [
                         "monitor.page",
                         "monitor.check.completed"
@@ -490,7 +490,7 @@
                       "zeroDataRetention": {
                         "type": "boolean",
                         "default": false,
-                        "description": "If true, this will enable zero data retention for this scrape. To enable this feature, please contact help@firecrawl.dev"
+                        "description": "If true, this will enable zero data retention for this scrape. To enable this feature, please contact help@webcrawl.dev"
                       }
                     }
                   },
@@ -511,7 +511,7 @@
                             }
                           }
                         ],
-                        "description": "Execute one or more catalogued provider tools instead of scraping a URL. Cannot be combined with `url`, `formats`, or other scrape options (400); the only allowed sibling keys are `timeout`, `origin`, and `integration`. Use the `x-request-id` request header as a client-chosen idempotency key (1 to 128 characters of letters, digits, `.`, `_`, `:`, `-`) — it is echoed back, and a completed request with the same key replays its original response and `scrape_id` instead of re-executing. To browse the catalogue and read tool contracts for free, call Find Tools: set `provider` to `firecrawl`, `capability` to `find-tools`, and `options` to a `FindToolsOptions` object. The result `data` is a `FindToolsData` page."
+                        "description": "Execute one or more catalogued provider tools instead of scraping a URL. Cannot be combined with `url`, `formats`, or other scrape options (400); the only allowed sibling keys are `timeout`, `origin`, and `integration`. Use the `x-request-id` request header as a client-chosen idempotency key (1 to 128 characters of letters, digits, `.`, `_`, `:`, `-`) — it is echoed back, and a completed request with the same key replays its original response and `scrape_id` instead of re-executing. To browse the catalogue and read tool contracts for free, call Find Tools: set `provider` to `webcrawl`, `capability` to `find-tools`, and `options` to a `FindToolsOptions` object. The result `data` is a `FindToolsData` page."
                       },
                       "domainTools": {
                         "type": "boolean",
@@ -543,10 +543,10 @@
                 },
                 "findTools": {
                   "summary": "Find Tools: browse the Alexandria catalogue (free)",
-                  "description": "Calls the `firecrawl/find-tools` capability. It lists the tools of the `particle` provider and does not execute them. Follow an item's `next` call, or the page's `next` call, with another `alexandria` request.",
+                  "description": "Calls the `webcrawl/find-tools` capability. It lists the tools of the `particle` provider and does not execute them. Follow an item's `next` call, or the page's `next` call, with another `alexandria` request.",
                   "value": {
                     "alexandria": {
-                      "provider": "firecrawl",
+                      "provider": "webcrawl",
                       "capability": "find-tools",
                       "options": {
                         "providers": [
@@ -1521,7 +1521,7 @@
                       "zeroDataRetention": {
                         "type": "boolean",
                         "default": false,
-                        "description": "If true, this will enable zero data retention for this batch scrape. To enable this feature, please contact help@firecrawl.dev"
+                        "description": "If true, this will enable zero data retention for this batch scrape. To enable this feature, please contact help@webcrawl.dev"
                       }
                     }
                   }
@@ -2101,7 +2101,7 @@
                       "type": "string",
                       "maxLength": 2000
                     },
-                    "description": "URL pathname regex patterns that exclude matching URLs from the crawl. For example, if you set \"excludePaths\": [\"blog/.*\"] for the base URL firecrawl.dev, any results matching that pattern will be excluded, such as https://www.firecrawl.dev/blog/firecrawl-launch-week-1-recap. Patterns use Rust regex (RE2-style) syntax: look-around and backreferences are not supported, and a pattern that does not compile is rejected with a 400. Each field accepts at most 1000 patterns of at most 2000 characters each, and includePaths and excludePaths together may contain at most 1000 patterns and 100,000 characters in total. For keyword-style filtering, send one short pattern per term rather than combining terms into a single long alternation."
+                    "description": "URL pathname regex patterns that exclude matching URLs from the crawl. For example, if you set \"excludePaths\": [\"blog/.*\"] for the base URL webcrawl.dev, any results matching that pattern will be excluded, such as https://www.webcrawl.dev/blog/webcrawl-launch-week-1-recap. Patterns use Rust regex (RE2-style) syntax: look-around and backreferences are not supported, and a pattern that does not compile is rejected with a 400. Each field accepts at most 1000 patterns of at most 2000 characters each, and includePaths and excludePaths together may contain at most 1000 patterns and 100,000 characters in total. For keyword-style filtering, send one short pattern per term rather than combining terms into a single long alternation."
                   },
                   "includePaths": {
                     "type": "array",
@@ -2110,7 +2110,7 @@
                       "type": "string",
                       "maxLength": 2000
                     },
-                    "description": "URL pathname regex patterns that include matching URLs in the crawl. Only the paths that match the specified patterns will be included in the response. Note: the starting URL is also checked against these patterns — if it does not match, the crawl may return 0 pages. For example, if you set \"includePaths\": [\"blog/.*\"] for the base URL firecrawl.dev/blog, only pages under /blog/ will be included in the results, such as https://www.firecrawl.dev/blog/firecrawl-launch-week-1-recap. Patterns use Rust regex (RE2-style) syntax: look-around and backreferences are not supported, and a pattern that does not compile is rejected with a 400. Each field accepts at most 1000 patterns of at most 2000 characters each, and includePaths and excludePaths together may contain at most 1000 patterns and 100,000 characters in total. For keyword-style filtering, send one short pattern per term rather than combining terms into a single long alternation."
+                    "description": "URL pathname regex patterns that include matching URLs in the crawl. Only the paths that match the specified patterns will be included in the response. Note: the starting URL is also checked against these patterns — if it does not match, the crawl may return 0 pages. For example, if you set \"includePaths\": [\"blog/.*\"] for the base URL webcrawl.dev/blog, only pages under /blog/ will be included in the results, such as https://www.webcrawl.dev/blog/webcrawl-launch-week-1-recap. Patterns use Rust regex (RE2-style) syntax: look-around and backreferences are not supported, and a pattern that does not compile is rejected with a 400. Each field accepts at most 1000 patterns of at most 2000 characters each, and includePaths and excludePaths together may contain at most 1000 patterns and 100,000 characters in total. For keyword-style filtering, send one short pattern per term rather than combining terms into a single long alternation."
                   },
                   "maxDiscoveryDepth": {
                     "type": "integer",
@@ -2158,12 +2158,12 @@
                   },
                   "ignoreRobotsTxt": {
                     "type": "boolean",
-                    "description": "Ignore the website's robots.txt rules. Enterprise only — contact support@firecrawl.com to enable.",
+                    "description": "Ignore the website's robots.txt rules. Enterprise only — contact support@webcrawl.com to enable.",
                     "default": false
                   },
                   "robotsUserAgent": {
                     "type": "string",
-                    "description": "Custom User-Agent string for robots.txt evaluation. When set, robots.txt is fetched with this User-Agent and allow/disallow rules are matched against it instead of the default. Enterprise only — contact support@firecrawl.com to enable."
+                    "description": "Custom User-Agent string for robots.txt evaluation. When set, robots.txt is fetched with this User-Agent and allow/disallow rules are matched against it instead of the default. Enterprise only — contact support@webcrawl.com to enable."
                   },
                   "delay": {
                     "type": "number",
@@ -2217,7 +2217,7 @@
                   "zeroDataRetention": {
                     "type": "boolean",
                     "default": false,
-                    "description": "If true, this will enable zero data retention for this crawl. To enable this feature, please contact help@firecrawl.dev"
+                    "description": "If true, this will enable zero data retention for this crawl. To enable this feature, please contact help@webcrawl.dev"
                   }
                 },
                 "required": [
@@ -3103,7 +3103,7 @@
                   },
                   "exchange": {
                     "type": "object",
-                    "description": "Let the agent call your team's [Alexandria](https://docs.firecrawl.dev/features/alexandria) data providers during the run. Without this object the run uses the web only (a follow-up turn inherits the previous turn's settings). See [Use your connected Alexandria tools](https://docs.firecrawl.dev/features/agent#use-your-connected-alexandria-tools).",
+                    "description": "Let the agent call your team's [Alexandria](https://docs.webcrawl.dev/features/alexandria) data providers during the run. Without this object the run uses the web only (a follow-up turn inherits the previous turn's settings). See [Use your connected Alexandria tools](https://docs.webcrawl.dev/features/agent#use-your-connected-alexandria-tools).",
                     "additionalProperties": false,
                     "properties": {
                       "enabled": {
@@ -3180,7 +3180,7 @@
                           "ask"
                         ],
                         "default": "skip",
-                        "description": "What to do when a provider the agent would use needs data terms your team has not accepted. Such providers are never called. `skip` answers with accepted providers and lists the others in `exchange.skippedProviders`; `ask` also ends the turn with a `terms` `pendingApproval` and `exchange.requiresAction`. Omitted on a follow-up turn keeps the previous turn's value. See [Data providers that need terms](https://docs.firecrawl.dev/features/agent#data-providers-that-need-terms)."
+                        "description": "What to do when a provider the agent would use needs data terms your team has not accepted. Such providers are never called. `skip` answers with accepted providers and lists the others in `exchange.skippedProviders`; `ask` also ends the turn with a `terms` `pendingApproval` and `exchange.requiresAction`. Omitted on a follow-up turn keeps the previous turn's value. See [Data providers that need terms](https://docs.webcrawl.dev/features/agent#data-providers-that-need-terms)."
                       }
                     }
                   }
@@ -4723,7 +4723,7 @@
                   },
                   "ignoreInvalidURLs": {
                     "type": "boolean",
-                    "description": "Excludes URLs from the search results that are invalid for other Firecrawl endpoints. This helps reduce errors if you are piping data from search into other Firecrawl API endpoints.",
+                    "description": "Excludes URLs from the search results that are invalid for other Webcrawl endpoints. This helps reduce errors if you are piping data from search into other Webcrawl API endpoints.",
                     "default": false
                   },
                   "highlights": {
@@ -5700,8 +5700,8 @@
     },
     "/support/ask": {
       "post": {
-        "summary": "Ask the Firecrawl support agent",
-        "description": "Diagnose Firecrawl job, account, and API usage issues with an AI support agent.",
+        "summary": "Ask the Webcrawl support agent",
+        "description": "Diagnose Webcrawl job, account, and API usage issues with an AI support agent.",
         "operationId": "askSupportAgent",
         "tags": [
           "Support"
@@ -6198,7 +6198,7 @@
             "name": "repos",
             "in": "query",
             "required": false,
-            "description": "Repository slugs to scope the repository half of the index to, such as `firecrawl/firecrawl`. Applies to the `issue`, `pull_request`, and `readme` types only. Sent together with `sources`, the two halves are combined rather than intersected, so matching results come back from either. Returns 400 when no repository type is in `types`, reporting that `repos` cannot match any requested type and that you should add repository types or drop `repos`.",
+            "description": "Repository slugs to scope the repository half of the index to, such as `webcrawl/webcrawl`. Applies to the `issue`, `pull_request`, and `readme` types only. Sent together with `sources`, the two halves are combined rather than intersected, so matching results come back from either. Returns 400 when no repository type is in `types`, reporting that `repos` cannot match any requested type and that you should add repository types or drop `repos`.",
             "schema": {
               "type": "array",
               "items": {
@@ -6326,9 +6326,9 @@
                   "success": true,
                   "results": [
                     {
-                      "id": "issue:firecrawl/firecrawl#1234",
+                      "id": "issue:webcrawl/webcrawl#1234",
                       "type": "issue",
-                      "url": "https://github.com/firecrawl/firecrawl/issues/1234",
+                      "url": "https://github.com/webcrawl/webcrawl/issues/1234",
                       "title": "Retries are not applied to 429 responses",
                       "passages": [
                         {
@@ -8540,7 +8540,7 @@
           "estimatedCredits": {
             "type": "integer",
             "nullable": true,
-            "description": "Upper-bound credits reserved for this check before Firecrawl knows how many pages changed and require judging."
+            "description": "Upper-bound credits reserved for this check before Webcrawl knows how many pages changed and require judging."
           },
           "reservedCredits": {
             "type": "integer",
@@ -9459,7 +9459,7 @@
           "zeroDataRetention": {
             "type": "boolean",
             "default": false,
-            "description": "If true, this will enable zero data retention for this parse. To enable this feature, please contact help@firecrawl.dev"
+            "description": "If true, this will enable zero data retention for this parse. To enable this feature, please contact help@webcrawl.dev"
           }
         }
       },
@@ -9508,7 +9508,7 @@
           },
           "waitFor": {
             "type": "integer",
-            "description": "Specify a delay in milliseconds before fetching the content, allowing the page sufficient time to load. This waiting time is in addition to Firecrawl's smart wait feature.",
+            "description": "Specify a delay in milliseconds before fetching the content, allowing the page sufficient time to load. This waiting time is in addition to Webcrawl's smart wait feature.",
             "default": 0,
             "maximum": 60000
           },
@@ -9936,17 +9936,17 @@
               "enhanced",
               "auto"
             ],
-            "description": "Specifies the type of proxy to use.\n\n - **basic**: Proxies for scraping sites with none to basic anti-bot solutions. Fast and usually works.\n - **enhanced**: Enhanced proxies for scraping sites with advanced anti-bot solutions. Slower, but more reliable on certain sites. Billed at the same credit cost as basic.\n - **auto**: Firecrawl will automatically retry scraping with enhanced proxies if the basic proxy fails. Enhanced proxies carry no credit surcharge, so either way only the regular cost is billed.",
+            "description": "Specifies the type of proxy to use.\n\n - **basic**: Proxies for scraping sites with none to basic anti-bot solutions. Fast and usually works.\n - **enhanced**: Enhanced proxies for scraping sites with advanced anti-bot solutions. Slower, but more reliable on certain sites. Billed at the same credit cost as basic.\n - **auto**: Webcrawl will automatically retry scraping with enhanced proxies if the basic proxy fails. Enhanced proxies carry no credit surcharge, so either way only the regular cost is billed.",
             "default": "auto"
           },
           "storeInCache": {
             "type": "boolean",
-            "description": "If true, the page will be stored in the Firecrawl index and cache. Setting this to false is useful if your scraping activity may have data protection concerns. Using some parameters associated with sensitive scraping (e.g. actions, headers) will force this parameter to be false.",
+            "description": "If true, the page will be stored in the Webcrawl index and cache. Setting this to false is useful if your scraping activity may have data protection concerns. Using some parameters associated with sensitive scraping (e.g. actions, headers) will force this parameter to be false.",
             "default": true
           },
           "lockdown": {
             "type": "boolean",
-            "description": "If true, serves the request from Firecrawl's cache only and never makes an outbound request to the target URL. Designed for compliance-constrained or air-gapped environments where the scrape request itself could leak sensitive information. On cache miss, returns a 404 with error code SCRAPE_LOCKDOWN_CACHE_MISS (the URL is never logged on miss). Lockdown requests are treated as zero data retention. Default maxAge is extended to 2 years so existing cached pages remain eligible. Billed at 5 credits on hit, 1 credit on cache miss.",
+            "description": "If true, serves the request from Webcrawl's cache only and never makes an outbound request to the target URL. Designed for compliance-constrained or air-gapped environments where the scrape request itself could leak sensitive information. On cache miss, returns a 404 with error code SCRAPE_LOCKDOWN_CACHE_MISS (the URL is never logged on miss). Lockdown requests are treated as zero data retention. Default maxAge is extended to 2 years so existing cached pages remain eligible. Billed at 5 credits on hit, 1 credit on cache miss.",
             "default": false
           },
           "checkPromptInjection": {
@@ -11085,7 +11085,7 @@
           "options": {
             "type": "object",
             "default": {},
-            "description": "Capability-specific options passed through to the provider tool. For Find Tools (`provider: firecrawl`, `capability: find-tools`), use `FindToolsOptions`.",
+            "description": "Capability-specific options passed through to the provider tool. For Find Tools (`provider: webcrawl`, `capability: find-tools`), use `FindToolsOptions`.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/FindToolsOptions"
@@ -11126,7 +11126,7 @@
                 "description": "Credits charged for this call."
               },
               "data": {
-                "description": "The provider's response payload. For Find Tools (`provider: firecrawl`, `capability: find-tools`), this is a `FindToolsData` page.",
+                "description": "The provider's response payload. For Find Tools (`provider: webcrawl`, `capability: find-tools`), this is a `FindToolsData` page.",
                 "anyOf": [
                   {
                     "$ref": "#/components/schemas/FindToolsData"
@@ -11301,7 +11301,7 @@
       "FindToolsOptions": {
         "type": "object",
         "title": "Find Tools options",
-        "description": "Options for the Find Tools capability (`provider: firecrawl`, `capability: find-tools`) in an `alexandria` call. Find Tools is free and does not execute the tools it returns. All fields are optional. Selectors narrow the results.",
+        "description": "Options for the Find Tools capability (`provider: webcrawl`, `capability: find-tools`) in an `alexandria` call. Find Tools is free and does not execute the tools it returns. All fields are optional. Selectors narrow the results.",
         "properties": {
           "query": {
             "type": "string",
@@ -12403,7 +12403,7 @@
           "FINANCIAL",
           "SECRET"
         ],
-        "description": "Public PII entity buckets supported by Firecrawl redaction."
+        "description": "Public PII entity buckets supported by Webcrawl redaction."
       },
       "RedactPIIOptions": {
         "type": "object",
@@ -12681,7 +12681,7 @@
           "id": {
             "type": "string",
             "description": "Stable result id, such as `issue:owner/repo#123`. The prefix is the result kind.",
-            "example": "issue:firecrawl/firecrawl#1234"
+            "example": "issue:webcrawl/webcrawl#1234"
           },
           "url": {
             "type": "string",
@@ -12831,7 +12831,7 @@
             },
             "example": [
               {
-                "repo": "firecrawl/firecrawl",
+                "repo": "webcrawl/webcrawl",
                 "indexed": true,
                 "types": {
                   "issue": true,
@@ -13058,7 +13058,7 @@
       "ThreatProtectionOverride": {
         "type": "object",
         "title": "Threat Protection Override",
-        "description": "Per-request [Threat Protection](https://docs.firecrawl.dev/features/threat-protection) override. Fields you provide replace the corresponding fields of your organization's policy for this request only; omitted fields keep their organization-level values. Requires Threat Protection to be enabled for your team (enterprise feature) — otherwise the request is rejected with a 403. If your organization has disabled request overrides, any request that includes this object is rejected with a 403. If Threat Protection is enforced for your team, `mode` may not be set to `off`.",
+        "description": "Per-request [Threat Protection](https://docs.webcrawl.dev/features/threat-protection) override. Fields you provide replace the corresponding fields of your organization's policy for this request only; omitted fields keep their organization-level values. Requires Threat Protection to be enabled for your team (enterprise feature) — otherwise the request is rejected with a 403. If your organization has disabled request overrides, any request that includes this object is rejected with a 403. If Threat Protection is enforced for your team, `mode` may not be set to `off`.",
         "properties": {
           "mode": {
             "type": "string",

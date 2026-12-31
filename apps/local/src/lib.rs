@@ -1,7 +1,7 @@
-//! Firecrawl Local: the local primitive behind `firecrawl scrape|crawl|map`.
+//! Webcrawl Local: the local primitive behind `webcrawl scrape|crawl|map`.
 //!
 //! The HTML cleaning, link extraction, metadata, crawl-filter, and document
-//! conversion modules come directly from `firecrawl-core` without Node bindings.
+//! conversion modules come directly from `webcrawl-core` without Node bindings.
 //!
 //! A published crate carries a vendored copy of those modules in `src/native`
 //! (see `build.rs` and `scripts/vendor-native.sh`).
@@ -9,13 +9,13 @@
 #![allow(dead_code)]
 
 #[cfg(not(vendored_native))]
-pub use firecrawl_core::crawler;
+pub use webcrawl_core::crawler;
 #[cfg(not(vendored_native))]
-pub use firecrawl_core::html;
+pub use webcrawl_core::html;
 #[cfg(not(vendored_native))]
-pub use firecrawl_core::main_content;
+pub use webcrawl_core::main_content;
 #[cfg(not(vendored_native))]
-pub use firecrawl_core::parsers::document;
+pub use webcrawl_core::parsers::document;
 
 // Declared through a macro so `cargo fmt` does not try to load the gitignored
 // `src/native/*.rs` files when they are absent in normal repository checkouts.

@@ -70,7 +70,7 @@ describeIf(ALLOW_TEST_SUITE_WEBSITE)("Parsers parameter tests", () => {
         );
 
         expect(response.markdown).toBeDefined();
-        expect(response.markdown).toContain("Firecrawl");
+        expect(response.markdown).toContain("Webcrawl");
       },
       scrapeTimeout,
     );
@@ -87,7 +87,7 @@ describeIf(ALLOW_TEST_SUITE_WEBSITE)("Parsers parameter tests", () => {
         );
 
         expect(response.markdown).toBeDefined();
-        expect(response.markdown).toContain("Firecrawl");
+        expect(response.markdown).toContain("Webcrawl");
       },
       scrapeTimeout,
     );

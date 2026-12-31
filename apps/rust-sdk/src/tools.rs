@@ -1,5 +1,5 @@
-use crate::error::FirecrawlAPIError;
-use crate::{AlexandriaCall, Client, FirecrawlError};
+use crate::error::WebcrawlAPIError;
+use crate::{AlexandriaCall, Client, WebcrawlError};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -27,13 +27,13 @@ impl Client {
     pub async fn find_tools(
         &self,
         options: impl Into<Option<FindToolsOptions>>,
-    ) -> Result<FindToolsData, FirecrawlError> {
+    ) -> Result<FindToolsData, WebcrawlError> {
         let options = serde_json::to_value(options.into().unwrap_or_default())
-            .map_err(FirecrawlError::ResponseParseError)?;
+            .map_err(WebcrawlError::ResponseParseError)?;
         let result = self
             .scrape_alexandria(
                 vec![AlexandriaCall {
-                    provider: "firecrawl".into(),
+                    provider: "webcrawl".into(),
                     capability: "find-tools".into(),
                     options: options.as_object().cloned(),
                 }],
@@ -41,7 +41,7 @@ impl Client {
             )
             .await?;
         let request_id = result.request_id;
-        let fail = |source| FirecrawlError::AlexandriaExecution {
+        let fail = |source| WebcrawlError::AlexandriaExecution {
             request_id: request_id.clone(),
             source: Box::new(source),
         };
@@ -49,11 +49,11 @@ impl Client {
             .alexandria
             .into_iter()
             .next()
-            .ok_or_else(|| fail(FirecrawlError::Misuse("Missing Find Tools result".into())))?;
+            .ok_or_else(|| fail(WebcrawlError::Misuse("Missing Find Tools result".into())))?;
         if let Some(error) = item.error {
-            return Err(fail(FirecrawlError::APIError(
+            return Err(fail(WebcrawlError::APIError(
                 "find tools".into(),
-                FirecrawlAPIError {
+                WebcrawlAPIError {
                     success: false,
                     error: error.message,
                     code: Some(error.code),
@@ -64,6 +64,6 @@ impl Client {
             )));
         }
         serde_json::from_value(item.data.unwrap_or(Value::Null))
-            .map_err(|error| fail(FirecrawlError::ResponseParseError(error)))
+            .map_err(|error| fail(WebcrawlError::ResponseParseError(error)))
     }
 }

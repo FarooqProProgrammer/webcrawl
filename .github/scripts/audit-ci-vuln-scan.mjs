@@ -15,9 +15,9 @@ const AUDITS = [
   },
   { name: "JavaScript SDK", appPath: "apps/js-sdk", outputName: "js-sdk" },
   {
-    name: "JavaScript SDK Firecrawl",
-    appPath: "apps/js-sdk/firecrawl",
-    outputName: "js-sdk-firecrawl",
+    name: "JavaScript SDK Webcrawl",
+    appPath: "apps/js-sdk/webcrawl",
+    outputName: "js-sdk-webcrawl",
   },
   { name: "Test Site", appPath: "apps/test-site", outputName: "test-site" },
 ];

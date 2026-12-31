@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
-/** Filters for {@see \Firecrawl\Client\FirecrawlClient::developerSearch()}. Unset fields are omitted from the request. */
+/** Filters for {@see \Webcrawl\Client\WebcrawlClient::developerSearch()}. Unset fields are omitted from the request. */
 final class DeveloperSearchOptions
 {
     /**

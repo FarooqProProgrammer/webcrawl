@@ -1,6 +1,6 @@
 name: Sync build skills to catalog
 
-# Mirrors skills/ into firecrawl/skills under skills/build/.
+# Mirrors skills/ into webcrawl/skills under skills/build/.
 # The catalog copy is a read-only mirror; PRs against it are redirected here.
 
 on:
@@ -30,7 +30,7 @@ jobs:
       - name: Checkout catalog
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          repository: firecrawl/skills
+          repository: webcrawl/skills
           ssh-key: ${{ secrets.CATALOG_DEPLOY_KEY }}
           path: catalog
 
@@ -47,8 +47,8 @@ jobs:
           cat > skills/build/README.md <<'EOF'
           # Build skills (mirror)
 
-          Mirror of the [`firecrawl` monorepo `skills/`](https://github.com/firecrawl/firecrawl/tree/main/skills) — do not edit here.
-          PR changes against `firecrawl/firecrawl`; CI overwrites this directory on every sync.
+          Mirror of the [`webcrawl` monorepo `skills/`](https://github.com/webcrawl/webcrawl/tree/main/skills) — do not edit here.
+          PR changes against `webcrawl/webcrawl`; CI overwrites this directory on every sync.
           EOF
 
           git add -A
@@ -58,7 +58,7 @@ jobs:
           fi
 
           SHORT_SHA="${GITHUB_SHA:0:7}"
-          git commit -m "Sync from firecrawl/firecrawl@${SHORT_SHA}" \
+          git commit -m "Sync from webcrawl/webcrawl@${SHORT_SHA}" \
             -m "Source: https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}"
 
           # Retry once if another sync landed first; never force-push.

@@ -26,7 +26,7 @@ export function secretsMatch(
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
-export const ADMIN_KEY_HEADER = "x-firecrawl-admin-key";
+export const ADMIN_KEY_HEADER = "x-webcrawl-admin-key";
 
 export type AdminKeySlot = "current" | "previous";
 
@@ -123,7 +123,7 @@ export function adminKeyHeaderAuth(
 
 // Fixed, bounded labels only: never the key or the raw request path.
 const adminPathRouteRequests = new Counter({
-  name: "firecrawl_admin_path_route_requests_total",
+  name: "webcrawl_admin_path_route_requests_total",
   help: "Requests to admin routes that take the key as a path segment",
   labelNames: ["route", "caller"],
 });

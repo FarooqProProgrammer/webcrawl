@@ -151,7 +151,7 @@ describe("BullMQ queue metrics", () => {
   });
 
   it("is registered once in the default registry", () => {
-    expect(register.getSingleMetric("firecrawl_bullmq_queue_depth")).toBe(
+    expect(register.getSingleMetric("webcrawl_bullmq_queue_depth")).toBe(
       bullmqQueueDepth,
     );
   });

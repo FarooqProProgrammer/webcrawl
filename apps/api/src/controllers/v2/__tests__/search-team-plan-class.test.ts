@@ -41,7 +41,7 @@ async function searchContextFor(
 
   const response = await request(app)
     .post("/v2/search")
-    .send({ query: "firecrawl" });
+    .send({ query: "webcrawl" });
   expect(response.status).toBe(200);
 
   expect(mockExecuteSearch).toHaveBeenCalledTimes(1);

@@ -45,7 +45,7 @@ describe("extractEmails", () => {
           <p>
             Not emails: https://user:pass@example.com/path,
             https://alice@example.com,
-            git clone git@github.com:firecrawl/firecrawl.git,
+            git clone git@github.com:webcrawl/webcrawl.git,
             dev@localhost,
             test@company.notarealtld,
             bad..dots@example.com.

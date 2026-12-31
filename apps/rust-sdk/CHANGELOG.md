@@ -240,4 +240,4 @@
 
 ### Added
 
-- [feat] Firecrawl rust sdk.
+- [feat] Webcrawl rust sdk.

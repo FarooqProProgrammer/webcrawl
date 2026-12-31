@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /** A provider whose data terms the caller can view and accept. */
 final class AgentTermsActionProvider

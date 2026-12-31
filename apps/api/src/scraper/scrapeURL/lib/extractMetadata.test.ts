@@ -1,6 +1,6 @@
 import { createLogger } from "winston";
 import { describe, expect, it, vi } from "vitest";
-import type { extractMetadata as extractMetadataNativeFn } from "@mendable/firecrawl-rs";
+import type { extractMetadata as extractMetadataNativeFn } from "@mendable/webcrawl-rs";
 import {
   applyScrapeOptionsDefaults,
   scrapeOptions,
@@ -9,7 +9,7 @@ import { CostTracking } from "../../../lib/cost-tracking";
 import { AbortManager } from "./abortManager";
 import type { Meta } from "..";
 
-vi.mock("@mendable/firecrawl-rs", async importOriginal => {
+vi.mock("@mendable/webcrawl-rs", async importOriginal => {
   const actual = await importOriginal<{
     extractMetadata: typeof extractMetadataNativeFn;
   }>();
@@ -19,7 +19,7 @@ vi.mock("@mendable/firecrawl-rs", async importOriginal => {
   };
 });
 
-import { extractMetadata as extractMetadataNative } from "@mendable/firecrawl-rs";
+import { extractMetadata as extractMetadataNative } from "@mendable/webcrawl-rs";
 import { extractMetadata } from "./extractMetadata";
 
 function makeMeta(url = "https://example.com/blog/post"): Meta {
@@ -62,7 +62,7 @@ const RICH_HTML = `
         {"@context":"https://schema.org","@type":"Article","headline":"Deep Dive"}
       </script>
       <script type="application/ld+json; charset=utf-8">
-        [{"@type":"BreadcrumbList","itemListElement":[]}, 42, {"@type":"Organization","name":"Firecrawl"}]
+        [{"@type":"BreadcrumbList","itemListElement":[]}, 42, {"@type":"Organization","name":"Webcrawl"}]
       </script>
       <script type="application/ld+json">
         { invalid json
@@ -98,7 +98,7 @@ describe("extractMetadata (Rust and Cheerio fallback parity)", () => {
       } else {
         const actual = await vi.importActual<{
           extractMetadata: typeof extractMetadataNativeFn;
-        }>("@mendable/firecrawl-rs");
+        }>("@mendable/webcrawl-rs");
         mockedRust.mockImplementation(actual.extractMetadata);
       }
     });
@@ -135,7 +135,7 @@ describe("extractMetadata (Rust and Cheerio fallback parity)", () => {
           headline: "Deep Dive",
         },
         { "@type": "BreadcrumbList", itemListElement: [] },
-        { "@type": "Organization", name: "Firecrawl" },
+        { "@type": "Organization", name: "Webcrawl" },
       ]);
     });
 

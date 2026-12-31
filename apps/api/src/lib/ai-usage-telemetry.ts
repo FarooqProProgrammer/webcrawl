@@ -33,8 +33,8 @@ function toolUsageTelemetryAttributes(result: ProviderResult): Attributes {
     return {};
   }
   return {
-    "firecrawl.llm.tool.x_search_posts": xSearch.posts,
-    "firecrawl.llm.tool.x_search_profiles": xSearch.profiles,
+    "webcrawl.llm.tool.x_search_posts": xSearch.posts,
+    "webcrawl.llm.tool.x_search_profiles": xSearch.profiles,
   };
 }
 

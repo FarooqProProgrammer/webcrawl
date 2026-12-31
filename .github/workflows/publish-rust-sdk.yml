@@ -38,7 +38,7 @@ jobs:
       - name: Run version check script
         id: version_check
         run: |
-          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py rust ./apps/rust-sdk firecrawl)
+          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py rust ./apps/rust-sdk webcrawl)
           echo "publish=$VERSION_INCREMENTED" >> "$GITHUB_OUTPUT"
 
       - name: Install Rust toolchain
@@ -117,7 +117,7 @@ jobs:
         timeout-minutes: 3
         with:
           gated-job: Publish to crates.io
-          version: firecrawl ${{ steps.version.outputs.version }}
+          version: webcrawl ${{ steps.version.outputs.version }}
           paths: apps/rust-sdk
 
   publish:

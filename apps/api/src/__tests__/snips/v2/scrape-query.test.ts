@@ -25,7 +25,7 @@ describe("Query format", () => {
       const response = await scrape(
         {
           url: TEST_SUITE_WEBSITE,
-          formats: [{ type: "query", prompt: "What is Firecrawl?" }],
+          formats: [{ type: "query", prompt: "What is Webcrawl?" }],
         },
         identity,
       );
@@ -44,7 +44,7 @@ describe("Query format", () => {
       const response = await scrape(
         {
           url: TEST_SUITE_WEBSITE,
-          formats: [{ type: "question", question: "What is Firecrawl?" }],
+          formats: [{ type: "question", question: "What is Webcrawl?" }],
         },
         identity,
       );
@@ -66,7 +66,7 @@ describe("Query format", () => {
           formats: [
             {
               type: "query",
-              prompt: "What is the price of the Firecrawl Test Widget?",
+              prompt: "What is the price of the Webcrawl Test Widget?",
             },
           ],
         },
@@ -87,7 +87,7 @@ describe("Query format", () => {
           url: TEST_SUITE_WEBSITE,
           formats: [
             "markdown",
-            { type: "query", prompt: "What is Firecrawl?" },
+            { type: "query", prompt: "What is Webcrawl?" },
           ],
         },
         identity,
@@ -111,7 +111,7 @@ describe("Query format", () => {
           formats: [
             {
               type: "query",
-              prompt: "What is Firecrawl?",
+              prompt: "What is Webcrawl?",
               mode: "directQuote",
             },
           ],
@@ -167,7 +167,7 @@ describe("Query format", () => {
         {
           url: TEST_SUITE_WEBSITE,
           formats: [
-            { type: "query", prompt: "What is Firecrawl?", mode: "summary" },
+            { type: "query", prompt: "What is Webcrawl?", mode: "summary" },
           ],
         },
         identity,

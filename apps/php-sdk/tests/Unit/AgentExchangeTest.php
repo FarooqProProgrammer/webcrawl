@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Firecrawl\Models\AgentExchangeApproval;
-use Firecrawl\Models\AgentExchangeDecline;
-use Firecrawl\Models\AgentExchangeOptions;
-use Firecrawl\Models\AgentOptions;
+use Webcrawl\Models\AgentExchangeApproval;
+use Webcrawl\Models\AgentExchangeDecline;
+use Webcrawl\Models\AgentExchangeOptions;
+use Webcrawl\Models\AgentOptions;
 use GuzzleHttp\Psr7\Response;
 
 it('sends exchange, threadId and mode with their wire names', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'id' => 'run-2',
@@ -60,7 +60,7 @@ it('sends exchange, threadId and mode with their wire names', function (): void 
 
 it('sends a decline through the polling agent helper', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'id' => 'run-3'])),
         new Response(200, [], json_encode(['success' => true, 'status' => 'completed'])),
     ], $history);
@@ -82,7 +82,7 @@ it('sends a decline through the polling agent helper', function (): void {
 
 it('omits unset thread and exchange options', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'id' => 'run-1'])),
         new Response(200, [], json_encode(['success' => true, 'id' => 'run-2'])),
         new Response(200, [], json_encode(['success' => true, 'id' => 'run-3'])),
@@ -110,7 +110,7 @@ it('omits unset thread and exchange options', function (): void {
 });
 
 it('hydrates the exchange summary and a pending calls approval on the status response', function (): void {
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'status' => 'completed',
@@ -160,12 +160,12 @@ it('hydrates the exchange summary and a pending calls approval on the status res
                         'digest' => null,
                         'url' => 'https://example.com/terms/globex',
                         'show' => [
-                            'provider' => 'firecrawl',
+                            'provider' => 'webcrawl',
                             'capability' => 'terms/show',
                             'options' => ['provider' => 'globex'],
                         ],
                         'accept' => [
-                            'provider' => 'firecrawl',
+                            'provider' => 'webcrawl',
                             'capability' => 'terms/accept',
                             'options' => [
                                 'provider' => 'globex',
@@ -241,7 +241,7 @@ it('hydrates the exchange summary and a pending calls approval on the status res
 });
 
 it('reads a pending approval without a kind as a calls approval', function (): void {
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'status' => 'completed',
@@ -269,7 +269,7 @@ it('reads a pending approval without a kind as a calls approval', function (): v
 });
 
 it('leaves thread and exchange fields null on a plain status response', function (): void {
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'status' => 'processing'])),
     ]);
 

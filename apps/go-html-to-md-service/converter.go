@@ -4,8 +4,8 @@ import (
 	"os"
 	"strings"
 
-	md "github.com/firecrawl/html-to-markdown"
-	"github.com/firecrawl/html-to-markdown/plugin"
+	md "github.com/webcrawl/html-to-markdown"
+	"github.com/webcrawl/html-to-markdown/plugin"
 )
 
 // Converter handles HTML to Markdown conversion

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Firecrawl\Models\BatchScrapeOptions;
-use Firecrawl\Models\JsonFormat;
-use Firecrawl\Models\ScrapeOptions;
-use Firecrawl\Version;
+use Webcrawl\Models\BatchScrapeOptions;
+use Webcrawl\Models\JsonFormat;
+use Webcrawl\Models\ScrapeOptions;
+use Webcrawl\Version;
 use GuzzleHttp\Psr7\Response;
 
 it('sends changeTracking as a format alongside markdown', function (): void {
@@ -35,9 +35,9 @@ it('never sends a top-level changeTracking key', function (): void {
 
 it('sends the SDK origin on crawl, batch scrape and map', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
-        new Response(200, [], json_encode(['success' => true, 'id' => 'crawl-1', 'url' => 'https://api.firecrawl.dev/v2/crawl/crawl-1'])),
-        new Response(200, [], json_encode(['success' => true, 'id' => 'batch-1', 'url' => 'https://api.firecrawl.dev/v2/batch/scrape/batch-1'])),
+    $client = fakeWebcrawlClient([
+        new Response(200, [], json_encode(['success' => true, 'id' => 'crawl-1', 'url' => 'https://api.webcrawl.dev/v2/crawl/crawl-1'])),
+        new Response(200, [], json_encode(['success' => true, 'id' => 'batch-1', 'url' => 'https://api.webcrawl.dev/v2/batch/scrape/batch-1'])),
         new Response(200, [], json_encode(['success' => true, 'links' => []])),
     ], $history);
 
@@ -60,7 +60,7 @@ it('sends the SDK origin on crawl, batch scrape and map', function (): void {
 
 it('sends the SDK origin on scrape and search', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'data' => ['markdown' => '# ok']])),
         new Response(200, [], json_encode(['success' => true, 'data' => ['web' => []]])),
     ], $history);

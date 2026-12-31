@@ -184,8 +184,8 @@ describe("v2 request schema wiring", () => {
       expect(schemas.map.parse({ url: "https://example.com" })).toEqual(
         mapRequestSchema.parse({ url: "https://example.com" }),
       );
-      expect(schemas.search.parse({ query: "firecrawl" })).toEqual(
-        searchRequestSchema.parse({ query: "firecrawl" }),
+      expect(schemas.search.parse({ query: "webcrawl" })).toEqual(
+        searchRequestSchema.parse({ query: "webcrawl" }),
       );
       expect(parseBatchScrapeRequest({ urls: ["example.com"] })).toEqual(
         batchScrapeRequestSchemaNoURLValidation.parse({
@@ -411,7 +411,7 @@ describe("v2 request schema wiring", () => {
       // Search: accepts custom search field and nested scrapeOptions with custom format + rule
       const parsedSearch = parsedExtensionOutputSchema.parse(
         schemas.search.parse({
-          query: "firecrawl",
+          query: "webcrawl",
           searchTag: "q-1",
           scrapeOptions: {
             formats: ["markdown", "customExtract"],
@@ -494,7 +494,7 @@ describe("static-IP location proxy default", () => {
     expect(batch.proxy).toBe("basic");
 
     const search = searchRequestSchema.parse({
-      query: "firecrawl",
+      query: "webcrawl",
       scrapeOptions: {
         formats: ["markdown"],
         location: { country: "us-whitelist" },
@@ -562,7 +562,7 @@ describe("deterministic parse, contacts, and links formats", () => {
     expect(crawl.scrapeOptions.formats).toHaveLength(4);
 
     const search = searchRequestSchema.parse({
-      query: "firecrawl",
+      query: "webcrawl",
       scrapeOptions: { formats },
     });
     expect(search.scrapeOptions?.formats).toHaveLength(4);

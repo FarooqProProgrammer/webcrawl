@@ -179,8 +179,8 @@ describeIf(ALLOW_TEST_SUITE_WEBSITE && !TEST_SELF_HOST)("/v2/monitor", () => {
         {
           name: "search zdr monitor",
           schedule: { cron: "0 * * * *", timezone: "UTC" },
-          goal: "New releases of the firecrawl SDK",
-          targets: [{ type: "search", queries: ["firecrawl sdk release"] }],
+          goal: "New releases of the webcrawl SDK",
+          targets: [{ type: "search", queries: ["webcrawl sdk release"] }],
           notification: { email: { enabled: false } },
         },
         searchZdr,
@@ -214,8 +214,8 @@ describeIf(ALLOW_TEST_SUITE_WEBSITE && !TEST_SELF_HOST)("/v2/monitor", () => {
         const addSearch = await monitorPatchRaw(
           id,
           {
-            goal: "New releases of the firecrawl SDK",
-            targets: [{ type: "search", queries: ["firecrawl sdk release"] }],
+            goal: "New releases of the webcrawl SDK",
+            targets: [{ type: "search", queries: ["webcrawl sdk release"] }],
           },
           searchZdr,
         );
@@ -251,8 +251,8 @@ describeIf(ALLOW_TEST_SUITE_WEBSITE && !TEST_SELF_HOST)("/v2/monitor", () => {
         {
           name: "lockdown search monitor",
           schedule: { cron: "0 * * * *", timezone: "UTC" },
-          goal: "New releases of the firecrawl SDK",
-          targets: [{ type: "search", queries: ["firecrawl sdk release"] }],
+          goal: "New releases of the webcrawl SDK",
+          targets: [{ type: "search", queries: ["webcrawl sdk release"] }],
           notification: { email: { enabled: false } },
         },
         lockdown,
@@ -287,8 +287,8 @@ describeIf(ALLOW_TEST_SUITE_WEBSITE && !TEST_SELF_HOST)("/v2/monitor", () => {
         const addSearch = await monitorPatchRaw(
           id,
           {
-            goal: "New releases of the firecrawl SDK",
-            targets: [{ type: "search", queries: ["firecrawl sdk release"] }],
+            goal: "New releases of the webcrawl SDK",
+            targets: [{ type: "search", queries: ["webcrawl sdk release"] }],
           },
           lockdown,
         );

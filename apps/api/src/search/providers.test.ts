@@ -75,16 +75,16 @@ describe("coreSearchProviders", () => {
     });
 
     const filteredOut = await byName("searxng").search({
-      query: "firecrawl",
+      query: "webcrawl",
       numResults: 5,
       logger,
-      includeDomains: ["firecrawl.dev"],
+      includeDomains: ["webcrawl.dev"],
     });
     expect(filteredOut).toBeNull();
 
     mocks.searxngSearchLegacy.mockResolvedValue([]);
     const legacyEmpty = await byName("searxng").search({
-      query: "firecrawl",
+      query: "webcrawl",
       numResults: 5,
       logger,
       legacy: true,
@@ -96,12 +96,12 @@ describe("coreSearchProviders", () => {
     mocks.ddgSearch.mockResolvedValue({
       web: [
         { url: "https://example.com", title: "Example", description: "" },
-        { url: "https://firecrawl.dev", title: "Firecrawl", description: "" },
+        { url: "https://webcrawl.dev", title: "Webcrawl", description: "" },
       ],
     });
 
     const result = await byName("duckduckgo").search({
-      query: "firecrawl",
+      query: "webcrawl",
       numResults: 7,
       logger,
       tbs: "d",
@@ -110,10 +110,10 @@ describe("coreSearchProviders", () => {
       location: "San Francisco,California,United States",
       proxy: "http://proxy.test",
       timeout: 3000,
-      includeDomains: ["firecrawl.dev"],
+      includeDomains: ["webcrawl.dev"],
     });
 
-    expect(mocks.ddgSearch).toHaveBeenCalledWith("firecrawl", 7, {
+    expect(mocks.ddgSearch).toHaveBeenCalledWith("webcrawl", 7, {
       tbs: "d",
       lang: "en",
       country: "us",
@@ -122,7 +122,7 @@ describe("coreSearchProviders", () => {
     });
     expect(result).toEqual({
       web: [
-        { url: "https://firecrawl.dev", title: "Firecrawl", description: "" },
+        { url: "https://webcrawl.dev", title: "Webcrawl", description: "" },
       ],
     });
   });
@@ -131,7 +131,7 @@ describe("coreSearchProviders", () => {
     mocks.ddgSearch.mockResolvedValue({ web: [] });
 
     const result = await byName("duckduckgo").search({
-      query: "firecrawl",
+      query: "webcrawl",
       numResults: 5,
       logger,
       legacy: true,

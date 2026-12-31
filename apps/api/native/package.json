@@ -1,5 +1,5 @@
 {
-  "name": "@mendable/firecrawl-rs",
+  "name": "@mendable/webcrawl-rs",
   "version": "1.0.0",
   "description": "Template project for writing node package with napi-rs",
   "main": "index.js",
@@ -23,7 +23,7 @@
     "browser.js"
   ],
   "napi": {
-    "binaryName": "firecrawl-rs",
+    "binaryName": "webcrawl-rs",
     "dtsHeaderFile": "core-types.d.ts",
     "targets": [
       "x86_64-pc-windows-msvc",
@@ -48,7 +48,7 @@
     "format:prettier": "prettier . -w",
     "format:toml": "taplo format",
     "format:rs": "cargo fmt",
-    "ts-bindings": "cargo run --locked -p firecrawl-core --features types --example ts_bindings",
+    "ts-bindings": "cargo run --locked -p webcrawl-core --features types --example ts_bindings",
     "lint": "oxlint .",
     "prepublishOnly": "napi prepublish -t npm",
     "version": "napi version",

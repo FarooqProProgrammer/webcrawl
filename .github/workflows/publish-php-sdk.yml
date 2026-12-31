@@ -58,15 +58,15 @@ jobs:
         continue-on-error: true
         run: |
           echo "version=$(sed -nE "s/.*SDK_VERSION *= *['\"]([^'\"]+)['\"].*/\1/p" apps/php-sdk/src/Version.php)" >> "$GITHUB_OUTPUT"
-          echo "publishes=$(python .github/scripts/check_version_has_incremented.py php ./apps/php-sdk firecrawl/firecrawl-sdk)" >> "$GITHUB_OUTPUT"
+          echo "publishes=$(python .github/scripts/check_version_has_incremented.py php ./apps/php-sdk webcrawl/webcrawl-sdk)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/release-summary
         continue-on-error: true
         timeout-minutes: 3
         with:
           gated-job: Publish to Packagist
-          version: firecrawl/firecrawl-sdk ${{ steps.version.outputs.version }}
+          version: webcrawl/webcrawl-sdk ${{ steps.version.outputs.version }}
           publishes: ${{ steps.version.outputs.publishes }}
-          published-step: Subtree split and push to firecrawl-php
+          published-step: Subtree split and push to webcrawl-php
           paths: apps/php-sdk
 
   publish:
@@ -100,7 +100,7 @@ jobs:
       - name: Run version check script
         id: version_check
         run: |
-          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py php ./apps/php-sdk firecrawl/firecrawl-sdk)
+          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py php ./apps/php-sdk webcrawl/webcrawl-sdk)
           echo "VERSION_INCREMENTED=$VERSION_INCREMENTED" >> $GITHUB_ENV
 
       - name: Set up PHP
@@ -120,20 +120,20 @@ jobs:
         working-directory: ./apps/php-sdk
         run: composer validate --strict
 
-      - name: Set up SSH for firecrawl-php
+      - name: Set up SSH for webcrawl-php
         if: ${{ env.VERSION_INCREMENTED == 'true' }}
         uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
         with:
           ssh-private-key: ${{ secrets.PHP_SDK_DEPLOY_KEY }}
 
-      - name: Subtree split and push to firecrawl-php
+      - name: Subtree split and push to webcrawl-php
         if: ${{ env.VERSION_INCREMENTED == 'true' }}
         run: |
           git subtree split --prefix=apps/php-sdk -b php-sdk-split
-          git remote add php-sdk git@github.com:firecrawl/firecrawl-php.git
+          git remote add php-sdk git@github.com:webcrawl/webcrawl-php.git
           git push php-sdk php-sdk-split:main --force
 
-      - name: Tag release on firecrawl-php
+      - name: Tag release on webcrawl-php
         if: ${{ env.VERSION_INCREMENTED == 'true' }}
         run: |
           # Same permissive extraction as check_version_has_incremented.py: the
@@ -149,10 +149,10 @@ jobs:
           # without a tag it only exposes dev-main, so constraints like ^1.9
           # never resolve.
           if git ls-remote --exit-code --tags php-sdk "refs/tags/${TAG}" >/dev/null 2>&1; then
-            echo "Tag ${TAG} already exists on firecrawl-php — skipping tag push."
+            echo "Tag ${TAG} already exists on webcrawl-php — skipping tag push."
           else
             git push php-sdk "php-sdk-split:refs/tags/${TAG}"
-            echo "Pushed ${TAG} to firecrawl-php"
+            echo "Pushed ${TAG} to webcrawl-php"
           fi
 
       - name: Notify Packagist
@@ -160,4 +160,4 @@ jobs:
         run: |
           curl -sfS -X POST "https://packagist.org/api/update-package?username=${{ secrets.PACKAGIST_USERNAME }}&apiToken=${{ secrets.PACKAGIST_TOKEN }}" \
             -H "Content-Type: application/json" \
-            -d '{"repository":{"url":"https://github.com/firecrawl/firecrawl-php"}}'
+            -d '{"repository":{"url":"https://github.com/webcrawl/webcrawl-php"}}'

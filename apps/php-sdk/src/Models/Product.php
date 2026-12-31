@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /**
  * Structured product information extracted via the `product` scrape format.

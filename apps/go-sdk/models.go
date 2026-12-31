@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import "encoding/json"
 

@@ -1,4 +1,4 @@
-//! One URL in, one Firecrawl-shaped document out.
+//! One URL in, one Webcrawl-shaped document out.
 
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
@@ -36,7 +36,7 @@ impl Format {
   }
 }
 
-/// The subset of Firecrawl's scrape options the local engine honours. Unknown
+/// The subset of Webcrawl's scrape options the local engine honours. Unknown
 /// fields are accepted and ignored so existing clients keep working.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -45,7 +45,7 @@ pub struct ScrapeOptions {
   pub only_main_content: bool,
   pub include_tags: Vec<String>,
   pub exclude_tags: Vec<String>,
-  /// Milliseconds, as in the Firecrawl API.
+  /// Milliseconds, as in the Webcrawl API.
   pub timeout: Option<u64>,
   pub headers: HashMap<String, String>,
   /// Milliseconds to wait after the page loads. Uses the local browser.
@@ -184,7 +184,7 @@ fn browser_warning(mode: BrowserMode, has_browser: bool, render: &Render) -> Opt
   let lead = "This page builds its content with JavaScript, so this result is probably incomplete.";
   match (has_browser, render) {
     (false, _) => Some(format!(
-      "{lead} No Chrome or Chromium was found on this machine. Install one, or point FIRECRAWL_CHROME_PATH at it."
+      "{lead} No Chrome or Chromium was found on this machine. Install one, or point WEBCRAWL_CHROME_PATH at it."
     )),
     (true, Render::Failed(error)) => {
       Some(format!("{lead} The local Chrome could not render it. {error}"))
@@ -337,7 +337,7 @@ impl Engine {
     Ok((data, links))
   }
 
-  /// Scrape one URL and return the `data` object of a Firecrawl scrape
+  /// Scrape one URL and return the `data` object of a Webcrawl scrape
   /// response.
   pub async fn scrape(&self, url: &str, opts: &ScrapeOptions) -> Result<Value, ScrapeError> {
     self
@@ -1135,7 +1135,7 @@ mod tests {
   #[test]
   fn a_page_that_needs_a_browser_says_so() {
     let none = browser_warning(BrowserMode::Auto, false, &Render::NotNeeded).unwrap();
-    assert!(none.contains("No Chrome or Chromium") && none.contains("FIRECRAWL_CHROME_PATH"));
+    assert!(none.contains("No Chrome or Chromium") && none.contains("WEBCRAWL_CHROME_PATH"));
     let failed = browser_warning(
       BrowserMode::Auto,
       true,

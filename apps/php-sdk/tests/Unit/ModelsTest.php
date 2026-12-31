@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-use Firecrawl\Models\CreditUsage;
-use Firecrawl\Models\Document;
-use Firecrawl\Models\Product;
-use Firecrawl\Models\Menu;
-use Firecrawl\Models\MapData;
-use Firecrawl\Models\BatchScrapeJob;
-use Firecrawl\Models\CrawlJob;
-use Firecrawl\Models\HighlightsFormat;
-use Firecrawl\Models\JsonFormat;
-use Firecrawl\Models\AgentOptions;
-use Firecrawl\Models\AuditMetadata;
-use Firecrawl\Models\MapOptions;
-use Firecrawl\Models\ParseOptions;
-use Firecrawl\Models\PDFParser;
-use Firecrawl\Models\QueryFormat;
-use Firecrawl\Models\QuestionFormat;
-use Firecrawl\Models\ScrapeOptions;
-use Firecrawl\Models\SearchOptions;
-use Firecrawl\Models\VideoFormat;
-use Firecrawl\Models\Monitor;
-use Firecrawl\Models\MonitorCheck;
+use Webcrawl\Models\CreditUsage;
+use Webcrawl\Models\Document;
+use Webcrawl\Models\Product;
+use Webcrawl\Models\Menu;
+use Webcrawl\Models\MapData;
+use Webcrawl\Models\BatchScrapeJob;
+use Webcrawl\Models\CrawlJob;
+use Webcrawl\Models\HighlightsFormat;
+use Webcrawl\Models\JsonFormat;
+use Webcrawl\Models\AgentOptions;
+use Webcrawl\Models\AuditMetadata;
+use Webcrawl\Models\MapOptions;
+use Webcrawl\Models\ParseOptions;
+use Webcrawl\Models\PDFParser;
+use Webcrawl\Models\QueryFormat;
+use Webcrawl\Models\QuestionFormat;
+use Webcrawl\Models\ScrapeOptions;
+use Webcrawl\Models\SearchOptions;
+use Webcrawl\Models\VideoFormat;
+use Webcrawl\Models\Monitor;
+use Webcrawl\Models\MonitorCheck;
 
 it('hydrates CreditUsage from nested data key', function (): void {
     $response = [
@@ -151,11 +151,11 @@ it('hydrates PDF blocks in Document', function (): void {
 it('hydrates video URL in Document', function (): void {
     $doc = Document::fromArray([
         'markdown' => '# Video',
-        'video' => 'https://storage.googleapis.com/firecrawl/video.mp4',
+        'video' => 'https://storage.googleapis.com/webcrawl/video.mp4',
     ]);
 
     expect($doc->getMarkdown())->toBe('# Video');
-    expect($doc->getVideo())->toBe('https://storage.googleapis.com/firecrawl/video.mp4');
+    expect($doc->getVideo())->toBe('https://storage.googleapis.com/webcrawl/video.mp4');
 });
 
 it('hydrates product into Product model in Document', function (): void {
@@ -483,12 +483,12 @@ it('serializes audit metadata across request options', function (): void {
 
 it('serializes query format mode in ScrapeOptions', function (): void {
     $options = ScrapeOptions::with(
-        formats: [QueryFormat::with('What is Firecrawl?', QueryFormat::MODE_DIRECT_QUOTE)],
+        formats: [QueryFormat::with('What is Webcrawl?', QueryFormat::MODE_DIRECT_QUOTE)],
     );
 
     expect($options->toArray()['formats'][0])->toMatchArray([
         'type' => 'query',
-        'prompt' => 'What is Firecrawl?',
+        'prompt' => 'What is Webcrawl?',
         'mode' => 'directQuote',
     ]);
 });
@@ -496,19 +496,19 @@ it('serializes query format mode in ScrapeOptions', function (): void {
 it('serializes question and highlights formats in ScrapeOptions', function (): void {
     $options = ScrapeOptions::with(
         formats: [
-            QuestionFormat::with('What is Firecrawl?'),
-            HighlightsFormat::with('What is Firecrawl?'),
+            QuestionFormat::with('What is Webcrawl?'),
+            HighlightsFormat::with('What is Webcrawl?'),
         ],
     );
 
     expect($options->toArray()['formats'])->toMatchArray([
         [
             'type' => 'question',
-            'question' => 'What is Firecrawl?',
+            'question' => 'What is Webcrawl?',
         ],
         [
             'type' => 'highlights',
-            'query' => 'What is Firecrawl?',
+            'query' => 'What is Webcrawl?',
         ],
     ]);
 });
@@ -529,7 +529,7 @@ it('rejects invalid video maxResolution', function (): void {
 })->throws(InvalidArgumentException::class);
 
 it('rejects invalid query format mode', function (): void {
-    QueryFormat::with('What is Firecrawl?', 'quoted');
+    QueryFormat::with('What is Webcrawl?', 'quoted');
 })->throws(InvalidArgumentException::class, "query mode must be 'freeform' or 'directQuote'");
 
 it('hydrates a search target and goal/judgeEnabled in Monitor', function (): void {
@@ -543,9 +543,9 @@ it('hydrates a search target and goal/judgeEnabled in Monitor', function (): voi
             [
                 'id' => 'tgt-1',
                 'type' => 'search',
-                'queries' => ['firecrawl release', 'firecrawl changelog'],
+                'queries' => ['webcrawl release', 'webcrawl changelog'],
                 'searchWindow' => '24h',
-                'includeDomains' => ['firecrawl.dev'],
+                'includeDomains' => ['webcrawl.dev'],
                 'excludeDomains' => ['spam.example'],
                 'maxResults' => 10,
             ],
@@ -558,9 +558,9 @@ it('hydrates a search target and goal/judgeEnabled in Monitor', function (): voi
 
     $target = $monitor->getTargets()[0];
     expect($target['type'])->toBe('search');
-    expect($target['queries'])->toBe(['firecrawl release', 'firecrawl changelog']);
+    expect($target['queries'])->toBe(['webcrawl release', 'webcrawl changelog']);
     expect($target['searchWindow'])->toBe('24h');
-    expect($target['includeDomains'])->toBe(['firecrawl.dev']);
+    expect($target['includeDomains'])->toBe(['webcrawl.dev']);
     expect($target['excludeDomains'])->toBe(['spam.example']);
     expect($target['maxResults'])->toBe(10);
 });

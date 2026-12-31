@@ -1,40 +1,40 @@
-# Firecrawl Python SDK
+# Webcrawl Python SDK
 
-Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
+Webcrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
 
-This is the Python SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and call Firecrawl Alexandria, our library of everything else (see [Alexandria](#alexandria) below).
+This is the Python SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and call Webcrawl Alexandria, our library of everything else (see [Alexandria](#alexandria) below).
 
 ## Installation
 
-To install the Firecrawl Python SDK, you can use pip:
+To install the Webcrawl Python SDK, you can use pip:
 
 ```bash 
-pip install firecrawl
+pip install webcrawl
 ```
 
 ## Usage
 
-1. Get an API key from [firecrawl.dev](https://firecrawl.dev)
-2. Set the API key as an environment variable named `FIRECRAWL_API_KEY` or pass it as a parameter to the `Firecrawl` class.
+1. Get an API key from [webcrawl.dev](https://webcrawl.dev)
+2. Set the API key as an environment variable named `WEBCRAWL_API_KEY` or pass it as a parameter to the `Webcrawl` class.
 
 Here's an example of how to use the SDK:
 
 ```python 
-from firecrawl import Firecrawl
-from firecrawl.types import ScrapeOptions
+from webcrawl import Webcrawl
+from webcrawl.types import ScrapeOptions
 
-firecrawl = Firecrawl(api_key="fc-YOUR_API_KEY")
+webcrawl = Webcrawl(api_key="fc-YOUR_API_KEY")
 
 # Scrape a website (v2):
-data = firecrawl.scrape(
-  'https://firecrawl.dev', 
+data = webcrawl.scrape(
+  'https://webcrawl.dev', 
   formats=['markdown', 'html']
 )
 print(data)
 
 # Crawl a website (v2 waiter):
-crawl_status = firecrawl.crawl(
-  'https://firecrawl.dev', 
+crawl_status = webcrawl.crawl(
+  'https://webcrawl.dev', 
   limit=100, 
   scrape_options=ScrapeOptions(formats=['markdown', 'html'])
 )
@@ -46,10 +46,10 @@ print(crawl_status)
 Requests carry an `origin` tag that identifies the client. Pass the `origin` argument to set the client default. Per-call overrides are available on methods that explicitly accept an `origin` argument, such as `interact`.
 
 ```python
-firecrawl = Firecrawl(api_key="fc-YOUR_API_KEY", origin="python-sdk.my-wrapper@1.0.0")
+webcrawl = Webcrawl(api_key="fc-YOUR_API_KEY", origin="python-sdk.my-wrapper@1.0.0")
 ```
 
-By default the tag is `python-sdk@<version>`. When the client is created by code inside an installed package (a wrapper library), the default is `python-sdk.<package>@<version>` instead, for example `python-sdk.some-agent@<version>`. Application code, REPLs and notebooks keep the plain default. Detection runs once when the client is created and sends only the installed distribution name, lowercased and sanitized into a slug. Set `FIRECRAWL_DISABLE_CALLER_ORIGIN=1` to always use the plain default.
+By default the tag is `python-sdk@<version>`. When the client is created by code inside an installed package (a wrapper library), the default is `python-sdk.<package>@<version>` instead, for example `python-sdk.some-agent@<version>`. Application code, REPLs and notebooks keep the plain default. Detection runs once when the client is created and sends only the installed distribution name, lowercased and sanitized into a slug. Set `WEBCRAWL_DISABLE_CALLER_ORIGIN=1` to always use the plain default.
 
 ### Scraping a URL
 
@@ -57,7 +57,7 @@ To scrape a single URL, use the `scrape` method. It takes the URL as a parameter
 
 ```python 
 # Scrape a website (v2):
-scrape_result = firecrawl.scrape('https://firecrawl.dev', formats=['markdown', 'html'])
+scrape_result = webcrawl.scrape('https://webcrawl.dev', formats=['markdown', 'html'])
 print(scrape_result)
 ```
 
@@ -66,7 +66,7 @@ print(scrape_result)
 Use the `video` format on supported video URLs, including YouTube and TikTok. The returned `video` field is a signed URL to the extracted video file.
 
 ```python
-doc = firecrawl.scrape('https://www.youtube.com/watch?v=dQw4w9WgXcQ', formats=['video'])
+doc = webcrawl.scrape('https://www.youtube.com/watch?v=dQw4w9WgXcQ', formats=['video'])
 print(doc.video)
 ```
 
@@ -75,7 +75,7 @@ print(doc.video)
 Use the `product` format on product pages to deterministically pull structured product data (title, price, availability, variants). It is the deterministic counterpart to the LLM-based `json` format.
 
 ```python
-doc = firecrawl.scrape('https://firecrawl.dev', formats=['product'])
+doc = webcrawl.scrape('https://webcrawl.dev', formats=['product'])
 print(doc.product)
 ```
 
@@ -84,7 +84,7 @@ print(doc.product)
 Use the `menu` format on menu pages to deterministically pull structured menu data (merchant, sections, items, prices, availability). It is the deterministic counterpart to the LLM-based `json` format.
 
 ```python
-doc = firecrawl.scrape('https://example.com/restaurant/menu', formats=['menu'])
+doc = webcrawl.scrape('https://example.com/restaurant/menu', formats=['menu'])
 print(doc.menu)
 ```
 
@@ -94,12 +94,12 @@ Use `parse` to upload local bytes/files (`html`, `pdf`, `docx`, etc.) as multipa
 `parse` does not support change tracking or browser-only options (actions, wait_for, location, mobile, screenshot, branding, audio, video).
 
 ```python
-from firecrawl import Firecrawl
-from firecrawl.v2.types import ParseOptions
+from webcrawl import Webcrawl
+from webcrawl.v2.types import ParseOptions
 
-firecrawl = Firecrawl(api_key="fc-YOUR_API_KEY")
+webcrawl = Webcrawl(api_key="fc-YOUR_API_KEY")
 
-doc = firecrawl.parse(
+doc = webcrawl.parse(
   b"<!DOCTYPE html><html><body><h1>Python Parse</h1></body></html>",
   filename="upload.html",
   content_type="text/html",
@@ -109,10 +109,10 @@ doc = firecrawl.parse(
 print(doc.markdown)
 ```
 
-To see which file formats `parse` accepts, call `get_parse_formats` (also available on `AsyncFirecrawl`). Each entry has `format`, `kind` (`"document"` or `"image"`), `extensions`, `mime_types`, and `available`, which is `False` when a format is disabled on the deployment.
+To see which file formats `parse` accepts, call `get_parse_formats` (also available on `AsyncWebcrawl`). Each entry has `format`, `kind` (`"document"` or `"image"`), `extensions`, `mime_types`, and `available`, which is `False` when a format is disabled on the deployment.
 
 ```python
-for f in firecrawl.get_parse_formats():
+for f in webcrawl.get_parse_formats():
   print(f.format, f.kind, f.extensions, f.mime_types, f.available)
 ```
 
@@ -121,8 +121,8 @@ for f in firecrawl.get_parse_formats():
 To crawl a website, use the `crawl` method. It takes the starting URL and optional parameters as arguments. You can control depth, limits, formats, and more.
 
 ```python 
-crawl_status = firecrawl.crawl(
-  'https://firecrawl.dev', 
+crawl_status = webcrawl.crawl(
+  'https://webcrawl.dev', 
   limit=100, 
   scrape_options=ScrapeOptions(formats=['markdown', 'html']),
   poll_interval=30
@@ -133,15 +133,15 @@ print(crawl_status)
 The result is a `CrawlJob`. It includes the job `id` and any `warning` from the API, so you can use the job after the crawl ends, for example with `get_crawl_errors(crawl_status.id)`. If the crawl does not finish within `timeout`, the SDK raises `CrawlJobTimeoutError`. It is a `TimeoutError` subclass with a `job_id` attribute, so you can check or cancel the job later.
 
 ```python
-from firecrawl import CrawlJobTimeoutError
+from webcrawl import CrawlJobTimeoutError
 
 try:
-  crawl_status = firecrawl.crawl('https://firecrawl.dev', limit=100, timeout=120)
+  crawl_status = webcrawl.crawl('https://webcrawl.dev', limit=100, timeout=120)
 except CrawlJobTimeoutError as e:
-  firecrawl.cancel_crawl(e.job_id)
+  webcrawl.cancel_crawl(e.job_id)
 ```
 
-With `AsyncFirecrawl`, you can stop waiting for `crawl()` with `Task.cancel()`, `asyncio.timeout` or `asyncio.wait_for`. If the crawl already has a job id, the SDK then sends a best-effort cancel for it. If the cancellation comes before `start_crawl` returns the id, the SDK sends no cancel, and the crawl can keep running. After the cancel, `Task.cancel()` gives you `asyncio.CancelledError`. `asyncio.timeout` and `asyncio.wait_for` give you `TimeoutError`. To keep the crawl running after you stop waiting, use `start_crawl` and `wait_crawl`.
+With `AsyncWebcrawl`, you can stop waiting for `crawl()` with `Task.cancel()`, `asyncio.timeout` or `asyncio.wait_for`. If the crawl already has a job id, the SDK then sends a best-effort cancel for it. If the cancellation comes before `start_crawl` returns the id, the SDK sends no cancel, and the crawl can keep running. After the cancel, `Task.cancel()` gives you `asyncio.CancelledError`. `asyncio.timeout` and `asyncio.wait_for` give you `TimeoutError`. To keep the crawl running after you stop waiting, use `start_crawl` and `wait_crawl`.
 
 ### Asynchronous Crawling
 
@@ -150,8 +150,8 @@ With `AsyncFirecrawl`, you can stop waiting for `crawl()` with `Task.cancel()`, 
 To enqueue a crawl asynchronously, use `start_crawl`. It returns the crawl `ID` which you can use to check the status of the crawl job.
 
 ```python 
-crawl_job = firecrawl.start_crawl(
-  'https://firecrawl.dev', 
+crawl_job = webcrawl.start_crawl(
+  'https://webcrawl.dev', 
   limit=100, 
   scrape_options=ScrapeOptions(formats=['markdown', 'html']),
 )
@@ -163,7 +163,7 @@ print(crawl_job)
 To check the status of a crawl job, use the `get_crawl_status` method. It takes the job ID as a parameter and returns the current status of the crawl job.
 
 ```python 
-crawl_status = firecrawl.get_crawl_status("<crawl_id>")
+crawl_status = webcrawl.get_crawl_status("<crawl_id>")
 print(crawl_status)
 ```
 
@@ -172,25 +172,25 @@ print(crawl_status)
 Crawl and batch scrape status responses may include a `next` URL when more data is available. The SDK auto-paginates by default; to page manually, disable auto-pagination and pass the opaque `next` URL back to the SDK.
 
 ```python
-from firecrawl.v2.types import PaginationConfig
+from webcrawl.v2.types import PaginationConfig
 
 # Crawl: fetch one page at a time
-crawl_job = firecrawl.start_crawl("https://firecrawl.dev", limit=100)
-status = firecrawl.get_crawl_status(
+crawl_job = webcrawl.start_crawl("https://webcrawl.dev", limit=100)
+status = webcrawl.get_crawl_status(
   crawl_job.id,
   pagination_config=PaginationConfig(auto_paginate=False),
 )
 if status.next:
-  page2 = firecrawl.get_crawl_status_page(status.next)
+  page2 = webcrawl.get_crawl_status_page(status.next)
 
 # Batch scrape: fetch one page at a time
-batch_job = firecrawl.start_batch_scrape(["https://firecrawl.dev"])
-status = firecrawl.get_batch_scrape_status(
+batch_job = webcrawl.start_batch_scrape(["https://webcrawl.dev"])
+status = webcrawl.get_batch_scrape_status(
   batch_job.id,
   pagination_config=PaginationConfig(auto_paginate=False),
 )
 if status.next:
-  page2 = firecrawl.get_batch_scrape_status_page(status.next)
+  page2 = webcrawl.get_batch_scrape_status_page(status.next)
 ```
 
 ### Cancelling a Crawl
@@ -198,7 +198,7 @@ if status.next:
 To cancel an asynchronous crawl job, use the `cancel_crawl` method. It takes the job ID of the asynchronous crawl as a parameter and returns the cancellation status. It returns `False` if the crawl already completed.
 
 ```python 
-cancel_crawl = firecrawl.cancel_crawl(id)
+cancel_crawl = webcrawl.cancel_crawl(id)
 print(cancel_crawl)
 ```
 
@@ -208,7 +208,7 @@ Use `map` to generate a list of URLs from a website. Options let you customize t
 
 ```python 
 # Map a website (v2):
-map_result = firecrawl.map('https://firecrawl.dev')
+map_result = webcrawl.map('https://webcrawl.dev')
 print(map_result)
 ```
 
@@ -218,13 +218,13 @@ Use `search` to search the web and optionally scrape the results in the same cal
 
 ```python
 # Search the web (v2):
-results = firecrawl.search("what is retrieval augmented generation?", limit=5)
+results = webcrawl.search("what is retrieval augmented generation?", limit=5)
 for result in results.web or []:
     print(result.url, "-", result.title)
 
 # Scrape every result as part of the search:
-results = firecrawl.search(
-    "firecrawl changelog",
+results = webcrawl.search(
+    "webcrawl changelog",
     limit=3,
     scrape_options={"formats": ["markdown"]},
 )
@@ -236,7 +236,7 @@ category results are served inside `.web`.
 Use `categories` to narrow web search to a kind of site:
 
 ```python
-results = firecrawl.search("nanopore basecalling accuracy", categories=["research"])
+results = webcrawl.search("nanopore basecalling accuracy", categories=["research"])
 ```
 
 > **`categories=["research"]` is a website filter, not the paper index.** It
@@ -256,9 +256,9 @@ returns only the first passage as a description and does not accept these
 filters.
 
 ```python
-evidence = firecrawl.developer_search(
+evidence = webcrawl.developer_search(
     "configure retry backoff",
-    repos=["firecrawl/firecrawl"],
+    repos=["webcrawl/webcrawl"],
     types=["issue", "pull_request", "readme"],
     passages=3,
     language="TypeScript",
@@ -279,7 +279,7 @@ OR-combines GitHub-backed and documentation results.
 
 ### Government search
 
-Use `gov_search` to search the Firecrawl Government Index: primary
+Use `gov_search` to search the Webcrawl Government Index: primary
 law and regulatory material from US federal, state, and local government
 sources, including statutes, regulations, codes, court opinions, and other
 government publications. Results come back in the ordinary web-result shape.
@@ -288,13 +288,13 @@ index results inside `.web`; like `developer`, it cannot be combined with other
 categories.
 
 ```python
-law = firecrawl.gov_search("food labeling requirements", k=5)
+law = webcrawl.gov_search("food labeling requirements", k=5)
 
 for result in law.data.web:
     print(result.position, result.title, result.url)
 
 # State supreme court opinions that cite a federal statute:
-cases = firecrawl.gov_search(
+cases = webcrawl.gov_search(
     "qualified immunity",
     court_type="state-supreme",
     cites="42 U.S.C. § 1983",
@@ -312,13 +312,13 @@ complete for federal courts and case-law collections.
 
 ### Research / paper search
 
-Use `search_papers` to search Firecrawl's research paper index: ~43M paper
+Use `search_papers` to search Webcrawl's research paper index: ~43M paper
 abstracts, roughly 90% biomedical and life sciences (PubMed, bioRxiv, medRxiv),
 plus arXiv for physics, mathematics and computer science.
 
 ```python
 # Search the paper index (semantic search over abstracts):
-papers = firecrawl.search_papers(
+papers = webcrawl.search_papers(
     "CRISPR base editing off-target effects in primary human T cells",
     k=10,
 )
@@ -326,17 +326,17 @@ for paper in papers["results"]:
     print(paper["primaryId"], "-", paper["title"])
 
 # Inspect one paper's metadata (accepts pmid:, pmcid:, doi: or arxiv: ids):
-paper = firecrawl.inspect_paper("pmid:<id>")
+paper = webcrawl.inspect_paper("pmid:<id>")
 
 # Read the passages inside a paper that answer a specific question:
-passages = firecrawl.read_paper(
+passages = webcrawl.read_paper(
     "pmid:<id>",
     "what was the primary endpoint and the reported hazard ratio?",
     k=4,
 )
 
 # Expand along the citation graph, re-ranked for your stated intent:
-related = firecrawl.related_papers(
+related = webcrawl.related_papers(
     "pmid:<id>",
     intent="replication attempts in larger cohorts",
     k=20,
@@ -345,7 +345,7 @@ related = firecrawl.related_papers(
 # Look up a protein's UniProt location, function and GO terms. Cited papers
 # come back as pmid: ids that inspect_paper accepts. Print `notice` with the
 # results. It is UniProt's CC BY 4.0 credit.
-protein = firecrawl.lookup_protein("RPUSD3", organism="9606")
+protein = webcrawl.lookup_protein("RPUSD3", organism="9606")
 if protein["match"] == "found":
     print(protein["protein"]["subcellularLocation"][0]["text"])
 print(protein["notice"])
@@ -356,14 +356,14 @@ print(protein["notice"])
 > models and not normalized to snake_case. Expect `paperId`, `primaryId`,
 > `createdDate`, `articleRank`, `poolSize`, and so on.
 
-Every method above is also available on `AsyncFirecrawl` with the same name.
+Every method above is also available on `AsyncWebcrawl` with the same name.
 
 ### Scrape-bound interactive browsing (v2)
 
 Use a scrape job ID to keep interacting with the replayed browser context:
 
 ```python
-doc = firecrawl.scrape(
+doc = webcrawl.scrape(
   "https://example.com",
   actions=[{"type": "click", "selector": "a[href='/pricing']"}],
 )
@@ -372,7 +372,7 @@ scrape_job_id = doc.metadata_typed.scrape_id
 if not scrape_job_id:
   raise RuntimeError("Missing scrape job id")
 
-run = firecrawl.interact(
+run = webcrawl.interact(
   scrape_job_id,
   code="print(await page.url())",
   language="python",
@@ -380,7 +380,7 @@ run = firecrawl.interact(
 )
 print(run.stdout)
 
-firecrawl.stop_interaction(scrape_job_id)
+webcrawl.stop_interaction(scrape_job_id)
 ```
 
 {/* ### Extracting Structured Data from Websites
@@ -410,7 +410,7 @@ def on_done(detail):
     # Function to start the crawl and watch process
 async def start_crawl_and_watch():
     # Initiate the crawl job and get the watcher
-    watcher = app.crawl_url_and_watch('firecrawl.dev', exclude_paths=['blog/*'], limit=5)
+    watcher = app.crawl_url_and_watch('webcrawl.dev', exclude_paths=['blog/*'], limit=5)
 
     # Add event listeners
     watcher.add_event_listener("document", on_document)
@@ -426,25 +426,25 @@ await start_crawl_and_watch()
 
 ## Error Handling
 
-The SDK handles errors returned by the Firecrawl API and raises appropriate exceptions. If an error occurs during a request, an exception will be raised with a descriptive error message.
+The SDK handles errors returned by the Webcrawl API and raises appropriate exceptions. If an error occurs during a request, an exception will be raised with a descriptive error message.
 
 ## Async Class
 
-For async operations, you can use the `AsyncFirecrawl` class. Its methods mirror the `Firecrawl` class, but you `await` them.
+For async operations, you can use the `AsyncWebcrawl` class. Its methods mirror the `Webcrawl` class, but you `await` them.
 
 ```python 
-from firecrawl import AsyncFirecrawl
+from webcrawl import AsyncWebcrawl
 
-firecrawl = AsyncFirecrawl(api_key="YOUR_API_KEY")
+webcrawl = AsyncWebcrawl(api_key="YOUR_API_KEY")
 
 # Async Scrape (v2)
 async def example_scrape():
-  scrape_result = await firecrawl.scrape(url="https://example.com")
+  scrape_result = await webcrawl.scrape(url="https://example.com")
   print(scrape_result)
 
 # Async Parse (v2)
 async def example_parse():
-  parse_result = await firecrawl.parse(
+  parse_result = await webcrawl.parse(
     b"<!DOCTYPE html><html><body><h1>Async Parse</h1></body></html>",
     filename="upload.html",
     content_type="text/html",
@@ -453,23 +453,23 @@ async def example_parse():
 
 # Async Crawl (v2)
 async def example_crawl():
-  crawl_result = await firecrawl.crawl(url="https://example.com")
+  crawl_result = await webcrawl.crawl(url="https://example.com")
   print(crawl_result)
 ```
 
 ## v1 compatibility
 
-For legacy code paths, v1 remains available under `firecrawl.v1` with the original method names.
+For legacy code paths, v1 remains available under `webcrawl.v1` with the original method names.
 
 ```python
-from firecrawl import Firecrawl
+from webcrawl import Webcrawl
 
-firecrawl = Firecrawl(api_key="YOUR_API_KEY")
+webcrawl = Webcrawl(api_key="YOUR_API_KEY")
 
 # v1 methods (feature‑frozen)
-doc_v1 = firecrawl.v1.scrape_url('https://firecrawl.dev', formats=['markdown', 'html'])
-crawl_v1 = firecrawl.v1.crawl_url('https://firecrawl.dev', limit=100)
-map_v1 = firecrawl.v1.map_url('https://firecrawl.dev')
+doc_v1 = webcrawl.v1.scrape_url('https://webcrawl.dev', formats=['markdown', 'html'])
+crawl_v1 = webcrawl.v1.crawl_url('https://webcrawl.dev', limit=100)
+map_v1 = webcrawl.v1.map_url('https://webcrawl.dev')
 ```
 
 ### Alexandria
@@ -479,13 +479,13 @@ With a matching API deployment, `search()` returns complete contracts in `tools`
 progressive catalogue lookup; Search always requires a query.
 
 ```python
-result = firecrawl.search("podcast conversations about AI agents",
+result = webcrawl.search("podcast conversations about AI agents",
                          sources=["web", "alexandria"], domain_tools=True, limit=2)
 print(result.tools[0].options)
 
-catalogue = firecrawl.find_tools(providers=["particle"], limit=2)
+catalogue = webcrawl.find_tools(providers=["particle"], limit=2)
 if catalogue.items and catalogue.items[0].get("next"):
-    details = firecrawl.scrape(alexandria=catalogue.items[0]["next"])
+    details = webcrawl.scrape(alexandria=catalogue.items[0]["next"])
     for item in details.alexandria:
         if item.error:
             print(f"Lookup failed: {item.error.message}")
@@ -497,7 +497,7 @@ Use `scrape(alexandria={"provider": ..., "capability": ..., "options": ...})` to
 execute a selected tool, or pass a list of up to ten calls. Check each item's
 `error` before using `data`. Results and execution exceptions expose `request_id`;
 reuse it with the identical payload when retrying. Automatic retries retain it.
-The same methods are available with `await` on `AsyncFirecrawl`.
+The same methods are available with `await` on `AsyncWebcrawl`.
 
 Each Alexandria call result can carry an opaque `feedback_token`, valid for 24 hours. It
 is absent under zero data retention. Pass the tokens of the calls in a session to
@@ -506,15 +506,15 @@ is absent under zero data retention. Pass the tokens of the calls in a session t
 `rejected_tokens` when some tokens failed verification.
 
 ```python
-from firecrawl import collect_feedback_tokens
+from webcrawl import collect_feedback_tokens
 
-scraped = firecrawl.scrape(alexandria={
+scraped = webcrawl.scrape(alexandria={
     "provider": "particle",
     "capability": "podcasts/episodes/search",
     "options": {"semantic_search": "AI agents"},
 })
 first_token = scraped.alexandria[0].feedback_token
-response = firecrawl.alexandria_feedback({
+response = webcrawl.alexandria_feedback({
     "rating": "partial",
     "requested_website": {"url": "https://example.com", "requested_functionality": "Find episodes"},
     "rationale": "Found the episodes but the dates were missing",

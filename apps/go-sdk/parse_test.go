@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/firecrawl/firecrawl/apps/go-sdk/option"
+	"github.com/webcrawl/webcrawl/apps/go-sdk/option"
 )
 
 func TestParseSendsMultipartRequest(t *testing.T) {
@@ -275,7 +275,7 @@ func TestGetParseFormatsReturnsAuthenticationError(t *testing.T) {
 		t.Fatalf("err = %T %v, want *AuthenticationError", err, err)
 	}
 	if authErr.StatusCode != http.StatusUnauthorized || authErr.Message != "Unauthorized: Invalid token" {
-		t.Errorf("authErr = %+v", authErr.FirecrawlError)
+		t.Errorf("authErr = %+v", authErr.WebcrawlError)
 	}
 }
 
@@ -293,9 +293,9 @@ func TestGetParseFormatsReturnsServerError(t *testing.T) {
 	}
 
 	_, err = client.GetParseFormats(context.Background())
-	var fcErr *FirecrawlError
+	var fcErr *WebcrawlError
 	if !errors.As(err, &fcErr) || fcErr.StatusCode != http.StatusInternalServerError {
-		t.Fatalf("err = %T %v, want *FirecrawlError with status 500", err, err)
+		t.Fatalf("err = %T %v, want *WebcrawlError with status 500", err, err)
 	}
 }
 
@@ -312,8 +312,8 @@ func TestGetParseFormatsRejectsMissingFormats(t *testing.T) {
 	}
 
 	_, err = client.GetParseFormats(context.Background())
-	var fcErr *FirecrawlError
+	var fcErr *WebcrawlError
 	if !errors.As(err, &fcErr) {
-		t.Fatalf("err = %T %v, want *FirecrawlError", err, err)
+		t.Fatalf("err = %T %v, want *WebcrawlError", err, err)
 	}
 }

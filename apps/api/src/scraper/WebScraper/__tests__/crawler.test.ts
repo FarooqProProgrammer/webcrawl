@@ -2,11 +2,11 @@
 import { WebCrawler } from "../crawler";
 import axios from "axios";
 import robotsParser from "robots-parser";
-import { filterLinks, matchPathPatterns } from "@mendable/firecrawl-rs";
+import { filterLinks, matchPathPatterns } from "@mendable/webcrawl-rs";
 
 vi.mock("axios");
 vi.mock("robots-parser");
-vi.mock("@mendable/firecrawl-rs", async importOriginal => {
+vi.mock("@mendable/webcrawl-rs", async importOriginal => {
   const actual = await importOriginal<{
     filterLinks: typeof filterLinks;
     matchPathPatterns: typeof matchPathPatterns;

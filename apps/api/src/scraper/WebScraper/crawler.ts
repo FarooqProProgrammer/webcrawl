@@ -6,7 +6,7 @@ import robotsParser from "robots-parser";
 import { getURLDepth } from "./utils/maxDepthUtils";
 import { logger as _logger } from "../../lib/logger";
 import { crawlStateStore } from "../../lib/crawl-state-store";
-import { extractLinks } from "@mendable/firecrawl-rs";
+import { extractLinks } from "@mendable/webcrawl-rs";
 import {
   fetchRobotsTxt,
   createRobotsChecker,
@@ -19,7 +19,7 @@ import {
   filterLinks,
   filterUrl,
   matchPathPatterns,
-} from "@mendable/firecrawl-rs";
+} from "@mendable/webcrawl-rs";
 import { extractBaseDomain } from "../../lib/url-utils";
 import {
   describeCrawlScope,
@@ -48,14 +48,14 @@ export enum DenialReason {
   DEPTH_LIMIT = "This URL exceeds the maximum crawl depth you configured. The URL's depth (number of path segments) is greater than the maxDepth parameter. To crawl this URL, increase the maxDepth value in your crawl request.",
   EXCLUDE_PATTERN = "This URL's path matches one of the regex patterns you provided in the excludePaths parameter. URLs matching excludePaths are intentionally skipped during crawling. If this URL should be crawled, adjust your excludePaths patterns.",
   INCLUDE_PATTERN = "This URL's path does not match any of the regex patterns you provided in the includePaths parameter. When includePaths is specified, only URLs matching at least one pattern are crawled. If this URL should be crawled, add a matching pattern to includePaths or remove the includePaths restriction.",
-  ROBOTS_TXT = "This URL is blocked by the website's robots.txt file, which instructs crawlers not to access this page. Firecrawl respects robots.txt by default. To crawl this URL anyway, set ignoreRobotsTxt: true in your crawl request (note: this may violate the website's crawling policies).",
-  FILE_TYPE = "This URL points to a file type that Firecrawl does not crawl (e.g., images, videos, fonts, archives). Firecrawl automatically skips non-document file extensions like .png, .jpg, .mp4, .zip, .css, .js, etc.",
+  ROBOTS_TXT = "This URL is blocked by the website's robots.txt file, which instructs crawlers not to access this page. Webcrawl respects robots.txt by default. To crawl this URL anyway, set ignoreRobotsTxt: true in your crawl request (note: this may violate the website's crawling policies).",
+  FILE_TYPE = "This URL points to a file type that Webcrawl does not crawl (e.g., images, videos, fonts, archives). Webcrawl automatically skips non-document file extensions like .png, .jpg, .mp4, .zip, .css, .js, etc.",
   URL_PARSE_ERROR = "This URL could not be parsed as a valid URL. The URL may be malformed, contain invalid characters, or use an unsupported format. Please verify the URL is correctly formatted.",
-  BACKWARD_CRAWLING = "This URL is outside the initial URL's path hierarchy, and backward crawling is disabled. By default, Firecrawl only crawls URLs that are 'below' or 'within' the starting URL path. To crawl this URL, either set allowBackwardCrawling: true or set crawlEntireDomain: true to crawl the entire domain.",
-  SOCIAL_MEDIA = "This URL points to a social media platform or is an email link. Firecrawl automatically skips social media links and mailto: links during crawling.",
-  EXTERNAL_LINK = "This URL points to a different domain than the one being crawled, and external links are disabled. By default, Firecrawl only crawls URLs on the same domain as the starting URL. To crawl external links, set allowExternalLinks: true in your crawl request.",
-  SECTION_LINK = "This URL contains a section anchor (#) and points to a specific section of a page rather than a separate page. Firecrawl treats these as duplicates of the base URL and skips them to avoid crawling the same content multiple times.",
-  NON_WEB_PROTOCOL = "This URL uses a non-web protocol (such as mailto:, tel:, ftp:, ssh:, file:, or telnet:) that Firecrawl cannot scrape. Firecrawl only supports HTTP and HTTPS protocols.",
+  BACKWARD_CRAWLING = "This URL is outside the initial URL's path hierarchy, and backward crawling is disabled. By default, Webcrawl only crawls URLs that are 'below' or 'within' the starting URL path. To crawl this URL, either set allowBackwardCrawling: true or set crawlEntireDomain: true to crawl the entire domain.",
+  SOCIAL_MEDIA = "This URL points to a social media platform or is an email link. Webcrawl automatically skips social media links and mailto: links during crawling.",
+  EXTERNAL_LINK = "This URL points to a different domain than the one being crawled, and external links are disabled. By default, Webcrawl only crawls URLs on the same domain as the starting URL. To crawl external links, set allowExternalLinks: true in your crawl request.",
+  SECTION_LINK = "This URL contains a section anchor (#) and points to a specific section of a page rather than a separate page. Webcrawl treats these as duplicates of the base URL and skips them to avoid crawling the same content multiple times.",
+  NON_WEB_PROTOCOL = "This URL uses a non-web protocol (such as mailto:, tel:, ftp:, ssh:, file:, or telnet:) that Webcrawl cannot scrape. Webcrawl only supports HTTP and HTTPS protocols.",
 }
 
 const DENIAL_REASON_BY_KEY: ReadonlyMap<string, DenialReason> = new Map(
@@ -287,7 +287,7 @@ export class WebCrawler {
             );
             fancyDenialReasons.set(
               key,
-              `This URL's path ("${urlPath}") is outside the initial URL's path hierarchy ("${initialPath}"), and backward crawling is disabled. By default, Firecrawl only crawls URLs that are 'below' or 'within' the starting URL path. To crawl this URL, either set allowBackwardCrawling: true or set crawlEntireDomain: true to crawl the entire domain.`,
+              `This URL's path ("${urlPath}") is outside the initial URL's path hierarchy ("${initialPath}"), and backward crawling is disabled. By default, Webcrawl only crawls URLs that are 'below' or 'within' the starting URL path. To crawl this URL, either set allowBackwardCrawling: true or set crawlEntireDomain: true to crawl the entire domain.`,
             );
             break;
           }
@@ -295,7 +295,7 @@ export class WebCrawler {
             const extension = key.split("?")[0].split(".").pop()?.toLowerCase();
             fancyDenialReasons.set(
               key,
-              `This URL points to a file with extension ".${extension}" that Firecrawl does not crawl. Firecrawl automatically skips non-document file extensions like .png, .jpg, .mp4, .zip, .css, .js, etc. to focus on web pages with textual content.`,
+              `This URL points to a file with extension ".${extension}" that Webcrawl does not crawl. Webcrawl automatically skips non-document file extensions like .png, .jpg, .mp4, .zip, .css, .js, etc. to focus on web pages with textual content.`,
             );
             break;
           }
@@ -308,7 +308,7 @@ export class WebCrawler {
         }
       });
 
-      if (config.FIRECRAWL_DEBUG_FILTER_LINKS) {
+      if (config.WEBCRAWL_DEBUG_FILTER_LINKS) {
         for (const link of res.links) {
           this.logger.debug(`${link} OK`);
         }
@@ -370,7 +370,7 @@ export class WebCrawler {
       const urlStr = url.toString();
 
       if (nonWebProtocols.some(protocol => urlStr.startsWith(protocol))) {
-        if (config.FIRECRAWL_DEBUG_FILTER_LINKS) {
+        if (config.WEBCRAWL_DEBUG_FILTER_LINKS) {
           this.logger.debug(`${link} NON-WEB PROTOCOL FAIL`);
         }
         denialReasons.set(link, DenialReason.NON_WEB_PROTOCOL);
@@ -381,7 +381,7 @@ export class WebCrawler {
 
       // Check if the link exceeds the maximum depth allowed
       if (depth > maxDepth) {
-        if (config.FIRECRAWL_DEBUG_FILTER_LINKS) {
+        if (config.WEBCRAWL_DEBUG_FILTER_LINKS) {
           this.logger.debug(`${link} DEPTH FAIL`);
         }
         denialReasons.set(
@@ -430,7 +430,7 @@ export class WebCrawler {
         const matchedIdx = excludeMatches[index];
         if (matchedIdx !== null && matchedIdx !== undefined) {
           const matchingPattern = this.excludes[matchedIdx];
-          if (config.FIRECRAWL_DEBUG_FILTER_LINKS) {
+          if (config.WEBCRAWL_DEBUG_FILTER_LINKS) {
             this.logger.debug(`${link} EXCLUDE FAIL`);
           }
           denialReasons.set(
@@ -445,7 +445,7 @@ export class WebCrawler {
       if (includeMatches !== null) {
         const matchedIdx = includeMatches[index];
         if (matchedIdx === null || matchedIdx === undefined) {
-          if (config.FIRECRAWL_DEBUG_FILTER_LINKS) {
+          if (config.WEBCRAWL_DEBUG_FILTER_LINKS) {
             this.logger.debug(`${link} INCLUDE FAIL`);
           }
           denialReasons.set(
@@ -460,7 +460,7 @@ export class WebCrawler {
       try {
         normalizedLink = new URL(link);
       } catch {
-        if (config.FIRECRAWL_DEBUG_FILTER_LINKS) {
+        if (config.WEBCRAWL_DEBUG_FILTER_LINKS) {
           this.logger.debug(`${link} URL PARSE FAIL`);
         }
         continue;
@@ -468,14 +468,14 @@ export class WebCrawler {
 
       if (!this.allowBackwardCrawling) {
         if (!isWithinCrawlScope(normalizedLink.pathname, scope)) {
-          if (config.FIRECRAWL_DEBUG_FILTER_LINKS) {
+          if (config.WEBCRAWL_DEBUG_FILTER_LINKS) {
             this.logger.debug(
               `${link} BACKWARDS FAIL ${normalizedLink.pathname} ${describeCrawlScope(scope)}`,
             );
           }
           denialReasons.set(
             link,
-            `This URL's path ("${normalizedLink.pathname}") is outside the initial URL's path hierarchy ("${describeCrawlScope(scope)}"), and backward crawling is disabled. By default, Firecrawl only crawls URLs that are 'below' or 'within' the starting URL path. To crawl this URL, either set allowBackwardCrawling: true or set crawlEntireDomain: true to crawl the entire domain.`,
+            `This URL's path ("${normalizedLink.pathname}") is outside the initial URL's path hierarchy ("${describeCrawlScope(scope)}"), and backward crawling is disabled. By default, Webcrawl only crawls URLs that are 'below' or 'within' the starting URL path. To crawl this URL, either set allowBackwardCrawling: true or set crawlEntireDomain: true to crawl the entire domain.`,
           );
           continue;
         }
@@ -487,7 +487,7 @@ export class WebCrawler {
           method: "filterLinks",
           link,
         });
-        if (config.FIRECRAWL_DEBUG_FILTER_LINKS) {
+        if (config.WEBCRAWL_DEBUG_FILTER_LINKS) {
           this.logger.debug(`${link} ROBOTS FAIL`);
         }
         denialReasons.set(link, DenialReason.ROBOTS_TXT);
@@ -495,18 +495,18 @@ export class WebCrawler {
       }
 
       if (this.isFile(link)) {
-        if (config.FIRECRAWL_DEBUG_FILTER_LINKS) {
+        if (config.WEBCRAWL_DEBUG_FILTER_LINKS) {
           this.logger.debug(`${link} FILE FAIL`);
         }
         const extension = link.split("?")[0].split(".").pop()?.toLowerCase();
         denialReasons.set(
           link,
-          `This URL points to a file with extension ".${extension}" that Firecrawl does not crawl. Firecrawl automatically skips non-document file extensions like .png, .jpg, .mp4, .zip, .css, .js, etc. to focus on web pages with textual content.`,
+          `This URL points to a file with extension ".${extension}" that Webcrawl does not crawl. Webcrawl automatically skips non-document file extensions like .png, .jpg, .mp4, .zip, .css, .js, etc. to focus on web pages with textual content.`,
         );
         continue;
       }
 
-      if (config.FIRECRAWL_DEBUG_FILTER_LINKS) {
+      if (config.WEBCRAWL_DEBUG_FILTER_LINKS) {
         this.logger.debug(`${link} OK`);
       }
       if (filteredLinks.length < limit) {

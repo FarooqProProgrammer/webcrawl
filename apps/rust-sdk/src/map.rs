@@ -1,8 +1,8 @@
-//! Map endpoint for Firecrawl API v2.
+//! Map endpoint for Webcrawl API v2.
 
 use crate::client::Client;
 use crate::types::{LocationConfig, SearchResultWeb, SitemapMode};
-use crate::{AuditMetadata, FirecrawlError};
+use crate::{AuditMetadata, WebcrawlError};
 use serde::{Deserialize, Serialize};
 
 /// Options for mapping a URL.
@@ -81,7 +81,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::{Client, MapOptions, SitemapMode};
+    /// use webcrawl::{Client, MapOptions, SitemapMode};
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -111,7 +111,7 @@ impl Client {
         &self,
         url: impl AsRef<str>,
         options: impl Into<Option<MapOptions>>,
-    ) -> Result<MapResponse, FirecrawlError> {
+    ) -> Result<MapResponse, WebcrawlError> {
         let mut options = options.into().unwrap_or_default();
         if options.origin.is_none() {
             options.origin = Some(format!("rust-sdk@{}", env!("CARGO_PKG_VERSION")));
@@ -130,7 +130,7 @@ impl Client {
             .json(&body)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError(format!("Mapping {:?}", url.as_ref()), e))?;
+            .map_err(|e| WebcrawlError::HttpError(format!("Mapping {:?}", url.as_ref()), e))?;
 
         self.handle_response(response, "map").await
     }
@@ -151,7 +151,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -169,7 +169,7 @@ impl Client {
         &self,
         url: impl AsRef<str>,
         options: impl Into<Option<MapOptions>>,
-    ) -> Result<Vec<String>, FirecrawlError> {
+    ) -> Result<Vec<String>, WebcrawlError> {
         let response = self.map(url, options).await?;
         Ok(response.links.into_iter().map(|link| link.url).collect())
     }

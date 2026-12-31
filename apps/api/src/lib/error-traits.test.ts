@@ -223,7 +223,7 @@ describe("HTTP response metadata", () => {
           code: "AGENT_INDEX_ONLY",
           extraFields: {
             sponsor_status: "pending",
-            login_url: "https://firecrawl.dev/signin",
+            login_url: "https://webcrawl.dev/signin",
           },
         },
       },
@@ -591,7 +591,7 @@ describe("UnsupportedFileError message", () => {
     const error = new UnsupportedFileError("File exceeds size limit of 50 MiB");
     expect(error.code).toBe("SCRAPE_UNSUPPORTED_FILE_ERROR");
     expect(error.message).toBe(
-      "The file at this URL is too large for Firecrawl to process: File exceeds size limit of 50 MiB.",
+      "The file at this URL is too large for Webcrawl to process: File exceeds size limit of 50 MiB.",
     );
     expect(getErrorHttpResponse(error)?.status).toBe(422);
     const revived = UnsupportedFileError.deserialize(
@@ -604,7 +604,7 @@ describe("UnsupportedFileError message", () => {
   it("keeps the file type message for unsupported types", () => {
     const error = new UnsupportedFileError("application/zip");
     expect(error.message).toContain(
-      "The URL returned a file type that Firecrawl cannot process: application/zip.",
+      "The URL returned a file type that Webcrawl cannot process: application/zip.",
     );
     expect(getErrorHttpResponse(error)).toBeUndefined();
   });

@@ -253,8 +253,8 @@ describe("resolveRedirects", () => {
 
   it("should read the redirect target from the mock when one is given", async () => {
     await expect(
-      resolveRedirects("http://firecrawl.com", undefined, "map-redirect"),
-    ).resolves.toBe("https://www.firecrawl.dev/");
+      resolveRedirects("http://webcrawl.com", undefined, "map-redirect"),
+    ).resolves.toBe("https://www.webcrawl.dev/");
     expect(undiciFetch).not.toHaveBeenCalled();
   });
 

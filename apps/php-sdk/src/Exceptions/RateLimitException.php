@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Exceptions;
+namespace Webcrawl\Exceptions;
 
-class RateLimitException extends FirecrawlException
+class RateLimitException extends WebcrawlException
 {
     public function __construct(
         string $message = 'Rate limit exceeded.',

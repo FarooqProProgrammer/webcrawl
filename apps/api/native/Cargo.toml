@@ -3,7 +3,7 @@ members = ["crates/*"]
 resolver = "3"
 
 [workspace.package]
-authors = ["Firecrawl"]
+authors = ["Webcrawl"]
 edition = "2024"
 license = "AGPL-3.0-only"
 publish = false
@@ -12,8 +12,8 @@ version = "0.1.0"
 [workspace.dependencies]
 aho-corasick = "1.1"
 anydoc = "0.2.5"
-firecrawl-core = { path = "crates/firecrawl-core" }
-firecrawl-kinded-macro = { path = "crates/firecrawl-kinded-macro" }
+webcrawl-core = { path = "crates/webcrawl-core" }
+webcrawl-kinded-macro = { path = "crates/webcrawl-kinded-macro" }
 hegeltest = { version = "0.54.2", features = ["serde_json"] }
 kuchikiki = "0.8.9-speedreader"
 memchr = "2"
@@ -67,7 +67,7 @@ unwrap_used = "deny"
 authors.workspace = true
 edition.workspace = true
 license.workspace = true
-name = "firecrawl_rs"
+name = "webcrawl_rs"
 publish.workspace = true
 version.workspace = true
 
@@ -75,7 +75,7 @@ version.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-firecrawl-core = { workspace = true, features = ["napi"] }
+webcrawl-core = { workspace = true, features = ["napi"] }
 napi.workspace = true
 napi-derive.workspace = true
 serde.workspace = true

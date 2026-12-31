@@ -1,5 +1,5 @@
-use firecrawl::{
-    AlexandriaCall, AlexandriaOptions, Client, FirecrawlError, SearchOptions, SearchSource,
+use webcrawl::{
+    AlexandriaCall, AlexandriaOptions, Client, WebcrawlError, SearchOptions, SearchSource,
 };
 use mockito::Matcher;
 use serde_json::json;
@@ -65,7 +65,7 @@ async fn unified_contracts_and_execution_identity() {
         .with_status(403)
         .with_header("content-type", "application/json")
         .with_body(
-            r#"{"success":false,"code":"THIRD_PARTY_DATA_TERMS_REQUIRED","error":"An organization admin must accept the benzinga provider's terms","requiresAction":{"type":"accept_terms","terms":"benzinga","version":"C-1.0.0-draft","url":"https://www.firecrawl.dev/app/alexandria/benzinga"}}"#,
+            r#"{"success":false,"code":"THIRD_PARTY_DATA_TERMS_REQUIRED","error":"An organization admin must accept the benzinga provider's terms","requiresAction":{"type":"accept_terms","terms":"benzinga","version":"C-1.0.0-draft","url":"https://www.webcrawl.dev/app/alexandria/benzinga"}}"#,
         )
         .create_async()
         .await;
@@ -84,10 +84,10 @@ async fn unified_contracts_and_execution_identity() {
         .await
         .unwrap_err()
     {
-        FirecrawlError::AlexandriaExecution { request_id, source } => {
+        WebcrawlError::AlexandriaExecution { request_id, source } => {
             assert_eq!(request_id, "terms-1");
             match *source {
-                FirecrawlError::APIError(_, error) => {
+                WebcrawlError::APIError(_, error) => {
                     assert_eq!(
                         error.code.as_deref(),
                         Some("THIRD_PARTY_DATA_TERMS_REQUIRED")
@@ -98,7 +98,7 @@ async fn unified_contracts_and_execution_identity() {
                     assert_eq!(action.version.as_deref(), Some("C-1.0.0-draft"));
                     assert_eq!(
                         action.url.as_deref(),
-                        Some("https://www.firecrawl.dev/app/alexandria/benzinga")
+                        Some("https://www.webcrawl.dev/app/alexandria/benzinga")
                     );
                 }
                 _ => panic!("missing terms API error"),
@@ -135,26 +135,26 @@ async fn unified_contracts_and_execution_identity() {
         .await
         .unwrap_err();
     match error {
-        FirecrawlError::AlexandriaExecution { request_id, source } => {
+        WebcrawlError::AlexandriaExecution { request_id, source } => {
             assert_eq!(request_id, "denied-1");
-            assert!(matches!(*source, FirecrawlError::APIError(_, _)));
+            assert!(matches!(*source, WebcrawlError::APIError(_, _)));
         }
         _ => panic!("missing execution identity"),
     }
     denied.assert_async().await;
     assert!(matches!(
         client.search("   ", None).await,
-        Err(FirecrawlError::Misuse(_))
+        Err(WebcrawlError::Misuse(_))
     ));
     let invalid = server.mock("POST", "/v2/scrape")
         .with_header("content-type", "application/json")
         .with_body(r#"{"success":true,"scrape_id":"s1","data":{"alexandria":[{"error":{"code":"invalid_options","message":"Invalid lookup"}}],"creditsCost":0}}"#)
         .create_async().await;
     match client.find_tools(None).await.unwrap_err() {
-        FirecrawlError::AlexandriaExecution { request_id, source } => {
+        WebcrawlError::AlexandriaExecution { request_id, source } => {
             assert!(!request_id.is_empty());
             match *source {
-                FirecrawlError::APIError(_, error) => {
+                WebcrawlError::APIError(_, error) => {
                     assert_eq!(error.code.as_deref(), Some("invalid_options"))
                 }
                 _ => panic!("missing lookup error code"),
@@ -168,20 +168,20 @@ async fn unified_contracts_and_execution_identity() {
 #[test]
 fn compact_discovery_models() {
     let compact = json!({"provider":"p","capability":"search","description":"Find records"});
-    let tool: firecrawl::DiscoveredTool = serde_json::from_value(compact).unwrap();
+    let tool: webcrawl::DiscoveredTool = serde_json::from_value(compact).unwrap();
     assert!(tool.name.is_none());
     assert!(tool.credits_cost.is_none());
     assert!(tool.per_record.is_none());
     let search = SearchOptions {
-        tool_detail: Some(firecrawl::ToolDetail::Compact),
+        tool_detail: Some(webcrawl::ToolDetail::Compact),
         ..Default::default()
     };
     assert_eq!(
         serde_json::to_value(search).unwrap()["toolDetail"],
         "compact"
     );
-    let scrape = firecrawl::ScrapeOptions {
-        tool_detail: Some(firecrawl::ToolDetail::Compact),
+    let scrape = webcrawl::ScrapeOptions {
+        tool_detail: Some(webcrawl::ToolDetail::Compact),
         ..Default::default()
     };
     assert_eq!(

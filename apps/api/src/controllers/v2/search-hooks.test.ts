@@ -516,7 +516,7 @@ describe("search lifecycle hooks", () => {
   it("propagates search.plan and search.results vetoes and preserves output when unregistered", async () => {
     const logger = createLogger({ silent: true });
     const baseOpts = {
-      query: "firecrawl",
+      query: "webcrawl",
       limit: 5,
       sources: [{ type: "web" }],
       timeout: 5000,

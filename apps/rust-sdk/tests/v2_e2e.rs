@@ -1,13 +1,13 @@
-//! End-to-end tests for Firecrawl API.
+//! End-to-end tests for Webcrawl API.
 //!
 //! These tests require the following environment variables:
-//! - API_URL: The Firecrawl API URL
+//! - API_URL: The Webcrawl API URL
 //! - TEST_API_KEY: A valid API key (optional for self-hosted)
 //!
 //! Run with: cargo test --test v2_e2e -- --ignored
 
-use firecrawl::{
-    AgentOptions, BatchScrapeOptions, Client, CrawlOptions, FirecrawlError, Format, JobStatus,
+use webcrawl::{
+    AgentOptions, BatchScrapeOptions, Client, CrawlOptions, WebcrawlError, Format, JobStatus,
     MapOptions, ParseFile, ParseFormat, ParseFormatKind, ParseOptions, ScrapeOptions,
     SearchOptions, SitemapMode,
 };
@@ -56,14 +56,14 @@ async fn test_parse() {
 
 #[tokio::test]
 #[ignore = "Requires API access"]
-async fn test_get_parse_formats() -> Result<(), FirecrawlError> {
+async fn test_get_parse_formats() -> Result<(), WebcrawlError> {
     let client = get_client();
     let formats = match client.get_parse_formats().await {
-        Err(FirecrawlError::APIError(_, e)) if e.code.as_deref() == Some("NOT_FOUND") => {
+        Err(WebcrawlError::APIError(_, e)) if e.code.as_deref() == Some("NOT_FOUND") => {
             eprintln!("Skipping: /v2/parse/formats is not deployed on this API");
             return Ok(());
         }
-        Err(FirecrawlError::HttpRequestFailed(_, 404, _)) => {
+        Err(WebcrawlError::HttpRequestFailed(_, 404, _)) => {
             eprintln!("Skipping: /v2/parse/formats is not deployed on this API");
             return Ok(());
         }
@@ -142,7 +142,7 @@ async fn test_search_with_options() {
     };
 
     let response = client
-        .search("firecrawl web scraping", options)
+        .search("webcrawl web scraping", options)
         .await
         .expect("Search with options should succeed");
 
@@ -333,7 +333,7 @@ fn test_client_creation() {
     assert!(cloud_result.is_ok());
 
     // Cloud client without API key should fail
-    let cloud_no_key = Client::new_selfhosted("https://api.firecrawl.dev", None::<&str>);
+    let cloud_no_key = Client::new_selfhosted("https://api.webcrawl.dev", None::<&str>);
     assert!(cloud_no_key.is_err());
 
     // Self-hosted client without API key should work

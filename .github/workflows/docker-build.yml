@@ -49,7 +49,7 @@ jobs:
             runner: blacksmith-4vcpu-ubuntu-2404-arm
           - image: api
             context: ./apps/api
-            cache_from: type=registry,ref=ghcr.io/firecrawl/firecrawl:buildcache-
+            cache_from: type=registry,ref=ghcr.io/webcrawl/webcrawl:buildcache-
           - image: playwright-service-ts
             context: ./apps/playwright-service-ts
             cache_from: ''

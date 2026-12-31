@@ -15,8 +15,8 @@ import { installedService } from "../../service/service";
 import type {
   ParsedSitemap,
   SitemapProcessingResult,
-} from "@mendable/firecrawl-rs";
-import { parseSitemapXml, processSitemap } from "@mendable/firecrawl-rs";
+} from "@mendable/webcrawl-rs";
+import { parseSitemapXml, processSitemap } from "@mendable/webcrawl-rs";
 import { fetchFileToBuffer } from "../scrapeURL/engines/utils/downloadFile";
 import { z } from "zod";
 import {

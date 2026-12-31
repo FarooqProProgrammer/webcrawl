@@ -24,7 +24,7 @@ import {
   getPDFMode,
 } from "../../../../controllers/v2/types";
 import type { PDFMode } from "../../../../controllers/v2/types";
-import { processPdf, detectPdf } from "@mendable/firecrawl-rs";
+import { processPdf, detectPdf } from "@mendable/webcrawl-rs";
 import { MILLISECONDS_PER_PAGE, PDF_DOWNLOAD_MAX_FILE_SIZE } from "./types";
 import type { PDFProcessorResult } from "./types";
 import {

@@ -106,7 +106,7 @@ const lockdownFlagSchema = z.object({
 export async function saveCrawl(id: string, crawl: StoredCrawl) {
   const { zeroDataRetention } = crawlContext(crawl);
   return await withSpan(
-    "firecrawl-redis-save-crawl",
+    "webcrawl-redis-save-crawl",
     async span => {
       setSpanAttributes(span, {
         "crawl.id": id,
@@ -192,7 +192,7 @@ export async function recordThreatBlocked(
 }
 
 export async function getCrawl(id: string): Promise<StoredCrawl | null> {
-  return await withSpan("firecrawl-redis-get-crawl", async span => {
+  return await withSpan("webcrawl-redis-get-crawl", async span => {
     setSpanAttributes(span, {
       "crawl.id": id,
       operation: "get_crawl",
@@ -246,7 +246,7 @@ export async function addCrawlJob(
   job_id: string,
   __logger: Logger = _logger,
 ) {
-  return await withSpan("firecrawl-redis-add-crawl-job", async span => {
+  return await withSpan("webcrawl-redis-add-crawl-job", async span => {
     setSpanAttributes(span, {
       "crawl.id": id,
       "crawl.job_id": job_id,
@@ -789,7 +789,7 @@ export async function lockURL(
     ? __logger.child({ zeroDataRetention: true })
     : __logger;
   return await withSpan(
-    "firecrawl-redis-lock-url",
+    "webcrawl-redis-lock-url",
     async span => {
       const normalizedUrl = normalizeURL(url, sc);
       const redis = await crawlStateStore(id);

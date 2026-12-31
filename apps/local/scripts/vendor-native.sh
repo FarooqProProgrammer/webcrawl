@@ -4,7 +4,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-core_src="../api/native/crates/firecrawl-core/src"
+core_src="../api/native/crates/webcrawl-core/src"
 workspace_manifest="../api/native/Cargo.toml"
 
 rm -rf src/native

@@ -517,7 +517,7 @@ async function buildNuqPostgresImage(runtime: string): Promise<void> {
   logger.info("Building nuq-postgres Docker image");
   const build = execForward(
     `${runtime}@build`,
-    `${runtime} build -t firecrawl-nuq-postgres:latest ${NUQ_POSTGRES_PATH}`,
+    `${runtime} build -t webcrawl-nuq-postgres:latest ${NUQ_POSTGRES_PATH}`,
   );
   await build.promise;
   logger.success("nuq-postgres image built");
@@ -530,7 +530,7 @@ async function startNuqPostgresContainer(
   logger.info(`Starting PostgreSQL container: ${containerName}`);
   const start = execForward(
     `${runtime}@start`,
-    `${runtime} run -d --name ${containerName} -p 5432:5432 -e POSTGRES_PASSWORD=${shellEscape(POSTGRES_PASSWORD)} -e POSTGRES_USER=${shellEscape(POSTGRES_USER)} -e POSTGRES_DB=${shellEscape(POSTGRES_DB)} firecrawl-nuq-postgres:latest`,
+    `${runtime} run -d --name ${containerName} -p 5432:5432 -e POSTGRES_PASSWORD=${shellEscape(POSTGRES_PASSWORD)} -e POSTGRES_USER=${shellEscape(POSTGRES_USER)} -e POSTGRES_DB=${shellEscape(POSTGRES_DB)} webcrawl-nuq-postgres:latest`,
   );
   await start.promise;
   logger.success(`PostgreSQL container started: ${containerName}`);
@@ -608,7 +608,7 @@ async function setupNuqPostgres(): Promise<Services["nuqPostgres"]> {
 
   logger.success(`Using container runtime: ${runtime}`);
 
-  const containerName = "firecrawl-nuq-postgres";
+  const containerName = "webcrawl-nuq-postgres";
 
   // Stop and remove any existing container
   await stopAndRemoveContainer(runtime, containerName);
@@ -713,7 +713,7 @@ async function setupNuqRabbitMQ(): Promise<Services["nuqRabbitMQ"]> {
 
   logger.success(`Using container runtime: ${runtime}`);
 
-  const containerName = "firecrawl-nuq-rabbitmq";
+  const containerName = "webcrawl-nuq-rabbitmq";
 
   // Stop and remove any existing container
   await stopAndRemoveContainer(runtime, containerName);
@@ -792,7 +792,7 @@ async function setupFdb(): Promise<Services["fdb"]> {
 
   logger.success(`Using container runtime: ${runtime}`);
 
-  const containerName = "firecrawl-fdb";
+  const containerName = "webcrawl-fdb";
   await stopAndRemoveContainer(runtime, containerName);
 
   const start = execForward(
@@ -814,7 +814,7 @@ async function setupFdb(): Promise<Services["fdb"]> {
   // the host-side client needs a cluster file pointing at the published port
   const { writeFileSync, mkdirSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
-  const clusterDir = join(tmpdir(), "firecrawl-fdb");
+  const clusterDir = join(tmpdir(), "webcrawl-fdb");
   mkdirSync(clusterDir, { recursive: true });
   const clusterFile = join(clusterDir, "fdb.cluster");
   writeFileSync(clusterFile, "docker:docker@127.0.0.1:4500");

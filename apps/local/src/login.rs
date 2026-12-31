@@ -1,7 +1,7 @@
-//! One-step sign-in: the same browser handshake as `firecrawl login`.
+//! One-step sign-in: the same browser handshake as `webcrawl login`.
 //!
 //! The engine makes a link, the person opens it and signs in, and the key
-//! comes back by itself and is saved where the Firecrawl CLI keeps its login.
+//! comes back by itself and is saved where the Webcrawl CLI keeps its login.
 //! Nobody copies a key. The secret half of the handshake (the verifier) never
 //! leaves this process except in the POST that redeems it.
 
@@ -11,7 +11,7 @@ use base64::Engine as _;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-pub const WEB_URL: &str = "https://www.firecrawl.dev";
+pub const WEB_URL: &str = "https://www.webcrawl.dev";
 const POLL_EVERY: Duration = Duration::from_secs(2);
 
 #[derive(Clone)]
@@ -49,7 +49,7 @@ fn challenge_for(verifier: &str) -> String {
 
 impl LoginSession {
   pub fn start() -> Result<Self, String> {
-    let web_url = std::env::var("FIRECRAWL_WEB_URL")
+    let web_url = std::env::var("WEBCRAWL_WEB_URL")
       .ok()
       .filter(|u| !u.trim().is_empty())
       .unwrap_or_else(|| WEB_URL.to_string());
@@ -127,7 +127,7 @@ impl LoginSession {
   }
 }
 
-/// Save the login where the Firecrawl CLI keeps it, readable only by the
+/// Save the login where the Webcrawl CLI keeps it, readable only by the
 /// user, so the CLI and the engine share one sign-in.
 pub fn save(signed_in: &SignedIn) -> Result<std::path::PathBuf, String> {
   let path =
@@ -181,7 +181,7 @@ mod tests {
     let s = LoginSession::start().unwrap();
     assert!(s
       .url
-      .starts_with("https://www.firecrawl.dev/cli-auth?code_challenge="));
+      .starts_with("https://www.webcrawl.dev/cli-auth?code_challenge="));
     assert!(s.url.contains(&challenge_for(&s.code_verifier)));
     assert!(!s.url.contains(&s.code_verifier));
     assert_eq!(s.session_id.len(), 64);

@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"context"
@@ -25,12 +25,12 @@ type ParseFile struct {
 // NewParseFileFromPath reads a file from disk and returns a ParseFile ready for upload.
 func NewParseFileFromPath(path string) (*ParseFile, error) {
 	if path == "" {
-		return nil, &FirecrawlError{Message: "file path is required"}
+		return nil, &WebcrawlError{Message: "file path is required"}
 	}
 
 	content, err := os.ReadFile(path)
 	if err != nil {
-		return nil, &FirecrawlError{Message: fmt.Sprintf("failed to read parse file %q: %v", path, err)}
+		return nil, &WebcrawlError{Message: fmt.Sprintf("failed to read parse file %q: %v", path, err)}
 	}
 
 	filename := filepath.Base(path)
@@ -117,14 +117,14 @@ func (o ParseOptions) MarshalJSON() ([]byte, error) {
 // Parse uploads a file to the `/v2/parse` endpoint and returns the extracted document.
 func (c *Client) Parse(ctx context.Context, file *ParseFile, opts *ParseOptions) (*Document, error) {
 	if file == nil {
-		return nil, &FirecrawlError{Message: "parse file is required"}
+		return nil, &WebcrawlError{Message: "parse file is required"}
 	}
 	filename := strings.TrimSpace(file.Filename)
 	if filename == "" {
-		return nil, &FirecrawlError{Message: "filename cannot be empty"}
+		return nil, &WebcrawlError{Message: "filename cannot be empty"}
 	}
 	if len(file.Content) == 0 {
-		return nil, &FirecrawlError{Message: "file content cannot be empty"}
+		return nil, &WebcrawlError{Message: "file content cannot be empty"}
 	}
 
 	optionsMap := map[string]interface{}{}
@@ -132,7 +132,7 @@ func (c *Client) Parse(ctx context.Context, file *ParseFile, opts *ParseOptions)
 
 	optionsJSON, err := json.Marshal(optionsMap)
 	if err != nil {
-		return nil, &FirecrawlError{Message: fmt.Sprintf("failed to serialize parse options: %v", err)}
+		return nil, &WebcrawlError{Message: fmt.Sprintf("failed to serialize parse options: %v", err)}
 	}
 
 	fields := map[string]string{"options": string(optionsJSON)}
@@ -162,7 +162,7 @@ func (c *Client) GetParseFormats(ctx context.Context) ([]ParseFormat, error) {
 		return nil, err
 	}
 	if data.Formats == nil {
-		return nil, &FirecrawlError{Message: "parse formats response missing formats list"}
+		return nil, &WebcrawlError{Message: "parse formats response missing formats list"}
 	}
 	return data.Formats, nil
 }

@@ -22,7 +22,7 @@ pub struct RequiresAction {
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
-pub struct FirecrawlAPIError {
+pub struct WebcrawlAPIError {
     /// Always false.
     pub success: bool,
 
@@ -43,7 +43,7 @@ pub struct FirecrawlAPIError {
     pub details: Option<Box<Value>>,
 }
 
-impl Display for FirecrawlAPIError {
+impl Display for WebcrawlAPIError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         if let Some(details) = self.details.as_ref() {
             write!(f, "{} ({})", self.error, details)
@@ -54,12 +54,12 @@ impl Display for FirecrawlAPIError {
 }
 
 #[derive(Error, Debug)]
-pub enum FirecrawlError {
+pub enum WebcrawlError {
     #[error("{source} (request ID: {request_id})")]
     AlexandriaExecution {
         request_id: String,
         #[source]
-        source: Box<FirecrawlError>,
+        source: Box<WebcrawlError>,
     },
     #[error("{0} failed: HTTP error {1}: {2}")]
     HttpRequestFailed(String, u16, String),
@@ -70,7 +70,7 @@ pub enum FirecrawlError {
     #[error("Failed to parse response: {0}")]
     ResponseParseError(serde_json::Error),
     #[error("{0} failed: {1}")]
-    APIError(String, FirecrawlAPIError),
+    APIError(String, WebcrawlAPIError),
     #[error("Job failed: {0} (status: {1:?})")]
     JobFailed(String, crate::types::JobStatus),
     #[error("Misuse: {0}")]

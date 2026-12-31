@@ -1,21 +1,21 @@
-# Contributing to Firecrawl
+# Contributing to Webcrawl
 
-Thanks for helping make Firecrawl better. Keep each change focused, prove the behavior you changed, and make the pull request easy to review.
+Thanks for helping make Webcrawl better. Keep each change focused, prove the behavior you changed, and make the pull request easy to review.
 
 ## Choose the right workflow
 
 | If you want to | Start here |
 | --- | --- |
-| Change the API, workers, or tests | [Run Firecrawl locally for development](https://docs.firecrawl.dev/contributing/guide) |
-| Run Firecrawl on your own infrastructure without changing product code | [Self-hosting Firecrawl](https://docs.firecrawl.dev/contributing/self-host) |
+| Change the API, workers, or tests | [Run Webcrawl locally for development](https://docs.webcrawl.dev/contributing/guide) |
+| Run Webcrawl on your own infrastructure without changing product code | [Self-hosting Webcrawl](https://docs.webcrawl.dev/contributing/self-host) |
 | Change an SDK | The matching directory under [`apps/`](./apps/) and its package scripts |
-| Improve the public documentation | The [`firecrawl-docs`](https://github.com/firecrawl/firecrawl-docs) repository |
+| Improve the public documentation | The [`webcrawl-docs`](https://github.com/webcrawl/webcrawl-docs) repository |
 
 Local development and self-hosting are different paths. Development uses the API harness and `apps/api/.env`; the Docker Compose deployment uses the root configuration. Do not copy one environment file into the other.
 
 ## Set up API development
 
-The public [Running Locally](https://docs.firecrawl.dev/contributing/guide) guide is the canonical first-success path. It covers Node.js 22, pnpm `11.4.0`, Redis, the harness-managed PostgreSQL and RabbitMQ containers, and a verified local scrape.
+The public [Running Locally](https://docs.webcrawl.dev/contributing/guide) guide is the canonical first-success path. It covers Node.js 22, pnpm `11.4.0`, Redis, the harness-managed PostgreSQL and RabbitMQ containers, and a verified local scrape.
 
 The source-owned commands live in [`apps/api/package.json`](./apps/api/package.json). From `apps/api`:
 
@@ -24,7 +24,7 @@ pnpm install
 pnpm start
 ```
 
-`pnpm start` builds Firecrawl and launches the API, workers, and local dependency containers. Keep Redis running separately as described in the public guide.
+`pnpm start` builds Webcrawl and launches the API, workers, and local dependency containers. Keep Redis running separately as described in the public guide.
 
 ## Make a focused change
 
@@ -78,4 +78,4 @@ Keep credentials, local environment files, raw user data, and generated secrets 
 
 ## Get help
 
-Use [GitHub issues](https://github.com/firecrawl/firecrawl/issues) for reproducible bugs and feature discussions. For community help, join the [Firecrawl Discord](https://discord.gg/firecrawl).
+Use [GitHub issues](https://github.com/webcrawl/webcrawl/issues) for reproducible bugs and feature discussions. For community help, join the [Webcrawl Discord](https://discord.gg/webcrawl).

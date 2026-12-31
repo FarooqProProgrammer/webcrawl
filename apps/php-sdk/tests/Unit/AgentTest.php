@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Firecrawl\Exceptions\FirecrawlException;
-use Firecrawl\Models\AgentOptions;
-use Firecrawl\Models\AgentStatusResponse;
+use Webcrawl\Exceptions\WebcrawlException;
+use Webcrawl\Models\AgentOptions;
+use Webcrawl\Models\AgentStatusResponse;
 use GuzzleHttp\Psr7\Response;
 
 it('sends the effort parameter when starting an agent', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'id' => 'agent-123'])),
     ], $history);
 
@@ -31,7 +31,7 @@ it('sends the effort parameter when starting an agent', function (): void {
 
 it('omits the effort parameter when not set', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'id' => 'agent-123'])),
     ], $history);
 
@@ -64,7 +64,7 @@ it('hydrates the effort on AgentStatusResponse', function (): void {
 
 it('parses agent trace events and sends the liveView query param', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'id' => 'agent-123',
@@ -129,7 +129,7 @@ it('parses agent trace events and sends the liveView query param', function (): 
             'activeBrowserSessions' => [
                 [
                     'id' => 'session-1',
-                    'liveViewUrl' => 'https://liveview.firecrawl.dev/session-1',
+                    'liveViewUrl' => 'https://liveview.webcrawl.dev/session-1',
                     'viewport' => ['width' => 1280, 'height' => 720],
                 ],
             ],
@@ -187,14 +187,14 @@ it('parses agent trace events and sends the liveView query param', function (): 
     $sessions = $trace->getActiveBrowserSessions();
     expect($sessions)->toHaveCount(1);
     expect($sessions[0]->getId())->toBe('session-1');
-    expect($sessions[0]->getLiveViewUrl())->toBe('https://liveview.firecrawl.dev/session-1');
+    expect($sessions[0]->getLiveViewUrl())->toBe('https://liveview.webcrawl.dev/session-1');
     expect($sessions[0]->getViewport()->getWidth())->toBe(1280);
     expect($sessions[0]->getViewport()->getHeight())->toBe(720);
 });
 
 it('omits the liveView query param by default', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'id' => 'agent-123',
@@ -211,7 +211,7 @@ it('omits the liveView query param by default', function (): void {
 });
 
 it('surfaces agent trace errors', function (): void {
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(404, [], json_encode([
             'success' => false,
             'error' => 'Agent job not found',
@@ -219,11 +219,11 @@ it('surfaces agent trace errors', function (): void {
     ]);
 
     $client->getAgentTrace('agent-missing');
-})->throws(FirecrawlException::class, 'Agent job not found');
+})->throws(WebcrawlException::class, 'Agent job not found');
 
 it('parses an agent snapshot', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'id' => 'agent-123',
@@ -246,7 +246,7 @@ it('parses an agent snapshot', function (): void {
 });
 
 it('surfaces agent snapshot errors', function (): void {
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(404, [], json_encode([
             'success' => false,
             'error' => 'Agent job not found',
@@ -254,11 +254,11 @@ it('surfaces agent snapshot errors', function (): void {
     ]);
 
     $client->getAgentSnapshot('agent-missing', 'snap-1');
-})->throws(FirecrawlException::class, 'Agent job not found');
+})->throws(WebcrawlException::class, 'Agent job not found');
 
 it('lists agent runs without a query param by default', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'agents' => [[
@@ -300,11 +300,11 @@ it('lists agent runs without a query param by default', function (): void {
 
 it('sends the before query param when listing agent runs', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'agents' => [],
-            'next' => 'https://api.firecrawl.dev/v2/agent?before=1756600000000',
+            'next' => 'https://api.webcrawl.dev/v2/agent?before=1756600000000',
         ])),
     ], $history);
 
@@ -314,11 +314,11 @@ it('sends the before query param when listing agent runs', function (): void {
     expect($request->getMethod())->toBe('GET');
     expect($request->getUri()->getPath())->toBe('/v2/agent');
     expect($request->getUri()->getQuery())->toBe('before=1756600000000');
-    expect($response->getNext())->toBe('https://api.firecrawl.dev/v2/agent?before=1756600000000');
+    expect($response->getNext())->toBe('https://api.webcrawl.dev/v2/agent?before=1756600000000');
 });
 
 it('surfaces agent list errors', function (): void {
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(400, [], json_encode([
             'success' => false,
             'error' => 'Invalid before timestamp.',
@@ -326,4 +326,4 @@ it('surfaces agent list errors', function (): void {
     ]);
 
     $client->listAgents(-1);
-})->throws(FirecrawlException::class, 'Invalid before timestamp.');
+})->throws(WebcrawlException::class, 'Invalid before timestamp.');

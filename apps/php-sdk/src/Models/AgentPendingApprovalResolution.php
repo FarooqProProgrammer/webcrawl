@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /** How a later turn answered a pending approval. */
 final class AgentPendingApprovalResolution

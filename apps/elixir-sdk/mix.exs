@@ -1,22 +1,22 @@
-defmodule Firecrawl.MixProject do
+defmodule Webcrawl.MixProject do
   use Mix.Project
 
   @version "2.0.0"
-  @source_url "https://github.com/firecrawl/firecrawl/tree/main/apps/elixir-sdk"
+  @source_url "https://github.com/webcrawl/webcrawl/tree/main/apps/elixir-sdk"
 
   def project do
     [
-      app: :firecrawl,
+      app: :webcrawl,
       version: @version,
       elixir: "~> 1.15",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       package: package(),
-      name: "Firecrawl",
-      description: "Elixir SDK for Firecrawl, the knowledge infrastructure to make your agents smarter. Search, scrape and interact with the web, plus Firecrawl Alexandria, our library of everything else.",
+      name: "Webcrawl",
+      description: "Elixir SDK for Webcrawl, the knowledge infrastructure to make your agents smarter. Search, scrape and interact with the web, plus Webcrawl Alexandria, our library of everything else.",
       source_url: @source_url,
       docs: [
-        main: "Firecrawl",
+        main: "Webcrawl",
         extras: ["README.md"]
       ]
     ]

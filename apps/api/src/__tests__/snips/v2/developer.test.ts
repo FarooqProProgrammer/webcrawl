@@ -73,7 +73,7 @@ describeIf(HAS_RESEARCH)("Developer Search API", () => {
       {
         query: "rate limit handling",
         k: 1,
-        repos: "firecrawl/firecrawl",
+        repos: "webcrawl/webcrawl",
         types: "issue",
       },
       identity,
@@ -82,7 +82,7 @@ describeIf(HAS_RESEARCH)("Developer Search API", () => {
     expect(res.statusCode).toBe(200);
     expect(Array.isArray(res.body.repos)).toBe(true);
     expect(res.body.repos[0]).toMatchObject({
-      repo: "firecrawl/firecrawl",
+      repo: "webcrawl/webcrawl",
       types: { pullRequest: expect.any(Boolean) },
     });
   }, 120_000);

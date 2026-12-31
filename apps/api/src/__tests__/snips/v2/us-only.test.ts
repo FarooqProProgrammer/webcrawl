@@ -42,10 +42,10 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     async () => {
       const response = await scrape(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           formats: [
             "markdown",
-            { type: "query", prompt: "What is Firecrawl?" },
+            { type: "query", prompt: "What is Webcrawl?" },
           ],
         },
         identity,
@@ -65,10 +65,10 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     async () => {
       const response = await scrape(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           formats: [
             "markdown",
-            { type: "highlights", query: "What is Firecrawl?" },
+            { type: "highlights", query: "What is Webcrawl?" },
           ],
         },
         identity,
@@ -91,7 +91,7 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     async () => {
       const response = await scrape(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           formats: ["markdown", "audio", "video"],
         },
         identity,
@@ -113,7 +113,7 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     async () => {
       const response = await scrape(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           formats: [
             {
               type: "json",
@@ -141,7 +141,7 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     async () => {
       const response = await scrapeRaw(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           formats: ["markdown", { type: "json", prompt: "Extract the title." }],
           timeout: scrapeTimeout,
         },
@@ -163,7 +163,7 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     async () => {
       const response = await scrapeRaw(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           formats: ["markdown", "summary"],
           timeout: scrapeTimeout,
         },
@@ -183,7 +183,7 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     "refuses a crawl prompt without a US route",
     async () => {
       const response = await crawlStart(
-        { url: "https://firecrawl.dev", prompt: "Only the blog pages." },
+        { url: "https://webcrawl.dev", prompt: "Only the blog pages." },
         identity,
       );
 
@@ -197,7 +197,7 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     "scrapes with a US location",
     async () => {
       const response = await scrape(
-        { url: "https://firecrawl.dev", location: { country: "US" } },
+        { url: "https://webcrawl.dev", location: { country: "US" } },
         identity,
       );
 
@@ -211,7 +211,7 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     async () => {
       const response = await scrapeRaw(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           location: { country: "NL" },
           timeout: scrapeTimeout,
         },
@@ -233,7 +233,7 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     async () => {
       const response = await crawlStart(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           scrapeOptions: { location: { country: "NL" } },
         },
         identity,
@@ -249,7 +249,7 @@ describeIf(TEST_PRODUCTION)("US-only teams", () => {
     "refuses a map located outside the US",
     async () => {
       const response = await map(
-        { url: "https://firecrawl.dev", location: { country: "NL" } },
+        { url: "https://webcrawl.dev", location: { country: "NL" } },
         identity,
       );
 
@@ -307,7 +307,7 @@ describeIf(TEST_PRODUCTION)("US-only teams: search", () => {
   it.concurrent(
     "returns web results",
     async () => {
-      const response = await search({ query: "firecrawl", limit: 5 }, identity);
+      const response = await search({ query: "webcrawl", limit: 5 }, identity);
 
       expect(response.web).toBeDefined();
       expect(response.web!.length).toBeGreaterThan(0);
@@ -320,7 +320,7 @@ describeIf(TEST_PRODUCTION)("US-only teams: search", () => {
     async () => {
       const response = await searchRaw(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           limit: 5,
           sources: ["web", "images"],
         },
@@ -343,7 +343,7 @@ describeIf(TEST_PRODUCTION)("US-only teams: search", () => {
     async () => {
       const response = await searchRaw(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           limit: 5,
           sources: ["images"],
         },

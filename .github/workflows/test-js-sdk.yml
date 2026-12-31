@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - apps/js-sdk/firecrawl/**
+      - apps/js-sdk/webcrawl/**
       - .github/workflows/test-js-sdk.yml
 
 permissions:
@@ -28,13 +28,13 @@ jobs:
         with:
           node-version: "22"
           cache: "pnpm"
-          cache-dependency-path: './apps/js-sdk/firecrawl/pnpm-lock.yaml'
+          cache-dependency-path: './apps/js-sdk/webcrawl/pnpm-lock.yaml'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-        working-directory: ./apps/js-sdk/firecrawl
+        working-directory: ./apps/js-sdk/webcrawl
       - name: Run unit tests
         run: pnpm run test:unit
-        working-directory: ./apps/js-sdk/firecrawl
+        working-directory: ./apps/js-sdk/webcrawl
 
   test:
     name: Run tests
@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: "20"
           cache: "pnpm"
-          cache-dependency-path: './apps/js-sdk/firecrawl/pnpm-lock.yaml'
+          cache-dependency-path: './apps/js-sdk/webcrawl/pnpm-lock.yaml'
       - name: Tailscale
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
@@ -62,10 +62,10 @@ jobs:
           use-cache: 'true'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-        working-directory: ./apps/js-sdk/firecrawl
+        working-directory: ./apps/js-sdk/webcrawl
       - name: Build
         run: pnpm run build
-        working-directory: ./apps/js-sdk/firecrawl
+        working-directory: ./apps/js-sdk/webcrawl
       - name: Run tests
         run: pnpm run test
-        working-directory: ./apps/js-sdk/firecrawl
+        working-directory: ./apps/js-sdk/webcrawl

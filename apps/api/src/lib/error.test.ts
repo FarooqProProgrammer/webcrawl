@@ -32,7 +32,7 @@ describe("isTransportableError", () => {
 
   it("does not hold for a branded value that is no error or cannot write itself", () => {
     const branded = {
-      [Symbol.for("firecrawl.TransportableError")]: true,
+      [Symbol.for("webcrawl.TransportableError")]: true,
       code: "SCRAPE_TIMEOUT",
     };
 

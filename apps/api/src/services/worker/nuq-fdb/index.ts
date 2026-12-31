@@ -51,9 +51,9 @@ export async function nuqFdbGetMetrics(): Promise<string> {
   ]);
 
   return `${queueMetrics}
-# HELP firecrawl_nuq_fdb_pending_jobs Number of FDB scrape jobs currently admitted to workers or waiting in ready shards
-# TYPE firecrawl_nuq_fdb_pending_jobs gauge
-firecrawl_nuq_fdb_pending_jobs ${workerLoad}
+# HELP webcrawl_nuq_fdb_pending_jobs Number of FDB scrape jobs currently admitted to workers or waiting in ready shards
+# TYPE webcrawl_nuq_fdb_pending_jobs gauge
+webcrawl_nuq_fdb_pending_jobs ${workerLoad}
 `;
 }
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /** A paid call held back by a pending approval. */
 final class AgentPendingApprovalCall

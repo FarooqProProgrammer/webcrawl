@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /**
  * PDF parser configuration for use in ScrapeOptions / ParseOptions parsers.

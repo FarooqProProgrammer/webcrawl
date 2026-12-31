@@ -112,7 +112,7 @@ describe("markdownOptions", () => {
 
     it("strips inline, reference, shortcut, balanced-paren, and autolinks while keeping visible text and images", () => {
       const md = [
-        'Visit [Firecrawl](https://firecrawl.dev "Homepage") and [**Bold** link](https://en.wikipedia.org/wiki/Rust_(programming_language)).',
+        'Visit [Webcrawl](https://webcrawl.dev "Homepage") and [**Bold** link](https://en.wikipedia.org/wiki/Rust_(programming_language)).',
         "Angle link: [Space](<https://example.com/a b>).",
         "Reference: [Guide][g], collapsed [Docs][], shortcut [Blog].",
         "Autolink: <https://example.com/auto>, <mailto:hi@example.com>, and <user@example.com>.",
@@ -127,7 +127,7 @@ describe("markdownOptions", () => {
 
       const out = applyMarkdownFormatOptions(md, { includeLinks: false });
 
-      expect(out).toContain("Visit Firecrawl and **Bold** link.");
+      expect(out).toContain("Visit Webcrawl and **Bold** link.");
       expect(out).toContain("Angle link: Space.");
       expect(out).toContain("Reference: Guide, collapsed Docs, shortcut Blog.");
       expect(out).toContain(

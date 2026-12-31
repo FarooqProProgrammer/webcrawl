@@ -1,8 +1,8 @@
-# Firecrawl Go SDK
+# Webcrawl Go SDK
 
-[Firecrawl](https://firecrawl.dev) is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
+[Webcrawl](https://webcrawl.dev) is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
 
-This is the Go SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and call Firecrawl Alexandria, our library of everything else (see [Alexandria tools](#alexandria-tools) below). Alexandria is available on Firecrawl Cloud.
+This is the Go SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and call Webcrawl Alexandria, our library of everything else (see [Alexandria tools](#alexandria-tools) below). Alexandria is available on Webcrawl Cloud.
 
 ## Requirements
 
@@ -11,15 +11,15 @@ This is the Go SDK. Use it to search, scrape, parse, crawl, map and interact wit
 ## Installation
 
 ```bash
-go get github.com/firecrawl/firecrawl/apps/go-sdk
+go get github.com/webcrawl/webcrawl/apps/go-sdk
 ```
 
 ## API Key Setup
 
-Get your API key from the [Firecrawl Dashboard](https://firecrawl.dev) and set it as an environment variable:
+Get your API key from the [Webcrawl Dashboard](https://webcrawl.dev) and set it as an environment variable:
 
 ```bash
-export FIRECRAWL_API_KEY="fc-your-api-key-here"
+export WEBCRAWL_API_KEY="fc-your-api-key-here"
 ```
 
 ## Quick Start
@@ -32,19 +32,19 @@ import (
 	"fmt"
 	"log"
 
-	firecrawl "github.com/firecrawl/firecrawl/apps/go-sdk"
-	"github.com/firecrawl/firecrawl/apps/go-sdk/option"
+	webcrawl "github.com/webcrawl/webcrawl/apps/go-sdk"
+	"github.com/webcrawl/webcrawl/apps/go-sdk/option"
 )
 
 func main() {
-	// Create a client (reads FIRECRAWL_API_KEY from environment)
-	client, err := firecrawl.NewClient()
+	// Create a client (reads WEBCRAWL_API_KEY from environment)
+	client, err := webcrawl.NewClient()
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	// Or provide the API key directly
-	client, err = firecrawl.NewClient(
+	client, err = webcrawl.NewClient(
 		option.WithAPIKey("fc-your-api-key"),
 	)
 	if err != nil {
@@ -54,7 +54,7 @@ func main() {
 	ctx := context.Background()
 
 	// Scrape a single page
-	doc, err := client.Scrape(ctx, "https://example.com", &firecrawl.ScrapeOptions{
+	doc, err := client.Scrape(ctx, "https://example.com", &webcrawl.ScrapeOptions{
 		Formats: []string{"markdown"},
 	})
 	if err != nil {
@@ -67,9 +67,9 @@ func main() {
 ## Configuration
 
 ```go
-client, err := firecrawl.NewClient(
-	option.WithAPIKey("fc-your-api-key"),          // API key (or set FIRECRAWL_API_KEY env var)
-	option.WithAPIURL("https://api.firecrawl.dev"), // Custom API URL
+client, err := webcrawl.NewClient(
+	option.WithAPIKey("fc-your-api-key"),          // API key (or set WEBCRAWL_API_KEY env var)
+	option.WithAPIURL("https://api.webcrawl.dev"), // Custom API URL
 	option.WithMaxRetries(3),                        // Max retry attempts (default: 3)
 	option.WithBackoffFactor(0.5),                   // Backoff factor in seconds (default: 0.5)
 	option.WithTimeout(5 * time.Minute),             // HTTP timeout (default: 5 minutes)
@@ -88,11 +88,11 @@ Scrape a single URL and get its content.
 doc, err := client.Scrape(ctx, "https://example.com", nil)
 
 // With options
-doc, err := client.Scrape(ctx, "https://example.com", &firecrawl.ScrapeOptions{
+doc, err := client.Scrape(ctx, "https://example.com", &webcrawl.ScrapeOptions{
 	Formats:         []string{"markdown", "html"},
-	OnlyMainContent: firecrawl.Bool(true),
-	WaitFor:         firecrawl.Int(5000),
-	Location:        &firecrawl.LocationConfig{Country: "US"},
+	OnlyMainContent: webcrawl.Bool(true),
+	WaitFor:         webcrawl.Int(5000),
+	Location:        &webcrawl.LocationConfig{Country: "US"},
 })
 ```
 
@@ -101,7 +101,7 @@ doc, err := client.Scrape(ctx, "https://example.com", &firecrawl.ScrapeOptions{
 Use the `video` format on supported video URLs, including YouTube and TikTok. The returned `Video` field is a signed URL to the extracted video file.
 
 ```go
-doc, err := client.Scrape(ctx, "https://www.youtube.com/watch?v=dQw4w9WgXcQ", &firecrawl.ScrapeOptions{
+doc, err := client.Scrape(ctx, "https://www.youtube.com/watch?v=dQw4w9WgXcQ", &webcrawl.ScrapeOptions{
 	Formats: []string{"video"},
 })
 if err != nil {
@@ -110,7 +110,7 @@ if err != nil {
 fmt.Println(doc.Video)
 ```
 
-To cap the rendition height, pass a `VideoFormat` in `FormatOptions` instead, for example `FormatOptions: []interface{}{firecrawl.VideoFormat{MaxResolution: firecrawl.VideoMaxResolution480p}}`. Omit `MaxResolution` for best quality.
+To cap the rendition height, pass a `VideoFormat` in `FormatOptions` instead, for example `FormatOptions: []interface{}{webcrawl.VideoFormat{MaxResolution: webcrawl.VideoMaxResolution480p}}`. Omit `MaxResolution` for best quality.
 
 ### Product Extraction
 
@@ -119,7 +119,7 @@ Use the `product` format on product pages for structured product extraction
 `Product` field. This is the deterministic counterpart to the LLM-based `json` format.
 
 ```go
-doc, err := client.Scrape(ctx, "https://example.com/products/widget", &firecrawl.ScrapeOptions{
+doc, err := client.Scrape(ctx, "https://example.com/products/widget", &webcrawl.ScrapeOptions{
 	Formats: []string{"product"},
 })
 if err != nil {
@@ -135,7 +135,7 @@ Use the `menu` format on menu pages for structured menu extraction
 document's `Menu` field. This is the deterministic counterpart to the LLM-based `json` format.
 
 ```go
-doc, err := client.Scrape(ctx, "https://example.com/menu", &firecrawl.ScrapeOptions{
+doc, err := client.Scrape(ctx, "https://example.com/menu", &webcrawl.ScrapeOptions{
 	Formats: []string{"menu"},
 })
 if err != nil {
@@ -149,9 +149,9 @@ fmt.Println(doc.Menu)
 Execute code in a scrape-bound browser session:
 
 ```go
-resp, err := client.Interact(ctx, scrapeJobID, "document.title", &firecrawl.InteractParams{
+resp, err := client.Interact(ctx, scrapeJobID, "document.title", &webcrawl.InteractParams{
 	Language: "node",
-	Timeout:  firecrawl.Int(30),
+	Timeout:  webcrawl.Int(30),
 })
 
 // Stop the browser session
@@ -167,13 +167,13 @@ waitFor, location, and mobile. The `Proxy` option only accepts `"auto"` or `"bas
 
 ```go
 // From disk
-file, err := firecrawl.NewParseFileFromPath("./document.pdf")
+file, err := webcrawl.NewParseFileFromPath("./document.pdf")
 
 // Or from memory
-file := firecrawl.NewParseFileFromBytes("upload.html", []byte("<html>hi</html>"))
+file := webcrawl.NewParseFileFromBytes("upload.html", []byte("<html>hi</html>"))
 file.ContentType = "text/html"
 
-doc, err := client.Parse(ctx, file, &firecrawl.ParseOptions{
+doc, err := client.Parse(ctx, file, &webcrawl.ParseOptions{
 	Formats: []string{"markdown"},
 })
 fmt.Println(doc.Markdown)
@@ -195,17 +195,17 @@ Crawl a website and get content from multiple pages.
 
 ```go
 // Auto-polling: starts the crawl and waits for completion
-job, err := client.Crawl(ctx, "https://example.com", &firecrawl.CrawlOptions{
-	Limit:             firecrawl.Int(50),
-	MaxDiscoveryDepth: firecrawl.Int(3),
-	ScrapeOptions:     &firecrawl.ScrapeOptions{
+job, err := client.Crawl(ctx, "https://example.com", &webcrawl.CrawlOptions{
+	Limit:             webcrawl.Int(50),
+	MaxDiscoveryDepth: webcrawl.Int(3),
+	ScrapeOptions:     &webcrawl.ScrapeOptions{
 		Formats: []string{"markdown"},
 	},
 })
 
 // Or manage polling manually
-resp, err := client.StartCrawl(ctx, "https://example.com", &firecrawl.CrawlOptions{
-	Limit: firecrawl.Int(50),
+resp, err := client.StartCrawl(ctx, "https://example.com", &webcrawl.CrawlOptions{
+	Limit: webcrawl.Int(50),
 })
 
 // Check status
@@ -230,8 +230,8 @@ urls := []string{
 }
 
 // Auto-polling
-job, err := client.BatchScrape(ctx, urls, &firecrawl.BatchScrapeOptions{
-	ScrapeOptions: &firecrawl.ScrapeOptions{
+job, err := client.BatchScrape(ctx, urls, &webcrawl.BatchScrapeOptions{
+	ScrapeOptions: &webcrawl.ScrapeOptions{
 		Formats: []string{"markdown"},
 	},
 })
@@ -272,10 +272,10 @@ _, err = client.CancelBatchScrape(ctx, resp.ID)
 Discover URLs on a website.
 
 ```go
-mapData, err := client.Map(ctx, "https://example.com", &firecrawl.MapOptions{
-	Search:            firecrawl.String("pricing"),
-	IncludeSubdomains: firecrawl.Bool(true),
-	Limit:             firecrawl.Int(100),
+mapData, err := client.Map(ctx, "https://example.com", &webcrawl.MapOptions{
+	Search:            webcrawl.String("pricing"),
+	IncludeSubdomains: webcrawl.Bool(true),
+	Limit:             webcrawl.Int(100),
 })
 ```
 
@@ -284,9 +284,9 @@ mapData, err := client.Map(ctx, "https://example.com", &firecrawl.MapOptions{
 Search the web and get scraped results.
 
 ```go
-results, err := client.Search(ctx, "firecrawl web scraping", &firecrawl.SearchOptions{
-	Limit: firecrawl.Int(5),
-	ScrapeOptions: &firecrawl.ScrapeOptions{
+results, err := client.Search(ctx, "webcrawl web scraping", &webcrawl.SearchOptions{
+	Limit: webcrawl.Int(5),
+	ScrapeOptions: &webcrawl.ScrapeOptions{
 		Formats: []string{"markdown"},
 	},
 })
@@ -297,8 +297,8 @@ results, err := client.Search(ctx, "firecrawl web scraping", &firecrawl.SearchOp
 Search public repositories, GitHub issues, merged pull requests, READMEs and code documentation. It replaces the research index GitHub search, which was removed after 2026-11-03.
 
 ```go
-resp, err := client.DeveloperSearch(ctx, "retry an http request with exponential backoff", &firecrawl.DeveloperSearchOptions{
-	K:     firecrawl.Int(5),
+resp, err := client.DeveloperSearch(ctx, "retry an http request with exponential backoff", &webcrawl.DeveloperSearchOptions{
+	K:     webcrawl.Int(5),
 	Types: []string{"issue", "pull_request"},
 	Repos: []string{"golang/go"},
 })
@@ -316,7 +316,7 @@ Run an AI-powered agent to extract structured data.
 
 ```go
 // Auto-polling
-status, err := client.Agent(ctx, &firecrawl.AgentOptions{
+status, err := client.Agent(ctx, &webcrawl.AgentOptions{
 	Prompt: "Find all pricing plans and their features",
 	URLs:   []string{"https://example.com/pricing"},
 	Schema: map[string]interface{}{
@@ -337,17 +337,17 @@ status, err := client.Agent(ctx, &firecrawl.AgentOptions{
 })
 
 // Or manage manually
-resp, err := client.StartAgent(ctx, &firecrawl.AgentOptions{
+resp, err := client.StartAgent(ctx, &webcrawl.AgentOptions{
 	Prompt: "Extract product information",
 })
 status, err := client.GetAgentStatus(ctx, resp.ID)
 _, err = client.CancelAgent(ctx, resp.ID)
 
 // Let the agent use Exchange data providers connected to your team
-status, err = client.Agent(ctx, &firecrawl.AgentOptions{
+status, err = client.Agent(ctx, &webcrawl.AgentOptions{
 	Prompt: "Summarize the latest earnings for AAPL",
-	Exchange: &firecrawl.AgentExchangeOptions{
-		Enabled:  firecrawl.Bool(true),
+	Exchange: &webcrawl.AgentExchangeOptions{
+		Enabled:  webcrawl.Bool(true),
 		Toolkits: &[]string{"your-provider-slug"},
 	},
 })
@@ -359,15 +359,15 @@ Create and manage standalone browser sessions.
 
 ```go
 // Create a browser session
-session, err := client.Browser(ctx, &firecrawl.BrowserOptions{
-	TTL:           firecrawl.Int(300),
-	StreamWebView: firecrawl.Bool(true),
+session, err := client.Browser(ctx, &webcrawl.BrowserOptions{
+	TTL:           webcrawl.Int(300),
+	StreamWebView: webcrawl.Bool(true),
 })
 
 // Execute code
-result, err := client.BrowserExecute(ctx, session.ID, "echo 'hello'", &firecrawl.BrowserExecuteParams{
+result, err := client.BrowserExecute(ctx, session.ID, "echo 'hello'", &webcrawl.BrowserExecuteParams{
 	Language: "bash",
-	Timeout:  firecrawl.Int(30),
+	Timeout:  webcrawl.Int(30),
 })
 
 // List sessions
@@ -396,10 +396,10 @@ The SDK uses typed errors for different failure scenarios:
 ```go
 doc, err := client.Scrape(ctx, "https://example.com", nil)
 if err != nil {
-	var authErr *firecrawl.AuthenticationError
-	var rateErr *firecrawl.RateLimitError
-	var timeoutErr *firecrawl.JobTimeoutError
-	var fcErr *firecrawl.FirecrawlError
+	var authErr *webcrawl.AuthenticationError
+	var rateErr *webcrawl.RateLimitError
+	var timeoutErr *webcrawl.JobTimeoutError
+	var fcErr *webcrawl.WebcrawlError
 
 	switch {
 	case errors.As(err, &authErr):
@@ -423,7 +423,7 @@ The SDK automatically retries transient failures:
 - **Not retried:** 401, 429, and other 4xx errors
 - **Backoff:** Exponential backoff with configurable factor
 
-When every attempt fails at the transport layer, the returned `*FirecrawlError` wraps the
+When every attempt fails at the transport layer, the returned `*WebcrawlError` wraps the
 last underlying error, so errors raised by a custom `http.Client` (passed with
 `option.WithHTTPClient`) can be matched with `errors.Is` or `errors.As`:
 
@@ -463,7 +463,7 @@ func (cappingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	return resp, nil
 }
 
-client, _ := firecrawl.NewClient(
+client, _ := webcrawl.NewClient(
 	option.WithHTTPClient(&http.Client{Transport: cappingTransport{}}),
 	option.WithMaxRetries(0),
 )
@@ -489,11 +489,11 @@ doc, err := client.Scrape(ctx, "https://example.com", nil)
 The SDK provides convenience functions for optional fields:
 
 ```go
-firecrawl.Bool(true)     // *bool
-firecrawl.Int(50)        // *int
-firecrawl.Int64(1000)    // *int64
-firecrawl.String("test") // *string
-firecrawl.Float64(0.5)   // *float64
+webcrawl.Bool(true)     // *bool
+webcrawl.Int(50)        // *int
+webcrawl.Int64(1000)    // *int64
+webcrawl.String("test") // *string
+webcrawl.Float64(0.5)   // *float64
 ```
 
 ## Releases
@@ -526,14 +526,14 @@ To cut a release:
    - create the `apps/go-sdk/v{Version}` tag on the merge commit,
    - push it to the repository,
    - warm `proxy.golang.org` to trigger indexing on
-     [pkg.go.dev](https://pkg.go.dev/github.com/firecrawl/firecrawl/apps/go-sdk).
+     [pkg.go.dev](https://pkg.go.dev/github.com/webcrawl/webcrawl/apps/go-sdk).
 
 The workflow is idempotent: if the tag already exists, it is a no-op.
 
 ### Consuming a specific version
 
 ```bash
-go get github.com/firecrawl/firecrawl/apps/go-sdk@v1.3.0
+go get github.com/webcrawl/webcrawl/apps/go-sdk@v1.3.0
 ```
 
 Users pin via the semantic version suffix; they never reference the
@@ -550,7 +550,7 @@ returns contracts alongside web results in `SearchData.Tools`:
 
 ```go
 limit := 2
-result, err := client.Search(ctx, "podcast conversations about AI agents", &firecrawl.SearchOptions{
+result, err := client.Search(ctx, "podcast conversations about AI agents", &webcrawl.SearchOptions{
     Sources: []interface{}{"web", "alexandria"},
     Limit: &limit,
 })
@@ -564,7 +564,7 @@ For progressive disclosure, Find Tools returns an item's next detail request and
 when more results are available, a top-level next page request:
 
 ```go
-found, err := client.FindTools(ctx, &firecrawl.FindToolsOptions{
+found, err := client.FindTools(ctx, &webcrawl.FindToolsOptions{
     Providers: []string{"particle"},
     Limit: &limit,
 })
@@ -573,7 +573,7 @@ if err != nil {
 }
 fmt.Println(found.Items)
 if found.Next != nil {
-    page, err := client.ScrapeAlexandria(ctx, []firecrawl.AlexandriaCall{*found.Next}, nil)
+    page, err := client.ScrapeAlexandria(ctx, []webcrawl.AlexandriaCall{*found.Next}, nil)
     if err != nil {
         return err
     }

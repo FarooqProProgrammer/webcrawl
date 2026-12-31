@@ -158,7 +158,7 @@ export function createRobotsChecker(
 export function isUrlAllowedByRobots(
   url: string,
   robots: Robot | null,
-  userAgents: Array<string> = ["FireCrawlAgent", "FirecrawlAgent"],
+  userAgents: Array<string> = ["WebCrawlAgent", "WebcrawlAgent"],
 ): boolean {
   if (!robots) {
     return true;

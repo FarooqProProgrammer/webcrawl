@@ -1,4 +1,4 @@
-//! Parse endpoint for Firecrawl API v2.
+//! Parse endpoint for Webcrawl API v2.
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ use super::types::{
     fold_format_options, unfold_format_options, AttributeSelector, Document, JsonOptions,
     LinksFormatOptions, ParseRules,
 };
-use crate::{AuditMetadata, FirecrawlError};
+use crate::{AuditMetadata, WebcrawlError};
 
 /// Uploaded file payload for the `/v2/parse` endpoint.
 #[derive(Debug, Clone)]
@@ -34,10 +34,10 @@ impl ParseFile {
     }
 
     /// Build a parse file by reading bytes from disk.
-    pub fn from_path(path: impl AsRef<Path>) -> Result<Self, FirecrawlError> {
+    pub fn from_path(path: impl AsRef<Path>) -> Result<Self, WebcrawlError> {
         let path_ref = path.as_ref();
         let bytes = std::fs::read(path_ref).map_err(|e| {
-            FirecrawlError::Misuse(format!(
+            WebcrawlError::Misuse(format!(
                 "Failed to read parse file {}: {}",
                 path_ref.display(),
                 e
@@ -47,7 +47,7 @@ impl ParseFile {
             .file_name()
             .and_then(|name| name.to_str())
             .ok_or_else(|| {
-                FirecrawlError::Misuse("Could not derive a valid filename from path".to_string())
+                WebcrawlError::Misuse("Could not derive a valid filename from path".to_string())
             })?
             .to_string();
 
@@ -350,32 +350,32 @@ impl Client {
         &self,
         file: ParseFile,
         options: impl Into<Option<ParseOptions>>,
-    ) -> Result<Document, FirecrawlError> {
+    ) -> Result<Document, WebcrawlError> {
         let resolved_filename = file.filename.trim().to_string();
         if resolved_filename.is_empty() {
-            return Err(FirecrawlError::Misuse(
+            return Err(WebcrawlError::Misuse(
                 "filename cannot be empty".to_string(),
             ));
         }
 
         if file.bytes.is_empty() {
-            return Err(FirecrawlError::Misuse(
+            return Err(WebcrawlError::Misuse(
                 "file content cannot be empty".to_string(),
             ));
         }
 
         let mut options = options.into().unwrap_or_default();
-        validate_parse_options(&options).map_err(FirecrawlError::Misuse)?;
+        validate_parse_options(&options).map_err(WebcrawlError::Misuse)?;
         if options.origin.is_none() {
             options.origin = Some(format!("rust-sdk@{}", env!("CARGO_PKG_VERSION")));
         }
         let options_json =
-            serde_json::to_string(&options).map_err(FirecrawlError::ResponseParseError)?;
+            serde_json::to_string(&options).map_err(WebcrawlError::ResponseParseError)?;
 
         let mut part = Part::bytes(file.bytes).file_name(resolved_filename);
         if let Some(content_type) = file.content_type {
             part = part.mime_str(&content_type).map_err(|e| {
-                FirecrawlError::Misuse(format!("Invalid content type for parse file: {}", e))
+                WebcrawlError::Misuse(format!("Invalid content type for parse file: {}", e))
             })?;
         }
 
@@ -389,21 +389,21 @@ impl Client {
             .multipart(form)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("Parsing uploaded file".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("Parsing uploaded file".to_string(), e))?;
 
         let response: ParseResponse = self.handle_response(response, "parse").await?;
         Ok(response.data)
     }
 
     /// Lists the upload formats `/v2/parse` accepts on this deployment.
-    pub async fn get_parse_formats(&self) -> Result<Vec<ParseFormatInfo>, FirecrawlError> {
+    pub async fn get_parse_formats(&self) -> Result<Vec<ParseFormatInfo>, WebcrawlError> {
         let response = self
             .client
             .get(self.url("/parse/formats"))
             .headers(self.prepare_headers(None))
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("Getting parse formats".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("Getting parse formats".to_string(), e))?;
 
         let response: ParseFormatsResponse =
             self.handle_response(response, "get parse formats").await?;
@@ -434,7 +434,7 @@ mod tests {
                     "data": {
                         "markdown": "# Parsed File",
                         "metadata": {
-                            "sourceURL": "https://parse.firecrawl.dev/uploads/upload.html",
+                            "sourceURL": "https://parse.webcrawl.dev/uploads/upload.html",
                             "statusCode": 200
                         }
                     }
@@ -474,7 +474,7 @@ mod tests {
                     "data": {
                         "markdown": "# Parsed File",
                         "metadata": {
-                            "sourceURL": "https://parse.firecrawl.dev/uploads/upload.html",
+                            "sourceURL": "https://parse.webcrawl.dev/uploads/upload.html",
                             "statusCode": 200
                         }
                     }
@@ -493,7 +493,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_get_parse_formats() -> Result<(), FirecrawlError> {
+    async fn test_get_parse_formats() -> Result<(), WebcrawlError> {
         let mut server = mockito::Server::new_async().await;
         let mock = server
             .mock("GET", "/v2/parse/formats")
@@ -553,7 +553,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_get_parse_formats_tolerates_unknown_kind_and_fields() -> Result<(), FirecrawlError>
+    async fn test_get_parse_formats_tolerates_unknown_kind_and_fields() -> Result<(), WebcrawlError>
     {
         let mut server = mockito::Server::new_async().await;
         let mock = server
@@ -594,7 +594,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_get_parse_formats_unauthorized() -> Result<(), FirecrawlError> {
+    async fn test_get_parse_formats_unauthorized() -> Result<(), WebcrawlError> {
         let mut server = mockito::Server::new_async().await;
         let mock = server
             .mock("GET", "/v2/parse/formats")
@@ -615,7 +615,7 @@ mod tests {
         assert!(
             matches!(
                 &result,
-                Err(FirecrawlError::APIError(_, api_error))
+                Err(WebcrawlError::APIError(_, api_error))
                     if api_error.error == "Unauthorized: Invalid token"
             ),
             "Expected APIError, got: {:?}",
@@ -626,7 +626,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_get_parse_formats_server_error() -> Result<(), FirecrawlError> {
+    async fn test_get_parse_formats_server_error() -> Result<(), WebcrawlError> {
         let mut server = mockito::Server::new_async().await;
         let mock = server
             .mock("GET", "/v2/parse/formats")
@@ -638,7 +638,7 @@ mod tests {
         let result = client.get_parse_formats().await;
 
         assert!(
-            matches!(&result, Err(FirecrawlError::HttpRequestFailed(_, 500, _))),
+            matches!(&result, Err(WebcrawlError::HttpRequestFailed(_, 500, _))),
             "Expected HttpRequestFailed with 500, got: {:?}",
             result
         );
@@ -957,8 +957,8 @@ mod tests {
             .await;
 
         assert!(
-            matches!(result, Err(FirecrawlError::Misuse(ref msg)) if msg.contains("parse_rules")),
-            "Expected FirecrawlError::Misuse for ParseFormat::Parse without parse_rules, got: {result:?}"
+            matches!(result, Err(WebcrawlError::Misuse(ref msg)) if msg.contains("parse_rules")),
+            "Expected WebcrawlError::Misuse for ParseFormat::Parse without parse_rules, got: {result:?}"
         );
     }
 }

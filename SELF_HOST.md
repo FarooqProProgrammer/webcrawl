@@ -1,7 +1,7 @@
-# Self-hosting Firecrawl
+# Self-hosting Webcrawl
 
-Want to get Firecrawl running? Start with the
-[Firecrawl self-hosting guide](https://docs.firecrawl.dev/contributing/self-host).
+Want to get Webcrawl running? Start with the
+[Webcrawl self-hosting guide](https://docs.webcrawl.dev/contributing/self-host).
 It takes you from checkout to a successful scrape with Docker Compose.
 
 Use this file when you are changing the baseline. It stays with the source, so
@@ -11,11 +11,11 @@ the services and configuration match the revision you checked out.
 
 | If you need to decide or do this | Start here |
 | --- | --- |
-| Decide whether self-hosting fits and run the first scrape | [Public self-hosting guide](https://docs.firecrawl.dev/contributing/self-host) |
+| Decide whether self-hosting fits and run the first scrape | [Public self-hosting guide](https://docs.webcrawl.dev/contributing/self-host) |
 | Check which variables and services exist at this revision | [Root Compose configuration](./docker-compose.yaml) |
-| Adapt a Kubernetes deployment | [Kubernetes manifests](./examples/kubernetes/cluster-install/) or [Helm chart](./examples/kubernetes/firecrawl-helm/) |
-| Change Firecrawl product code | [Running Locally](https://docs.firecrawl.dev/contributing/guide), then the [contribution guide](./CONTRIBUTING.md) |
-| Connect an agent or terminal client | [Local MCP](https://docs.firecrawl.dev/mcp-server/local) or [Firecrawl CLI](https://docs.firecrawl.dev/sdks/cli#connect-the-cli-to-self-hosted-firecrawl) |
+| Adapt a Kubernetes deployment | [Kubernetes manifests](./examples/kubernetes/cluster-install/) or [Helm chart](./examples/kubernetes/webcrawl-helm/) |
+| Change Webcrawl product code | [Running Locally](https://docs.webcrawl.dev/contributing/guide), then the [contribution guide](./CONTRIBUTING.md) |
+| Connect an agent or terminal client | [Local MCP](https://docs.webcrawl.dev/mcp-server/local) or [Webcrawl CLI](https://docs.webcrawl.dev/sdks/cli#connect-the-cli-to-self-hosted-webcrawl) |
 
 ## Keep the first run simple
 
@@ -42,7 +42,7 @@ Do not use `apps/api/.env.example` as a drop-in Compose contract.
 
 ## What the stack runs
 
-At this revision, Compose runs the Firecrawl API and workers, Playwright, Redis,
+At this revision, Compose runs the Webcrawl API and workers, Playwright, Redis,
 RabbitMQ, NuQ PostgreSQL, and FoundationDB services for the optional queue
 backend. Only the API is published to the host by default, on port `3002`.
 
@@ -71,7 +71,7 @@ security, availability, capacity, upgrades, data retention, and compliance.
   loopback, link-local (including cloud metadata `169.254.169.254`), and
   reserved IP ranges after DNS resolution. Keep `ALLOW_LOCAL_WEBHOOKS` unset in
   production. See the
-  [proxy isolation and SSRF hardening guide](https://docs.firecrawl.dev/contributing/self-host#proxy-isolation-and-ssrf-hardening).
+  [proxy isolation and SSRF hardening guide](https://docs.webcrawl.dev/contributing/self-host#proxy-isolation-and-ssrf-hardening).
 
 Treat the Kubernetes and Helm examples as versioned starting points, not as
 evidence that these production decisions have been made for you.
@@ -103,10 +103,10 @@ Internal listener routes, none of which need a key: the queue UI at
 and `GET /admin/nuq-fdb-metrics`; and `GET /admin/redis-health`. Anyone who
 can reach the port can use them.
 
-The `firecrawl_admin_path_route_requests_total` metric counts requests to the
+The `webcrawl_admin_path_route_requests_total` metric counts requests to the
 `/admin/<key>/...` routes by `route` and `caller` (never the key), so you can
 confirm nothing still uses them before turning them off.
 
 Stuck? Open a
-[self-host issue template](https://github.com/firecrawl/firecrawl/issues/new?template=self_host_issue.md)
-or join the [Firecrawl Discord community](https://discord.gg/firecrawl).
+[self-host issue template](https://github.com/webcrawl/webcrawl/issues/new?template=self_host_issue.md)
+or join the [Webcrawl Discord community](https://discord.gg/webcrawl).

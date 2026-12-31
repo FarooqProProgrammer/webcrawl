@@ -1,10 +1,10 @@
-module github.com/firecrawl/go-html-to-md-service
+module github.com/webcrawl/go-html-to-md-service
 
 go 1.26.0
 
 require (
 	github.com/PuerkitoBio/goquery v1.10.3
-	github.com/firecrawl/html-to-markdown v0.0.0-20260312013131-1af9901a5d61
+	github.com/webcrawl/html-to-markdown v0.0.0-20260312013131-1af9901a5d61
 	github.com/gorilla/mux v1.8.1
 	github.com/rs/zerolog v1.35.1
 	golang.org/x/net v0.63.0
@@ -20,4 +20,4 @@ require (
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 )
 
-replace github.com/JohannesKaufmann/html-to-markdown => github.com/firecrawl/html-to-markdown v0.0.0-20260305014655-0ec744e89d3c
+replace github.com/JohannesKaufmann/html-to-markdown => github.com/webcrawl/html-to-markdown v0.0.0-20260305014655-0ec744e89d3c

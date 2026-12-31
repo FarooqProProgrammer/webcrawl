@@ -5,7 +5,7 @@ import {
   fetchFileToBuffer,
   fileSizeLimitReason,
 } from "../utils/downloadFile";
-import { convertDocumentToMarkdown } from "@mendable/firecrawl-rs";
+import { convertDocumentToMarkdown } from "@mendable/webcrawl-rs";
 import { safeMarkdownToHtml } from "../pdf/markdownToHtml";
 import { PDF_DOWNLOAD_MAX_FILE_SIZE } from "../pdf/types";
 import {

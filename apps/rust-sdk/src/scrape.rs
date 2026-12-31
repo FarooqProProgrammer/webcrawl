@@ -1,4 +1,4 @@
-//! Scrape endpoint for Firecrawl API v2.
+//! Scrape endpoint for Webcrawl API v2.
 
 use serde::{de, ser, Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::Value;
@@ -10,7 +10,7 @@ use crate::types::{
     Document, Format, JsonOptions, LocationConfig, ProfileConfig, ProxyType, ScreenshotOptions,
     VideoOptions,
 };
-use crate::{AuditMetadata, FirecrawlError};
+use crate::{AuditMetadata, WebcrawlError};
 
 /// Options for scraping a URL.
 #[serde_with::skip_serializing_none]
@@ -360,7 +360,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::{Client, ScrapeOptions, Format};
+    /// use webcrawl::{Client, ScrapeOptions, Format};
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -386,7 +386,7 @@ impl Client {
         &self,
         url: impl AsRef<str>,
         options: impl Into<Option<ScrapeOptions>>,
-    ) -> Result<Document, FirecrawlError> {
+    ) -> Result<Document, WebcrawlError> {
         let mut options = options.into().unwrap_or_default();
         if options.origin.is_none() {
             options.origin = Some(format!("rust-sdk@{}", env!("CARGO_PKG_VERSION")));
@@ -405,7 +405,7 @@ impl Client {
             .json(&body)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError(format!("Scraping {:?}", url.as_ref()), e))?;
+            .map_err(|e| WebcrawlError::HttpError(format!("Scraping {:?}", url.as_ref()), e))?;
 
         let response: ScrapeResponse = self.handle_response(response, "scrape").await?;
 
@@ -416,32 +416,32 @@ impl Client {
         &self,
         calls: Vec<AlexandriaCall>,
         options: impl Into<Option<AlexandriaOptions>>,
-    ) -> Result<AlexandriaScrapeData, FirecrawlError> {
+    ) -> Result<AlexandriaScrapeData, WebcrawlError> {
         if calls.is_empty() {
-            return Err(FirecrawlError::Misuse(
+            return Err(WebcrawlError::Misuse(
                 "at least one alexandria call is required".to_string(),
             ));
         }
         if calls.len() > 20 {
-            return Err(FirecrawlError::Misuse(
+            return Err(WebcrawlError::Misuse(
                 "at most 20 alexandria calls are allowed per request".to_string(),
             ));
         }
         for (index, call) in calls.iter().enumerate() {
             if call.provider.trim().is_empty() {
-                return Err(FirecrawlError::Misuse(format!(
+                return Err(WebcrawlError::Misuse(format!(
                     "alexandria call {index}: provider is required"
                 )));
             }
             if call.capability.trim().is_empty() {
-                return Err(FirecrawlError::Misuse(format!(
+                return Err(WebcrawlError::Misuse(format!(
                     "alexandria call {index}: capability is required"
                 )));
             }
         }
         let mut options = options.into().unwrap_or_default();
         if options.timeout == Some(0) {
-            return Err(FirecrawlError::Misuse(
+            return Err(WebcrawlError::Misuse(
                 "timeout must be positive".to_string(),
             ));
         }
@@ -460,7 +460,7 @@ impl Client {
                 .bytes()
                 .all(|c| c.is_ascii_alphanumeric() || b"._:-".contains(&c))
         {
-            return Err(FirecrawlError::Misuse("Invalid request_id".into()));
+            return Err(WebcrawlError::Misuse("Invalid request_id".into()));
         }
         let body = AlexandriaRequest {
             alexandria: calls,
@@ -478,9 +478,9 @@ impl Client {
             .timeout(request_timeout)
             .send()
             .await
-            .map_err(|e| FirecrawlError::AlexandriaExecution {
+            .map_err(|e| WebcrawlError::AlexandriaExecution {
                 request_id: request_id.clone(),
-                source: Box::new(FirecrawlError::HttpError(
+                source: Box::new(WebcrawlError::HttpError(
                     "Executing alexandria calls".to_string(),
                     e,
                 )),
@@ -489,7 +489,7 @@ impl Client {
         let response: AlexandriaScrapeResponse = self
             .handle_response(response, "alexandria")
             .await
-            .map_err(|e| FirecrawlError::AlexandriaExecution {
+            .map_err(|e| WebcrawlError::AlexandriaExecution {
                 request_id: request_id.clone(),
                 source: Box::new(e),
             })?;
@@ -519,7 +519,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     /// use serde_json::json;
     ///
     /// #[tokio::main]
@@ -550,7 +550,7 @@ impl Client {
         url: impl AsRef<str>,
         schema: Value,
         prompt: Option<impl AsRef<str>>,
-    ) -> Result<Value, FirecrawlError> {
+    ) -> Result<Value, WebcrawlError> {
         let options = ScrapeOptions {
             formats: Some(vec![Format::Json]),
             json_options: Some(JsonOptions {
@@ -579,14 +579,14 @@ impl Client {
         &self,
         job_id: impl AsRef<str>,
         options: ScrapeExecuteOptions,
-    ) -> Result<ScrapeExecuteResponse, FirecrawlError> {
+    ) -> Result<ScrapeExecuteResponse, WebcrawlError> {
         let has_code = options.code.as_ref().is_some_and(|c| !c.trim().is_empty());
         let has_prompt = options
             .prompt
             .as_ref()
             .is_some_and(|p| !p.trim().is_empty());
         if !has_code && !has_prompt {
-            return Err(FirecrawlError::Misuse(
+            return Err(WebcrawlError::Misuse(
                 "Either 'code' or 'prompt' must be provided".into(),
             ));
         }
@@ -607,7 +607,7 @@ impl Client {
             .send()
             .await
             .map_err(|e| {
-                FirecrawlError::HttpError(
+                WebcrawlError::HttpError(
                     format!("Interacting with scrape browser for {}", job_id.as_ref()),
                     e,
                 )
@@ -628,7 +628,7 @@ impl Client {
     pub async fn stop_interaction(
         &self,
         job_id: impl AsRef<str>,
-    ) -> Result<ScrapeBrowserDeleteResponse, FirecrawlError> {
+    ) -> Result<ScrapeBrowserDeleteResponse, WebcrawlError> {
         let response = self
             .client
             .delete(self.url(&format!("/scrape/{}/interact", job_id.as_ref())))
@@ -636,7 +636,7 @@ impl Client {
             .send()
             .await
             .map_err(|e| {
-                FirecrawlError::HttpError(
+                WebcrawlError::HttpError(
                     format!("Stopping interaction for {}", job_id.as_ref()),
                     e,
                 )
@@ -651,7 +651,7 @@ impl Client {
         &self,
         job_id: impl AsRef<str>,
         options: ScrapeExecuteOptions,
-    ) -> Result<ScrapeExecuteResponse, FirecrawlError> {
+    ) -> Result<ScrapeExecuteResponse, WebcrawlError> {
         self.interact(job_id, options).await
     }
 
@@ -660,7 +660,7 @@ impl Client {
     pub async fn stop_interactive_browser(
         &self,
         job_id: impl AsRef<str>,
-    ) -> Result<ScrapeBrowserDeleteResponse, FirecrawlError> {
+    ) -> Result<ScrapeBrowserDeleteResponse, WebcrawlError> {
         self.stop_interaction(job_id).await
     }
 
@@ -669,7 +669,7 @@ impl Client {
     pub async fn delete_scrape_browser(
         &self,
         job_id: impl AsRef<str>,
-    ) -> Result<ScrapeBrowserDeleteResponse, FirecrawlError> {
+    ) -> Result<ScrapeBrowserDeleteResponse, WebcrawlError> {
         self.stop_interaction(job_id).await
     }
 }
@@ -701,7 +701,7 @@ mod tests {
     fn test_query_format_serializes_mode() {
         let options = ScrapeOptions {
             formats: Some(vec![Format::Query(QueryFormat {
-                prompt: "What is Firecrawl?".to_string(),
+                prompt: "What is Webcrawl?".to_string(),
                 mode: Some(QueryFormatMode::DirectQuote),
             })]),
             ..Default::default()
@@ -712,7 +712,7 @@ mod tests {
             payload["formats"][0],
             json!({
                 "type": "query",
-                "prompt": "What is Firecrawl?",
+                "prompt": "What is Webcrawl?",
                 "mode": "directQuote"
             })
         );
@@ -723,10 +723,10 @@ mod tests {
         let options = ScrapeOptions {
             formats: Some(vec![
                 Format::Question(QuestionFormat {
-                    question: "What is Firecrawl?".to_string(),
+                    question: "What is Webcrawl?".to_string(),
                 }),
                 Format::Highlights(HighlightsFormat {
-                    query: "What is Firecrawl?".to_string(),
+                    query: "What is Webcrawl?".to_string(),
                 }),
             ]),
             ..Default::default()
@@ -737,14 +737,14 @@ mod tests {
             payload["formats"][0],
             json!({
                 "type": "question",
-                "question": "What is Firecrawl?"
+                "question": "What is Webcrawl?"
             })
         );
         assert_eq!(
             payload["formats"][1],
             json!({
                 "type": "highlights",
-                "query": "What is Firecrawl?"
+                "query": "What is Webcrawl?"
             })
         );
     }

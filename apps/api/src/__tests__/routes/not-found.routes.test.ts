@@ -11,8 +11,8 @@ function appUnderTest() {
 
   app.get("/", (_req, res) => {
     res.json({
-      message: "Firecrawl API",
-      documentation_url: "https://docs.firecrawl.dev",
+      message: "Webcrawl API",
+      documentation_url: "https://docs.webcrawl.dev",
     });
   });
 
@@ -68,9 +68,9 @@ describe("terminal not-found handler", () => {
     expect(res.body).toEqual({
       success: false,
       code: "NOT_FOUND",
-      error: "GET /v2/nonexistent-xyz is not a Firecrawl API endpoint.",
+      error: "GET /v2/nonexistent-xyz is not a Webcrawl API endpoint.",
       documentation_url:
-        "https://docs.firecrawl.dev/api-reference/introduction",
+        "https://docs.webcrawl.dev/api-reference/introduction",
     });
   });
 
@@ -86,7 +86,7 @@ describe("terminal not-found handler", () => {
       expect(res.body.code).toBe("METHOD_NOT_ALLOWED");
       expect(res.body.allowed_methods).toEqual(["POST"]);
       expect(res.body.documentation_url).toBe(
-        "https://docs.firecrawl.dev/api-reference/introduction",
+        "https://docs.webcrawl.dev/api-reference/introduction",
       );
     },
   );
@@ -166,7 +166,7 @@ describe("terminal not-found handler", () => {
 
     const root = await request(app).get("/");
     expect(root.status).toBe(200);
-    expect(root.body.message).toBe("Firecrawl API");
+    expect(root.body.message).toBe("Webcrawl API");
 
     const v0Scrape = await request(app).post("/v0/scrape");
     expect(v0Scrape.status).toBe(200);

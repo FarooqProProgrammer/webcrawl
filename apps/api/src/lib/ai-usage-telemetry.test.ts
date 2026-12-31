@@ -95,7 +95,7 @@ function xaiResponsesBody(usage: JsonObject) {
         type: "x_search_call",
         id: "xs_test",
         name: "x_user_search",
-        arguments: '{"query":"firecrawl"}',
+        arguments: '{"query":"webcrawl"}',
         status: "completed",
       },
       {
@@ -256,8 +256,8 @@ describe("usage telemetry middleware", () => {
     expect(span.attributes).toMatchObject({
       "ai.usage.promptTokens": 3000,
       "ai.usage.cachedInputTokens": 2000,
-      "firecrawl.llm.tool.x_search_posts": 44,
-      "firecrawl.llm.tool.x_search_profiles": 3,
+      "webcrawl.llm.tool.x_search_posts": 44,
+      "webcrawl.llm.tool.x_search_profiles": 3,
     });
   });
 
@@ -272,7 +272,7 @@ describe("usage telemetry middleware", () => {
     expect(span.attributes["ai.usage.promptTokens"]).toBe(3000);
     expect(
       Object.keys(span.attributes).filter(key =>
-        key.startsWith("firecrawl.llm.tool."),
+        key.startsWith("webcrawl.llm.tool."),
       ),
     ).toEqual([]);
   });

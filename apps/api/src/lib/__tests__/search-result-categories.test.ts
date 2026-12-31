@@ -21,7 +21,7 @@ describe("collectSearchResultCategories", () => {
   it("keys the serving vertical by group and 1-indexed position", () => {
     const response: SearchV2Response = {
       web: [
-        web("https://github.com/firecrawl/firecrawl", "github"),
+        web("https://github.com/webcrawl/webcrawl", "github"),
         web("https://example.com/"),
         web("https://arxiv.org/abs/1", "research"),
       ],
@@ -37,8 +37,8 @@ describe("collectSearchResultCategories", () => {
     // renumbered from 1 after threat filtering.
     const response: SearchV2Response = {
       web: [
-        web("https://github.com/firecrawl/firecrawl/issues/1", "developer"),
-        web("https://docs.firecrawl.dev/", "developer"),
+        web("https://github.com/webcrawl/webcrawl/issues/1", "developer"),
+        web("https://docs.webcrawl.dev/", "developer"),
       ],
     };
 
@@ -58,7 +58,7 @@ describe("collectSearchResultCategories", () => {
 
   it("omits groups with no tagged results rather than emitting empty maps", () => {
     const response: SearchV2Response = {
-      web: [web("https://github.com/firecrawl/cli", "github")],
+      web: [web("https://github.com/webcrawl/cli", "github")],
       news: [{ url: "https://news.example/a", title: "A" }],
       images: [{ url: "https://img.example/a.png", title: "A" }],
     };

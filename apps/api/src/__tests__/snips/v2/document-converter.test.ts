@@ -1,9 +1,9 @@
 import path from "node:path";
 import fs from "node:fs";
-import { convertDocumentToMarkdown } from "@mendable/firecrawl-rs";
+import { convertDocumentToMarkdown } from "@mendable/webcrawl-rs";
 
 const expectedMarkdownBase = (documentText: string) =>
-  `**Hello!**\n\n${documentText} file to test the Firecrawl Document Converter.\n\n*Italic*\n\n**Bold**\n\nUnderlined\n\n~~Strikethrough~~\n\n| Header 1 | Header 2 |\n| --- | --- |\n| Value 1 | Value 2 |\n`;
+  `**Hello!**\n\n${documentText} file to test the Webcrawl Document Converter.\n\n*Italic*\n\n**Bold**\n\nUnderlined\n\n~~Strikethrough~~\n\n| Header 1 | Header 2 |\n| --- | --- |\n| Value 1 | Value 2 |\n`;
 
 describe("Document Converter tests", () => {
   const samplesDir = path.join(process.cwd(), "samples");

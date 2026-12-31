@@ -555,7 +555,7 @@ export async function parseController(
 
             const { file, ...parseOptions } = req.body;
             const syntheticFilename = getSyntheticFilename(file);
-            const syntheticUrl = `https://parse.firecrawl.dev/uploads/${encodeURIComponent(syntheticFilename)}`;
+            const syntheticUrl = `https://parse.webcrawl.dev/uploads/${encodeURIComponent(syntheticFilename)}`;
 
             const doc = await withSpan(
               "api.parse.wait_for_job",

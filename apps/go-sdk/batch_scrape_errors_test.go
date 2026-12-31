@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/firecrawl/firecrawl/apps/go-sdk/option"
+	"github.com/webcrawl/webcrawl/apps/go-sdk/option"
 )
 
 const batchErrorsPayload = `{
@@ -31,7 +31,7 @@ const batchErrorsPayload = `{
 			"url": "https://terms.example.com",
 			"code": "SCRAPE_THIRD_PARTY_DATA_TERMS_REQUIRED",
 			"error": "An organization admin must accept the provider's terms first",
-			"requiresAction": {"type": "accept_terms", "terms": "acme", "version": "2", "url": "https://firecrawl.dev/terms/acme"}
+			"requiresAction": {"type": "accept_terms", "terms": "acme", "version": "2", "url": "https://webcrawl.dev/terms/acme"}
 		}
 	],
 	"robotsBlocked": ["https://example.com/private"]
@@ -121,7 +121,7 @@ func assertBatchErrors(t *testing.T, got []BatchScrapeError, robotsBlocked []str
 	if terms.RequiresAction == nil {
 		t.Fatalf("third error should carry requiresAction: %+v", terms)
 	}
-	if terms.RequiresAction.Type != "accept_terms" || terms.RequiresAction.Terms != "acme" || terms.RequiresAction.Version != "2" || terms.RequiresAction.URL != "https://firecrawl.dev/terms/acme" {
+	if terms.RequiresAction.Type != "accept_terms" || terms.RequiresAction.Terms != "acme" || terms.RequiresAction.Version != "2" || terms.RequiresAction.URL != "https://webcrawl.dev/terms/acme" {
 		t.Errorf("unexpected requiresAction: %+v", terms.RequiresAction)
 	}
 	if len(robotsBlocked) != 1 || robotsBlocked[0] != "https://example.com/private" {
@@ -171,9 +171,9 @@ func TestBatchScrapeFailsWhenErrorsEndpointFails(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected an error, got job %+v", job)
 	}
-	var fcErr *FirecrawlError
+	var fcErr *WebcrawlError
 	if !errors.As(err, &fcErr) {
-		t.Fatalf("error %T is not a *FirecrawlError: %v", err, err)
+		t.Fatalf("error %T is not a *WebcrawlError: %v", err, err)
 	}
 	if fcErr.StatusCode != http.StatusInternalServerError {
 		t.Errorf("StatusCode = %d, want 500", fcErr.StatusCode)

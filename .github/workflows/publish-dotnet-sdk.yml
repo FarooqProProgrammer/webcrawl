@@ -56,14 +56,14 @@ jobs:
         id: version
         continue-on-error: true
         run: |
-          echo "version=$(grep -oP '<Version>\K[^<]+' apps/dot-net-sdk/Firecrawl/Firecrawl.csproj)" >> "$GITHUB_OUTPUT"
-          echo "publishes=$(python .github/scripts/check_version_has_incremented.py dotnet ./apps/dot-net-sdk/Firecrawl firecrawl-sdk)" >> "$GITHUB_OUTPUT"
+          echo "version=$(grep -oP '<Version>\K[^<]+' apps/dot-net-sdk/Webcrawl/Webcrawl.csproj)" >> "$GITHUB_OUTPUT"
+          echo "publishes=$(python .github/scripts/check_version_has_incremented.py dotnet ./apps/dot-net-sdk/Webcrawl webcrawl-sdk)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/release-summary
         continue-on-error: true
         timeout-minutes: 3
         with:
           gated-job: Publish to NuGet
-          version: firecrawl-sdk ${{ steps.version.outputs.version }}
+          version: webcrawl-sdk ${{ steps.version.outputs.version }}
           publishes: ${{ steps.version.outputs.publishes }}
           published-step: Publish to NuGet
           paths: apps/dot-net-sdk
@@ -96,7 +96,7 @@ jobs:
       - name: Run version check script
         id: version_check
         run: |
-          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py dotnet ./apps/dot-net-sdk/Firecrawl firecrawl-sdk)
+          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py dotnet ./apps/dot-net-sdk/Webcrawl webcrawl-sdk)
           echo "version_incremented=$VERSION_INCREMENTED" >> $GITHUB_OUTPUT
           echo "VERSION_INCREMENTED=$VERSION_INCREMENTED" >> $GITHUB_ENV
 
@@ -118,7 +118,7 @@ jobs:
 
       - name: Pack
         if: ${{ env.VERSION_INCREMENTED == 'true' }}
-        working-directory: ./apps/dot-net-sdk/Firecrawl
+        working-directory: ./apps/dot-net-sdk/Webcrawl
         run: dotnet pack --no-build --configuration Release --output ../nupkgs
 
       - name: Upload package
@@ -152,7 +152,7 @@ jobs:
         id: nuget-login
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
         with:
-          user: micah_firecrawl
+          user: micah_webcrawl
 
       - name: Publish to NuGet
         env:

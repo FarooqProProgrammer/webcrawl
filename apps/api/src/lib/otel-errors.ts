@@ -20,7 +20,7 @@ import {
 } from "@opentelemetry/semantic-conventions";
 import { isZeroDataRetentionActive } from "./otel-tracer";
 
-const LOGGER_NAME = "firecrawl-api";
+const LOGGER_NAME = "webcrawl-api";
 
 export const ZDR_REDACTED = "[redacted: zero data retention]";
 

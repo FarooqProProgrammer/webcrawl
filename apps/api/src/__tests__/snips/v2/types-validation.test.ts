@@ -170,7 +170,7 @@ describe("V2 Types Validation", () => {
 
       expect(
         searchRequestSchema.parse({
-          query: "firecrawl",
+          query: "webcrawl",
           scrapeOptions: {
             formats: [
               {
@@ -260,12 +260,12 @@ describe("V2 Types Validation", () => {
     it("should accept query format without markdown", () => {
       const input: ScrapeRequestInput = {
         url: "https://example.com",
-        formats: [{ type: "query", prompt: "What is Firecrawl?" }],
+        formats: [{ type: "query", prompt: "What is Webcrawl?" }],
       };
 
       const result = scrapeRequestSchema.parse(input);
       expect(result.formats).toEqual([
-        { type: "query", prompt: "What is Firecrawl?", mode: "freeform" },
+        { type: "query", prompt: "What is Webcrawl?", mode: "freeform" },
       ]);
     });
 
@@ -275,7 +275,7 @@ describe("V2 Types Validation", () => {
         formats: [
           {
             type: "query",
-            prompt: "What is Firecrawl?",
+            prompt: "What is Webcrawl?",
             mode: "directQuote",
           },
         ],
@@ -283,19 +283,19 @@ describe("V2 Types Validation", () => {
 
       const result = scrapeRequestSchema.parse(input);
       expect(result.formats).toEqual([
-        { type: "query", prompt: "What is Firecrawl?", mode: "directQuote" },
+        { type: "query", prompt: "What is Webcrawl?", mode: "directQuote" },
       ]);
     });
 
     it("should accept question format", () => {
       const input: ScrapeRequestInput = {
         url: "https://example.com",
-        formats: [{ type: "question", question: "What is Firecrawl?" }],
+        formats: [{ type: "question", question: "What is Webcrawl?" }],
       };
 
       const result = scrapeRequestSchema.parse(input);
       expect(result.formats).toEqual([
-        { type: "question", question: "What is Firecrawl?" },
+        { type: "question", question: "What is Webcrawl?" },
       ]);
     });
 
@@ -310,7 +310,7 @@ describe("V2 Types Validation", () => {
       expect(() =>
         scrapeRequestSchema.parse({
           url: "https://example.com",
-          formats: [{ type: "question", prompt: "What is Firecrawl?" }],
+          formats: [{ type: "question", prompt: "What is Webcrawl?" }],
         }),
       ).toThrow();
     });
@@ -1760,13 +1760,13 @@ describe("V2 Types Validation", () => {
       const input: SearchRequestInput = {
         query: "test",
         scrapeOptions: {
-          formats: [{ type: "query", prompt: "What is Firecrawl?" }],
+          formats: [{ type: "query", prompt: "What is Webcrawl?" }],
         },
       };
 
       const result = searchRequestSchema.parse(input);
       expect(result.scrapeOptions?.formats).toEqual([
-        { type: "query", prompt: "What is Firecrawl?", mode: "freeform" },
+        { type: "query", prompt: "What is Webcrawl?", mode: "freeform" },
       ]);
     });
 
@@ -1774,13 +1774,13 @@ describe("V2 Types Validation", () => {
       const input: SearchRequestInput = {
         query: "test",
         scrapeOptions: {
-          formats: [{ type: "question", question: "What is Firecrawl?" }],
+          formats: [{ type: "question", question: "What is Webcrawl?" }],
         },
       };
 
       const result = searchRequestSchema.parse(input);
       expect(result.scrapeOptions?.formats).toEqual([
-        { type: "question", question: "What is Firecrawl?" },
+        { type: "question", question: "What is Webcrawl?" },
       ]);
     });
 
@@ -1791,7 +1791,7 @@ describe("V2 Types Validation", () => {
           formats: [
             {
               type: "query",
-              prompt: "What is Firecrawl?",
+              prompt: "What is Webcrawl?",
               mode: "quoted",
             },
           ],
@@ -1808,7 +1808,7 @@ describe("V2 Types Validation", () => {
           formats: [
             {
               type: "query",
-              prompt: "What is Firecrawl?",
+              prompt: "What is Webcrawl?",
               directQuote: true,
             },
           ],

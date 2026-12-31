@@ -37,7 +37,7 @@ if (tracesEndpoint || logsEndpoint) {
   };
   diag.setLogger(diagLogger, DiagLogLevel.WARN);
 
-  const serviceName = config.OTEL_SERVICE_NAME ?? "firecrawl-api";
+  const serviceName = config.OTEL_SERVICE_NAME ?? "webcrawl-api";
 
   if (tracesEndpoint) {
     tracerProvider = createTracerProvider({

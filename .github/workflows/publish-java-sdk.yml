@@ -57,13 +57,13 @@ jobs:
         continue-on-error: true
         run: |
           echo "version=$(sed -nE 's/^version *= *"([^"]+)".*/\1/p' apps/java-sdk/build.gradle.kts)" >> "$GITHUB_OUTPUT"
-          echo "publishes=$(python .github/scripts/check_version_has_incremented.py java ./apps/java-sdk com.firecrawl:firecrawl-java)" >> "$GITHUB_OUTPUT"
+          echo "publishes=$(python .github/scripts/check_version_has_incremented.py java ./apps/java-sdk com.webcrawl:webcrawl-java)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/release-summary
         continue-on-error: true
         timeout-minutes: 3
         with:
           gated-job: Publish to Maven Central
-          version: com.firecrawl:firecrawl-java ${{ steps.version.outputs.version }}
+          version: com.webcrawl:webcrawl-java ${{ steps.version.outputs.version }}
           publishes: ${{ steps.version.outputs.publishes }}
           published-step: Publish to Maven Central
           paths: apps/java-sdk
@@ -98,7 +98,7 @@ jobs:
       - name: Run version check script
         id: version_check
         run: |
-          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py java ./apps/java-sdk com.firecrawl:firecrawl-java)
+          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py java ./apps/java-sdk com.webcrawl:webcrawl-java)
           echo "VERSION_INCREMENTED=$VERSION_INCREMENTED" >> $GITHUB_ENV
 
       - name: Set up JDK 11

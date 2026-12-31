@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/firecrawl/firecrawl/apps/go-sdk/option"
+	"github.com/webcrawl/webcrawl/apps/go-sdk/option"
 )
 
 func browserTestClient(t *testing.T, captured chan<- capturedRequest) *Client {

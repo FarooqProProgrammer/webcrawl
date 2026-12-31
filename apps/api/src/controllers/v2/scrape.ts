@@ -309,7 +309,7 @@ export async function scrapeController(
                   teamConcurrency: baseConcurrency,
                   agentIndexOnly: readBooleanField(req, "agentIndexOnly"),
                 };
-                if (req.headers["x-firecrawl-work-contact-only"] === "true") {
+                if (req.headers["x-webcrawl-work-contact-only"] === "true") {
                   internalOptions.workContactOnly = true;
                 }
                 if (threatProtection !== undefined) {

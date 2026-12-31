@@ -175,7 +175,7 @@ describe("webhook delivery", () => {
         const expectedSig = createHmac("sha256", "test-hmac-secret")
           .update(init.body)
           .digest("hex");
-        expect(init.headers["X-Firecrawl-Signature"]).toBe(
+        expect(init.headers["X-Webcrawl-Signature"]).toBe(
           `sha256=${expectedSig}`,
         );
       });
@@ -245,7 +245,7 @@ describe("webhook delivery", () => {
             timeoutMs: 10_000,
           });
           expect(deliverCalls[0].delivery.headers).not.toHaveProperty(
-            "X-Firecrawl-Signature",
+            "X-Webcrawl-Signature",
           );
         },
       );
@@ -283,7 +283,7 @@ describe("webhook delivery", () => {
         const expectedSig = createHmac("sha256", "env-secret")
           .update(init.body)
           .digest("hex");
-        expect(init.headers["X-Firecrawl-Signature"]).toBe(
+        expect(init.headers["X-Webcrawl-Signature"]).toBe(
           `sha256=${expectedSig}`,
         );
       });

@@ -1,6 +1,6 @@
 # `scrapeURL`
 
-New URL scraper for Firecrawl
+New URL scraper for Webcrawl
 
 ## Signal flow
 

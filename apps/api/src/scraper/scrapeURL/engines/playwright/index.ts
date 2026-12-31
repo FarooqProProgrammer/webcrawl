@@ -3,7 +3,7 @@ import { config } from "../../../../config";
 import type { EngineScrapeResult } from "..";
 import type { Meta } from "../..";
 import { robustFetch } from "../../lib/fetch";
-import { getInnerJson } from "@mendable/firecrawl-rs";
+import { getInnerJson } from "@mendable/webcrawl-rs";
 import {
   isDirectMarkdownContentType,
   withMarkdownNegotiationHeaders,

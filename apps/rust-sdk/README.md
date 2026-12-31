@@ -1,16 +1,16 @@
-# Firecrawl Rust SDK
+# Webcrawl Rust SDK
 
-Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
+Webcrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
 
-This is the Rust SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and call Firecrawl Alexandria, our library of everything else (see [Alexandria tools](#alexandria-tools) below).
+This is the Rust SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and call Webcrawl Alexandria, our library of everything else (see [Alexandria tools](#alexandria-tools) below).
 
 ## Installation
 
-To install the Firecrawl Rust SDK, add the following to your `Cargo.toml`:
+To install the Webcrawl Rust SDK, add the following to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-firecrawl = "2.5.0"
+webcrawl = "2.5.0"
 tokio = { version = "^1", features = ["full"] }
 ```
 
@@ -18,10 +18,10 @@ To add it in your codebase.
 
 ## Usage
 
-First, you need to obtain an API key from [firecrawl.dev](https://firecrawl.dev). Then, you need to initialize the `Client` like so:
+First, you need to obtain an API key from [webcrawl.dev](https://webcrawl.dev). Then, you need to initialize the `Client` like so:
 
 ```rust
-use firecrawl::Client;
+use webcrawl::Client;
 
 #[tokio::main]
 async fn main() {
@@ -36,7 +36,7 @@ async fn main() {
 To scrape a single URL, use the `scrape_url` method. It takes the URL as a parameter and returns the scraped data as a `Document`.
 
 ```rust
-let scrape_result = app.scrape_url("https://firecrawl.dev", None).await;
+let scrape_result = app.scrape_url("https://webcrawl.dev", None).await;
 match scrape_result {
     Ok(data) => println!("Scrape result:\n{}", data.markdown),
     Err(e) => eprintln!("Scrape failed: {}", e),
@@ -48,7 +48,7 @@ match scrape_result {
 Use `Format::Video` on supported video URLs, including YouTube and TikTok. The returned `video` field is a signed URL to the extracted video file.
 
 ```rust
-use firecrawl::{Format, ScrapeOptions};
+use webcrawl::{Format, ScrapeOptions};
 
 let options = ScrapeOptions {
     formats: Some(vec![Format::Video]),
@@ -64,7 +64,7 @@ println!("{:?}", doc.video);
 To cap the rendition height, set `video_options`. Leave it unset for best quality.
 
 ```rust
-use firecrawl::{Format, ScrapeOptions, VideoMaxResolution, VideoOptions};
+use webcrawl::{Format, ScrapeOptions, VideoMaxResolution, VideoOptions};
 
 let options = ScrapeOptions {
     formats: Some(vec![Format::Video]),
@@ -80,7 +80,7 @@ let options = ScrapeOptions {
 Use `Format::Product` on product pages for structured product extraction (title, price, availability, variants). The result is returned on the document's `product` field. This is the deterministic counterpart to the LLM-based `json` format.
 
 ```rust
-use firecrawl::{Format, ScrapeOptions};
+use webcrawl::{Format, ScrapeOptions};
 
 let options = ScrapeOptions {
     formats: Some(vec![Format::Product]),
@@ -98,7 +98,7 @@ println!("{:?}", doc.product);
 Use `Format::Menu` on restaurant/menu pages for structured menu extraction (merchant, sections, items, prices, availability). The result is returned on the document's `menu` field. This is the deterministic counterpart to the LLM-based `json` format.
 
 ```rust
-use firecrawl::{Format, ScrapeOptions};
+use webcrawl::{Format, ScrapeOptions};
 
 let options = ScrapeOptions {
     formats: Some(vec![Format::Menu]),
@@ -116,7 +116,7 @@ println!("{:?}", doc.menu);
 Use the v2 client `parse` method to upload local files (`html`, `pdf`, `docx`, etc.) as multipart form data.
 
 ```rust
-use firecrawl::{Client, ParseFile, ParseFormat, ParseOptions};
+use webcrawl::{Client, ParseFile, ParseFormat, ParseOptions};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -209,7 +209,7 @@ let crawl_options = CrawlOptions {
 };
 
 let crawl_result = app
-    .crawl_url("https://firecrawl.dev", crawl_options)
+    .crawl_url("https://webcrawl.dev", crawl_options)
     .await;
 
 match crawl_result {
@@ -223,7 +223,7 @@ match crawl_result {
 To crawl without waiting for the result, use the `crawl_url_async` method. It takes the same parameters, but it returns a `CrawlAsyncRespone` struct, containing the crawl's ID. You can use that ID with the `check_crawl_status` method to check the status at any time. Do note that completed crawls are deleted after 24 hours.
 
 ```rust
-let crawl_id = app.crawl_url_async("https://firecrawl.dev", None).await?.id;
+let crawl_id = app.crawl_url_async("https://webcrawl.dev", None).await?.id;
 
 // ... later ...
 
@@ -242,7 +242,7 @@ Map all associated links from a starting URL.
 
 ```rust
 let map_result = app
-    .map_url("https://firecrawl.dev", None)
+    .map_url("https://webcrawl.dev", None)
     .await;
 
 match map_result {
@@ -256,7 +256,7 @@ match map_result {
 Search public repositories, GitHub issues, merged pull requests, READMEs and code documentation. It replaces the research index GitHub search, which was removed after 2026-11-03.
 
 ```rust
-use firecrawl::{Client, DeveloperSearchOptions};
+use webcrawl::{Client, DeveloperSearchOptions};
 
 let client = Client::new("fc-YOUR-API-KEY")?;
 let response = client
@@ -280,7 +280,7 @@ for result in response.results {
 Use a scrape job ID to keep interacting with the replayed browser context:
 
 ```rust
-use firecrawl::{Client, ScrapeExecuteLanguage, ScrapeExecuteOptions};
+use webcrawl::{Client, ScrapeExecuteLanguage, ScrapeExecuteOptions};
 
 let client = Client::new("fc-YOUR-API-KEY")?;
 let job_id = "550e8400-e29b-41d4-a716-446655440000";
@@ -303,11 +303,11 @@ client.stop_interaction(job_id).await?;
 
 ## Error Handling
 
-The SDK handles errors returned by the Firecrawl API and by our dependencies, and combines them into the `FirecrawlError` enum, implementing `Error`, `Debug` and `Display`. All of our methods return a `Result<T, FirecrawlError>`.
+The SDK handles errors returned by the Webcrawl API and by our dependencies, and combines them into the `WebcrawlError` enum, implementing `Error`, `Debug` and `Display`. All of our methods return a `Result<T, WebcrawlError>`.
 
 ## Running the Tests with Cargo
 
-To ensure the functionality of the Firecrawl Rust SDK, we have included end-to-end tests using `cargo`. These tests cover various aspects of the SDK, including URL scraping, web searching, and website crawling.
+To ensure the functionality of the Webcrawl Rust SDK, we have included end-to-end tests using `cargo`. These tests cover various aspects of the SDK, including URL scraping, web searching, and website crawling.
 
 ### Running the Tests
 
@@ -319,11 +319,11 @@ $ cargo test --test e2e_with_auth
 
 ## Contributing
 
-Contributions to the Firecrawl Rust SDK are welcome! If you find any issues or have suggestions for improvements, please open an issue or submit a pull request on the GitHub repository.
+Contributions to the Webcrawl Rust SDK are welcome! If you find any issues or have suggestions for improvements, please open an issue or submit a pull request on the GitHub repository.
 
 ## License
 
-The Firecrawl Rust SDK is open-source and released under the [MIT License](https://opensource.org/licenses/MIT).
+The Webcrawl Rust SDK is open-source and released under the [MIT License](https://opensource.org/licenses/MIT).
 
 ## Alexandria tools
 
@@ -331,7 +331,7 @@ Requires the matching Alexandria API deployment and team access. Semantic discov
 returns contracts alongside web results in `response.data.tools`:
 
 ```rust
-use firecrawl::{SearchOptions, SearchSource, FindToolsOptions};
+use webcrawl::{SearchOptions, SearchSource, FindToolsOptions};
 
 let response = client.search("podcast conversations about AI agents", SearchOptions {
     sources: Some(vec![SearchSource::Web, SearchSource::Alexandria]),
@@ -359,6 +359,6 @@ Both are Alexandria calls accepted by `scrape_alexandria`.
 
 `AlexandriaScrapeData` preserves per-tool errors and credit costs. Execution generates
 one request ID; reuse `AlexandriaOptions.request_id` for the identical payload after
-an uncertain outcome. Results and `FirecrawlError::AlexandriaExecution` carry that
+an uncertain outcome. Results and `WebcrawlError::AlexandriaExecution` carry that
 identity. Find Tools costs zero credits; executing a selected tool uses its
 published price. All execution goes through `/v2/scrape`.

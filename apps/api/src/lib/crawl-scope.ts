@@ -1,4 +1,4 @@
-// Keep in sync with firecrawl_core::crawler::crawl_scope().
+// Keep in sync with webcrawl_core::crawler::crawl_scope().
 
 interface CrawlScope {
   /** Directory every crawled path must sit under. Always ends with "/". */

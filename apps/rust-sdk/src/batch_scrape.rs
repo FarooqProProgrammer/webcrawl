@@ -1,11 +1,11 @@
-//! Batch scrape endpoint for Firecrawl API v2.
+//! Batch scrape endpoint for Webcrawl API v2.
 
 use serde::{Deserialize, Serialize};
 
 use crate::client::Client;
 use crate::scrape::ScrapeOptions;
 use crate::types::{CrawlErrorsResponse, Document, JobStatus, WebhookConfig};
-use crate::FirecrawlError;
+use crate::WebcrawlError;
 
 /// Options for batch scraping.
 #[serde_with::skip_serializing_none]
@@ -110,7 +110,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::{Client, BatchScrapeOptions};
+    /// use webcrawl::{Client, BatchScrapeOptions};
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -135,7 +135,7 @@ impl Client {
         &self,
         urls: Vec<String>,
         options: impl Into<Option<BatchScrapeOptions>>,
-    ) -> Result<BatchScrapeResponse, FirecrawlError> {
+    ) -> Result<BatchScrapeResponse, WebcrawlError> {
         let mut options = options.into().unwrap_or_default();
         if options.origin.is_none() {
             options.origin = Some(format!("rust-sdk@{}", env!("CARGO_PKG_VERSION")));
@@ -154,7 +154,7 @@ impl Client {
             .json(&body)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("Starting batch scrape".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("Starting batch scrape".to_string(), e))?;
 
         self.handle_response(response, "start batch scrape").await
     }
@@ -174,7 +174,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -191,7 +191,7 @@ impl Client {
     pub async fn get_batch_scrape_status(
         &self,
         id: impl AsRef<str>,
-    ) -> Result<BatchScrapeJob, FirecrawlError> {
+    ) -> Result<BatchScrapeJob, WebcrawlError> {
         let response = self
             .client
             .get(self.url(&format!("/batch/scrape/{}", id.as_ref())))
@@ -199,7 +199,7 @@ impl Client {
             .send()
             .await
             .map_err(|e| {
-                FirecrawlError::HttpError(
+                WebcrawlError::HttpError(
                     format!("Checking batch scrape status {}", id.as_ref()),
                     e,
                 )
@@ -225,7 +225,7 @@ impl Client {
     async fn get_batch_scrape_status_next(
         &self,
         next: &str,
-    ) -> Result<BatchScrapeJob, FirecrawlError> {
+    ) -> Result<BatchScrapeJob, WebcrawlError> {
         let response = self
             .client
             .get(self.pin_to_api_origin(next)?)
@@ -233,7 +233,7 @@ impl Client {
             .send()
             .await
             .map_err(|e| {
-                FirecrawlError::HttpError(format!("Paginating batch scrape at {}", next), e)
+                WebcrawlError::HttpError(format!("Paginating batch scrape at {}", next), e)
             })?;
 
         self.handle_response(response, "batch scrape pagination")
@@ -256,7 +256,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::{Client, BatchScrapeOptions, ScrapeOptions, Format};
+    /// use webcrawl::{Client, BatchScrapeOptions, ScrapeOptions, Format};
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -292,7 +292,7 @@ impl Client {
         &self,
         urls: Vec<String>,
         options: impl Into<Option<BatchScrapeOptions>>,
-    ) -> Result<BatchScrapeJob, FirecrawlError> {
+    ) -> Result<BatchScrapeJob, WebcrawlError> {
         let options = options.into().unwrap_or_default();
         let poll_interval = options.poll_interval.unwrap_or(2000);
 
@@ -306,7 +306,7 @@ impl Client {
         &self,
         id: &str,
         poll_interval: u64,
-    ) -> Result<BatchScrapeJob, FirecrawlError> {
+    ) -> Result<BatchScrapeJob, WebcrawlError> {
         loop {
             let status = self.get_batch_scrape_status(id).await?;
 
@@ -316,13 +316,13 @@ impl Client {
                     tokio::time::sleep(tokio::time::Duration::from_millis(poll_interval)).await;
                 }
                 JobStatus::Failed => {
-                    return Err(FirecrawlError::JobFailed(
+                    return Err(WebcrawlError::JobFailed(
                         "Batch scrape job failed".to_string(),
                         JobStatus::Failed,
                     ));
                 }
                 JobStatus::Cancelled => {
-                    return Err(FirecrawlError::JobFailed(
+                    return Err(WebcrawlError::JobFailed(
                         "Batch scrape job was cancelled".to_string(),
                         JobStatus::Cancelled,
                     ));
@@ -344,7 +344,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -361,7 +361,7 @@ impl Client {
     pub async fn get_batch_scrape_errors(
         &self,
         id: impl AsRef<str>,
-    ) -> Result<CrawlErrorsResponse, FirecrawlError> {
+    ) -> Result<CrawlErrorsResponse, WebcrawlError> {
         let response = self
             .client
             .get(self.url(&format!("/batch/scrape/{}/errors", id.as_ref())))
@@ -369,7 +369,7 @@ impl Client {
             .send()
             .await
             .map_err(|e| {
-                FirecrawlError::HttpError(format!("Getting batch scrape errors {}", id.as_ref()), e)
+                WebcrawlError::HttpError(format!("Getting batch scrape errors {}", id.as_ref()), e)
             })?;
 
         self.handle_response(response, "batch scrape errors").await
@@ -394,7 +394,7 @@ mod tests {
                 json!({
                     "success": true,
                     "id": "batch-123",
-                    "url": "https://api.firecrawl.dev/v2/batch/scrape/batch-123"
+                    "url": "https://api.webcrawl.dev/v2/batch/scrape/batch-123"
                 })
                 .to_string(),
             )
@@ -430,7 +430,7 @@ mod tests {
                 json!({
                     "success": true,
                     "id": "batch-123",
-                    "url": "https://api.firecrawl.dev/v2/batch/scrape/batch-123"
+                    "url": "https://api.webcrawl.dev/v2/batch/scrape/batch-123"
                 })
                 .to_string(),
             )
@@ -530,7 +530,7 @@ mod tests {
                 json!({
                     "success": true,
                     "id": "batch-456",
-                    "url": "https://api.firecrawl.dev/v2/batch/scrape/batch-456",
+                    "url": "https://api.webcrawl.dev/v2/batch/scrape/batch-456",
                     "invalidURLs": ["not-a-url"]
                 })
                 .to_string(),
@@ -565,7 +565,7 @@ mod tests {
                 json!({
                     "success": true,
                     "id": "batch-789",
-                    "url": "https://api.firecrawl.dev/v2/batch/scrape/batch-789"
+                    "url": "https://api.webcrawl.dev/v2/batch/scrape/batch-789"
                 })
                 .to_string(),
             )

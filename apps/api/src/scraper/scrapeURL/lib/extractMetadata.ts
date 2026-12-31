@@ -11,7 +11,7 @@ import type { Meta } from "..";
 import {
   extractBaseHref as _extractBaseHref,
   extractMetadata as _extractMetadata,
-} from "@mendable/firecrawl-rs";
+} from "@mendable/webcrawl-rs";
 
 const MAX_METADATA_HEADINGS = 500;
 const MAX_METADATA_HEADING_CHARS = 1000;

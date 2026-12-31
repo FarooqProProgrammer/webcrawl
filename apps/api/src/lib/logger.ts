@@ -72,11 +72,11 @@ export const logger = createLogger({
     replacer: logErrorReplacer,
   }),
   transports: [
-    ...(config.FIRECRAWL_LOG_TO_FILE
+    ...(config.WEBCRAWL_LOG_TO_FILE
       ? [
           new transports.File({
             filename:
-              "firecrawl-" +
+              "webcrawl-" +
               (startedAs.includes("worker") ? "worker" : "app") +
               ".log",
             format: format.combine(

@@ -170,8 +170,8 @@ app.use(contributedRootRouter);
 
 app.get("/", (_, res) => {
   res.json({
-    message: "Firecrawl API",
-    documentation_url: "https://docs.firecrawl.dev",
+    message: "Webcrawl API",
+    documentation_url: "https://docs.webcrawl.dev",
   });
 });
 

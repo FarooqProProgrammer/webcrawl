@@ -1,8 +1,8 @@
-# Firecrawl PHP SDK
+# Webcrawl PHP SDK
 
-[Firecrawl](https://firecrawl.dev) is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
+[Webcrawl](https://webcrawl.dev) is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
 
-This is the PHP SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and manage browser sessions, with first-class Laravel support. Alexandria is available on Firecrawl Cloud.
+This is the PHP SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and manage browser sessions, with first-class Laravel support. Alexandria is available on Webcrawl Cloud.
 
 ## Requirements
 
@@ -12,7 +12,7 @@ This is the PHP SDK. Use it to search, scrape, parse, crawl, map and interact wi
 ## Installation
 
 ```bash
-composer require firecrawl/firecrawl-sdk
+composer require webcrawl/webcrawl-sdk
 ```
 
 ## Quick Start
@@ -20,10 +20,10 @@ composer require firecrawl/firecrawl-sdk
 ```php
 <?php
 
-use Firecrawl\Client\FirecrawlClient;
-use Firecrawl\Models\ScrapeOptions;
+use Webcrawl\Client\WebcrawlClient;
+use Webcrawl\Models\ScrapeOptions;
 
-$client = FirecrawlClient::create(apiKey: 'fc-your-api-key');
+$client = WebcrawlClient::create(apiKey: 'fc-your-api-key');
 
 // Scrape a single page
 $doc = $client->scrape('https://example.com', ScrapeOptions::with(
@@ -40,12 +40,12 @@ The SDK reads the following environment variables as fallbacks:
 
 | Variable | Description |
 |---|---|
-| `FIRECRAWL_API_KEY` | API key (required if not passed directly) |
-| `FIRECRAWL_API_URL` | API base URL (defaults to `https://api.firecrawl.dev`) |
+| `WEBCRAWL_API_KEY` | API key (required if not passed directly) |
+| `WEBCRAWL_API_URL` | API base URL (defaults to `https://api.webcrawl.dev`) |
 
 ```php
-// Uses FIRECRAWL_API_KEY from environment
-$client = FirecrawlClient::fromEnv();
+// Uses WEBCRAWL_API_KEY from environment
+$client = WebcrawlClient::fromEnv();
 ```
 
 ## Usage
@@ -53,8 +53,8 @@ $client = FirecrawlClient::fromEnv();
 ### Scrape
 
 ```php
-use Firecrawl\Models\ScrapeOptions;
-use Firecrawl\Models\JsonFormat;
+use Webcrawl\Models\ScrapeOptions;
+use Webcrawl\Models\JsonFormat;
 
 // Basic scrape
 $doc = $client->scrape('https://example.com');
@@ -131,8 +131,8 @@ echo $doc->getVideo();
 To cap the resolution, use `VideoFormat` instead of `'video'`. Omit `maxResolution` for best quality.
 
 ```php
-use Firecrawl\Models\ScrapeOptions;
-use Firecrawl\Models\VideoFormat;
+use Webcrawl\Models\ScrapeOptions;
+use Webcrawl\Models\VideoFormat;
 
 $doc = $client->scrape('https://www.youtube.com/watch?v=dQw4w9WgXcQ', ScrapeOptions::with(
     formats: [VideoFormat::with(maxResolution: '480p')],
@@ -147,8 +147,8 @@ features such as change tracking, screenshot, branding, product, menu, audio, vi
 waitFor, location, and mobile. The `proxy` option only accepts `"auto"` or `"basic"`.
 
 ```php
-use Firecrawl\Models\ParseFile;
-use Firecrawl\Models\ParseOptions;
+use Webcrawl\Models\ParseFile;
+use Webcrawl\Models\ParseOptions;
 
 // From disk
 $file = ParseFile::fromPath('./document.pdf');
@@ -180,8 +180,8 @@ foreach ($client->getParseFormats() as $format) {
 ### Crawl
 
 ```php
-use Firecrawl\Models\CrawlOptions;
-use Firecrawl\Models\ScrapeOptions;
+use Webcrawl\Models\CrawlOptions;
+use Webcrawl\Models\ScrapeOptions;
 
 // Crawl with auto-polling (blocks until complete)
 $job = $client->crawl('https://example.com', CrawlOptions::with(
@@ -209,8 +209,8 @@ $client->cancelCrawl($jobId);
 ### Batch Scrape
 
 ```php
-use Firecrawl\Models\BatchScrapeOptions;
-use Firecrawl\Models\ScrapeOptions;
+use Webcrawl\Models\BatchScrapeOptions;
+use Webcrawl\Models\ScrapeOptions;
 
 $job = $client->batchScrape(
     ['https://example.com', 'https://example.org'],
@@ -228,7 +228,7 @@ foreach ($job->getData() as $doc) {
 ### Map
 
 ```php
-use Firecrawl\Models\MapOptions;
+use Webcrawl\Models\MapOptions;
 
 $result = $client->map('https://example.com', MapOptions::with(
     limit: 100,
@@ -243,9 +243,9 @@ foreach ($result->getLinks() as $link) {
 ### Search
 
 ```php
-use Firecrawl\Models\SearchOptions;
+use Webcrawl\Models\SearchOptions;
 
-$result = $client->search('firecrawl web scraping', SearchOptions::with(
+$result = $client->search('webcrawl web scraping', SearchOptions::with(
     limit: 5,
 ));
 
@@ -259,7 +259,7 @@ foreach ($result->getWeb() as $item) {
 Search public repositories, GitHub issues, merged pull requests, READMEs and code documentation. It replaces the research index GitHub search, which was removed after 2026-11-03.
 
 ```php
-use Firecrawl\Models\DeveloperSearchOptions;
+use Webcrawl\Models\DeveloperSearchOptions;
 
 $response = $client->developerSearch('retry an http request with exponential backoff', DeveloperSearchOptions::with(
     k: 5,
@@ -275,7 +275,7 @@ foreach ($response->getResults() as $result) {
 ### Agent
 
 ```php
-use Firecrawl\Models\AgentOptions;
+use Webcrawl\Models\AgentOptions;
 
 // Auto-polling (blocks until complete)
 $result = $client->agent(AgentOptions::with(
@@ -290,7 +290,7 @@ To let the agent use Exchange data providers connected to your team, pass
 `exchange`. Omit `toolkits` to allow every provider the team can use.
 
 ```php
-use Firecrawl\Models\AgentExchangeOptions;
+use Webcrawl\Models\AgentExchangeOptions;
 
 $result = $client->agent(AgentOptions::with(
     prompt: 'Find the company behind example.com and its funding history',
@@ -352,10 +352,10 @@ echo "Remaining: {$credits->getRemainingCredits()}\n";
 ## Error Handling
 
 ```php
-use Firecrawl\Exceptions\FirecrawlException;
-use Firecrawl\Exceptions\AuthenticationException;
-use Firecrawl\Exceptions\RateLimitException;
-use Firecrawl\Exceptions\JobTimeoutException;
+use Webcrawl\Exceptions\WebcrawlException;
+use Webcrawl\Exceptions\AuthenticationException;
+use Webcrawl\Exceptions\RateLimitException;
+use Webcrawl\Exceptions\JobTimeoutException;
 
 try {
     $doc = $client->scrape('https://example.com');
@@ -365,7 +365,7 @@ try {
     echo "Rate limited, back off\n";
 } catch (JobTimeoutException $e) {
     echo "Job {$e->getJobId()} timed out after {$e->getTimeoutSeconds()}s\n";
-} catch (FirecrawlException $e) {
+} catch (WebcrawlException $e) {
     echo "Error ({$e->getStatusCode()}): {$e->getMessage()}\n";
 }
 ```
@@ -375,7 +375,7 @@ try {
 ```php
 use GuzzleHttp\Client as GuzzleClient;
 
-$client = FirecrawlClient::create(
+$client = WebcrawlClient::create(
     apiKey: 'fc-your-api-key',
     apiUrl: 'https://custom-api.example.com',
     timeoutSeconds: 120,
@@ -394,34 +394,34 @@ $client = FirecrawlClient::create(
 The service provider is auto-discovered. Publish the config file:
 
 ```bash
-php artisan vendor:publish --tag=firecrawl-config
+php artisan vendor:publish --tag=webcrawl-config
 ```
 
 Add your API key to `.env`:
 
 ```
-FIRECRAWL_API_KEY=fc-your-api-key
+WEBCRAWL_API_KEY=fc-your-api-key
 ```
 
 ### Configuration
 
-The published `config/firecrawl.php` supports these environment variables:
+The published `config/webcrawl.php` supports these environment variables:
 
 | Variable | Default | Description |
 |---|---|---|
-| `FIRECRAWL_API_KEY` | — | API key (required) |
-| `FIRECRAWL_API_URL` | `https://api.firecrawl.dev` | API base URL |
-| `FIRECRAWL_TIMEOUT` | `300` | Request timeout in seconds |
-| `FIRECRAWL_MAX_RETRIES` | `3` | Max retry attempts |
-| `FIRECRAWL_BACKOFF_FACTOR` | `0.5` | Exponential backoff factor |
+| `WEBCRAWL_API_KEY` | — | API key (required) |
+| `WEBCRAWL_API_URL` | `https://api.webcrawl.dev` | API base URL |
+| `WEBCRAWL_TIMEOUT` | `300` | Request timeout in seconds |
+| `WEBCRAWL_MAX_RETRIES` | `3` | Max retry attempts |
+| `WEBCRAWL_BACKOFF_FACTOR` | `0.5` | Exponential backoff factor |
 
 ### Using the Facade
 
 ```php
-use Firecrawl\Laravel\Facades\Firecrawl;
-use Firecrawl\Models\ScrapeOptions;
+use Webcrawl\Laravel\Facades\Webcrawl;
+use Webcrawl\Models\ScrapeOptions;
 
-$doc = Firecrawl::scrape('https://example.com', ScrapeOptions::with(
+$doc = Webcrawl::scrape('https://example.com', ScrapeOptions::with(
     formats: ['markdown'],
 ));
 ```
@@ -429,17 +429,17 @@ $doc = Firecrawl::scrape('https://example.com', ScrapeOptions::with(
 ### Using Dependency Injection
 
 ```php
-use Firecrawl\Client\FirecrawlClient;
+use Webcrawl\Client\WebcrawlClient;
 
 class MyController
 {
     public function __construct(
-        private readonly FirecrawlClient $firecrawl,
+        private readonly WebcrawlClient $webcrawl,
     ) {}
 
     public function scrape(string $url)
     {
-        return $this->firecrawl->scrape($url);
+        return $this->webcrawl->scrape($url);
     }
 }
 ```
@@ -456,13 +456,13 @@ composer require laravel/ai
 Note for contributors: `laravel/ai` is also a dev dependency of this package,
 so running the SDK's own test suite requires PHP 8.3+.
 
-Add Firecrawl capabilities to any agent, no MCP server or manual HTTP calls needed.
-The tools resolve the `FirecrawlClient` from the container, so your existing
-`config/firecrawl.php` / `FIRECRAWL_API_KEY` setup is reused as-is:
+Add Webcrawl capabilities to any agent, no MCP server or manual HTTP calls needed.
+The tools resolve the `WebcrawlClient` from the container, so your existing
+`config/webcrawl.php` / `WEBCRAWL_API_KEY` setup is reused as-is:
 
 ```php
-use Firecrawl\Laravel\Tools\FirecrawlScrape;
-use Firecrawl\Laravel\Tools\FirecrawlSearch;
+use Webcrawl\Laravel\Tools\WebcrawlScrape;
+use Webcrawl\Laravel\Tools\WebcrawlSearch;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Promptable;
@@ -474,38 +474,38 @@ class ResearchAssistant implements Agent, HasTools
 
     public function instructions(): Stringable|string
     {
-        return 'You are a research assistant. Use the Firecrawl tools to find and read web content.';
+        return 'You are a research assistant. Use the Webcrawl tools to find and read web content.';
     }
 
     public function tools(): iterable
     {
         return [
-            new FirecrawlScrape,
-            new FirecrawlSearch,
+            new WebcrawlScrape,
+            new WebcrawlSearch,
         ];
     }
 }
 
-$response = ResearchAssistant::make()->prompt('What does firecrawl.dev do?');
+$response = ResearchAssistant::make()->prompt('What does webcrawl.dev do?');
 ```
 
 Available tools:
 
 | Class | Tool name | Wraps |
 |---|---|---|
-| `FirecrawlScrape` | `firecrawl_scrape` | Scrape one URL to markdown |
-| `FirecrawlSearch` | `firecrawl_search` | Web search with JSON results |
-| `FirecrawlMap` | `firecrawl_map` | Discover a site's URLs |
-| `FirecrawlCrawl` | `firecrawl_crawl` | Crawl multiple pages to markdown |
+| `WebcrawlScrape` | `webcrawl_scrape` | Scrape one URL to markdown |
+| `WebcrawlSearch` | `webcrawl_search` | Web search with JSON results |
+| `WebcrawlMap` | `webcrawl_map` | Discover a site's URLs |
+| `WebcrawlCrawl` | `webcrawl_crawl` | Crawl multiple pages to markdown |
 
 Register all of them at once with the spread helper:
 
 ```php
-use Firecrawl\Laravel\Tools\FirecrawlTools;
+use Webcrawl\Laravel\Tools\WebcrawlTools;
 
 public function tools(): iterable
 {
-    return [...FirecrawlTools::all()];
+    return [...WebcrawlTools::all()];
 }
 ```
 
@@ -513,20 +513,20 @@ Every tool also accepts an explicit client, for one-off credentials or use
 outside the container:
 
 ```php
-use Firecrawl\Client\FirecrawlClient;
+use Webcrawl\Client\WebcrawlClient;
 
-new FirecrawlScrape(FirecrawlClient::create(apiKey: 'fc-other-key'));
+new WebcrawlScrape(WebcrawlClient::create(apiKey: 'fc-other-key'));
 ```
 
 Tool failures (rate limits, timeouts, invalid URLs) are returned to the model
 as readable error strings rather than thrown, so agent runs degrade gracefully.
 
-`firecrawl_crawl` waits up to 55 seconds for the crawl to finish and returns
+`webcrawl_crawl` waits up to 55 seconds for the crawl to finish and returns
 a JSON object with the crawl status and pages, so failed or partial crawls
 are visible to the model. If your agent runs inside a queued job, keep the
 crawl limit small or raise the worker's job timeout; on timeout the model
 receives a readable message and the crawl may still complete on the server.
-Extend `FirecrawlCrawl` and override `$timeoutSeconds` to change how long it
+Extend `WebcrawlCrawl` and override `$timeoutSeconds` to change how long it
 waits.
 
 ## License

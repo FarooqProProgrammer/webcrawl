@@ -1,12 +1,12 @@
 """
-Example: Using Firecrawl Python SDK v2 to extract attributes from HTML elements
+Example: Using Webcrawl Python SDK v2 to extract attributes from HTML elements
 """
 
 import os
-from firecrawl import FirecrawlApp
+from webcrawl import WebcrawlApp
 
 def main():
-    app = FirecrawlApp(api_key=os.getenv('FIRECRAWL_API_KEY'))
+    app = WebcrawlApp(api_key=os.getenv('WEBCRAWL_API_KEY'))
 
     print('🎯 Extracting attributes from Hacker News...')
 

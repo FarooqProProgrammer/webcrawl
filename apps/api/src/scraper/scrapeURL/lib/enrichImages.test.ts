@@ -151,7 +151,7 @@ describe("images format schema validation", () => {
     ]);
 
     const searchRes = searchRequestSchema.parse({
-      query: "firecrawl",
+      query: "webcrawl",
       scrapeOptions: {
         formats: [{ type: "images", detailed: true, dedupe: "visual" }],
       },

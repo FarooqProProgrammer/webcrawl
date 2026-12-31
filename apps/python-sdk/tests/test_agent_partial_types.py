@@ -1,4 +1,4 @@
-from firecrawl.v2.types import AgentResponse, AgentThreadRun
+from webcrawl.v2.types import AgentResponse, AgentThreadRun
 
 
 def test_agent_status_preserves_credit_limit_partial():

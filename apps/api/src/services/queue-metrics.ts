@@ -88,7 +88,7 @@ async function readOnce<T>(
  * value, so a queue nobody can read shows up as absent instead of as healthy.
  */
 export const bullmqQueueDepth = new Gauge({
-  name: "firecrawl_bullmq_queue_depth",
+  name: "webcrawl_bullmq_queue_depth",
   help: "Jobs in each BullMQ queue, by state",
   labelNames: ["queue", "state"] as const,
   async collect() {
@@ -125,7 +125,7 @@ export const bullmqQueueDepth = new Gauge({
  * look flat. A healthy worker keeps this within a few seconds.
  */
 export const bullmqQueueOldestOverdueSeconds = new Gauge({
-  name: "firecrawl_bullmq_queue_oldest_overdue_seconds",
+  name: "webcrawl_bullmq_queue_oldest_overdue_seconds",
   help: "Seconds the earliest-due delayed job in each BullMQ queue is past due",
   labelNames: ["queue"] as const,
   async collect() {

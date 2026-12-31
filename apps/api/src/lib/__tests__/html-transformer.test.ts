@@ -1,9 +1,9 @@
-import type { TransformHtmlOptions } from "@mendable/firecrawl-rs";
+import type { TransformHtmlOptions } from "@mendable/webcrawl-rs";
 import {
   extractLinks,
   extractMetadata,
   transformHtml,
-} from "@mendable/firecrawl-rs";
+} from "@mendable/webcrawl-rs";
 
 describe("HTML Transformer", () => {
   describe("extractLinks", () => {

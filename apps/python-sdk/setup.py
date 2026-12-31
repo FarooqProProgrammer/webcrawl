@@ -9,7 +9,7 @@ long_description_content = (this_directory / "README.md").read_text()
 
 def get_version():
     """Dynamically set version"""
-    version_file = (this_directory / "firecrawl" / "__init__.py").read_text()
+    version_file = (this_directory / "webcrawl" / "__init__.py").read_text()
     version_match = re.search(r"^__version__ = ['\"]([^'\"]*)['\"]", version_file, re.M)
     if version_match:
         return version_match.group(1)
@@ -17,15 +17,15 @@ def get_version():
 
 
 setup(
-    name="firecrawl-py",
+    name="webcrawl-py",
     version=get_version(),
-    url="https://github.com/firecrawl/firecrawl",
-    author="Firecrawl",
+    url="https://github.com/webcrawl/webcrawl",
+    author="Webcrawl",
     author_email="nick@mendable.ai",
-    description="Python SDK for Firecrawl, the knowledge infrastructure to make your agents smarter. Search, scrape and interact with the web, plus Firecrawl Alexandria, our library of everything else.",
+    description="Python SDK for Webcrawl, the knowledge infrastructure to make your agents smarter. Search, scrape and interact with the web, plus Webcrawl Alexandria, our library of everything else.",
     long_description=long_description_content,
     long_description_content_type="text/markdown",
-    packages=find_packages(include=["firecrawl*"], exclude=["tests*", "*.__tests__", "*.__tests__.*"]),
+    packages=find_packages(include=["webcrawl*"], exclude=["tests*", "*.__tests__", "*.__tests__.*"]),
     install_requires=[
         'requests',
         'certifi>=2026.10.19',
@@ -64,14 +64,14 @@ setup(
         "Topic :: Scientific/Engineering :: Medical Science Apps.",
     ],
     keywords=(
-        "SDK API firecrawl ai agents knowledge infrastructure web scraping crawler web search literature search "
+        "SDK API webcrawl ai agents knowledge infrastructure web scraping crawler web search literature search "
         "research scientific papers academic search biomedical life sciences "
         "pubmed biorxiv medrxiv arxiv preprints citations bioinformatics"
     ),
     project_urls={
-        "Documentation": "https://docs.firecrawl.dev",
-        "Source": "https://github.com/firecrawl/firecrawl",
-        "Tracker": "https://github.com/firecrawl/firecrawl/issues",
+        "Documentation": "https://docs.webcrawl.dev",
+        "Source": "https://github.com/webcrawl/webcrawl",
+        "Tracker": "https://github.com/webcrawl/webcrawl/issues",
     },
     license="GNU General Public License v3 (GPLv3)",
 )

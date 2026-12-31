@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/firecrawl/firecrawl/apps/go-sdk/option"
+	"github.com/webcrawl/webcrawl/apps/go-sdk/option"
 )
 
 // capturedRequest ferries the request the httptest handler received to the
@@ -229,7 +229,7 @@ func TestGetAgentTraceSendsLiveView(t *testing.T) {
 			"activeBrowserSessions": [
 				{
 					"id": "session-1",
-					"liveViewUrl": "https://live.firecrawl.dev/session-1",
+					"liveViewUrl": "https://live.webcrawl.dev/session-1",
 					"viewport": {"width": 1280, "height": 720}
 				}
 			]
@@ -261,7 +261,7 @@ func TestGetAgentTraceSendsLiveView(t *testing.T) {
 		t.Fatalf("activeBrowserSessions len = %d, want 1", len(trace.ActiveBrowserSessions))
 	}
 	session := trace.ActiveBrowserSessions[0]
-	if session.ID != "session-1" || session.LiveViewURL != "https://live.firecrawl.dev/session-1" {
+	if session.ID != "session-1" || session.LiveViewURL != "https://live.webcrawl.dev/session-1" {
 		t.Fatalf("session = %+v", session)
 	}
 	if session.Viewport.Width != 1280 || session.Viewport.Height != 720 {
@@ -411,7 +411,7 @@ func TestListAgentsSendsBefore(t *testing.T) {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"success":true,"agents":[],"next":"https://api.firecrawl.dev/v2/agent?before=1756600000000"}`))
+		_, _ = w.Write([]byte(`{"success":true,"agents":[],"next":"https://api.webcrawl.dev/v2/agent?before=1756600000000"}`))
 	}))
 	defer server.Close()
 
@@ -436,7 +436,7 @@ func TestListAgentsSendsBefore(t *testing.T) {
 	if req.query != "before=1756600000000" {
 		t.Errorf("query = %q, want before=1756600000000", req.query)
 	}
-	if resp.Next != "https://api.firecrawl.dev/v2/agent?before=1756600000000" {
+	if resp.Next != "https://api.webcrawl.dev/v2/agent?before=1756600000000" {
 		t.Errorf("next = %q", resp.Next)
 	}
 }
@@ -656,8 +656,8 @@ func TestGetAgentStatusParsesExchangeAndPendingApproval(t *testing.T) {
 						"version": "2026-01",
 						"digest": null,
 						"url": "https://example.com/terms/acme-funding",
-						"show": {"provider": "firecrawl", "capability": "terms/show", "options": {"provider": "acme-funding"}},
-						"accept": {"provider": "firecrawl", "capability": "terms/accept", "options": {"provider": "acme-funding", "version": "2026-01", "digest": null, "confirmed": true}}
+						"show": {"provider": "webcrawl", "capability": "terms/show", "options": {"provider": "acme-funding"}},
+						"accept": {"provider": "webcrawl", "capability": "terms/accept", "options": {"provider": "acme-funding", "version": "2026-01", "digest": null, "confirmed": true}}
 					}]
 				}
 			}
@@ -750,7 +750,7 @@ func TestGetAgentStatusParsesExchangeAndPendingApproval(t *testing.T) {
 	if provider.Show.Capability != "terms/show" || provider.Show.Options["provider"] != "acme-funding" {
 		t.Errorf("show = %+v", provider.Show)
 	}
-	if provider.Accept.Provider != "firecrawl" || provider.Accept.Capability != "terms/accept" || provider.Accept.Options["confirmed"] != true {
+	if provider.Accept.Provider != "webcrawl" || provider.Accept.Capability != "terms/accept" || provider.Accept.Options["confirmed"] != true {
 		t.Errorf("accept = %+v", provider.Accept)
 	}
 }

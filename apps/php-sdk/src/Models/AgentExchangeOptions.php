@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /**
  * Exchange (data provider) settings for an agent run. Sent as-is; the server

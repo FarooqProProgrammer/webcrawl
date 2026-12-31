@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Firecrawl\Version;
+use Webcrawl\Version;
 use GuzzleHttp\Psr7\Response;
 
 it('sends the protein, the organism when set and the origin as query parameters', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'match' => 'found'])),
         new Response(200, [], json_encode(['success' => true, 'match' => 'found'])),
     ], $history);

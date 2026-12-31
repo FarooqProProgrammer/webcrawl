@@ -1,5 +1,5 @@
 import pytest
-from firecrawl.v2.types import FindToolsData
+from webcrawl.v2.types import FindToolsData
 
 
 @pytest.mark.parametrize("level", ["categories", "providers", "groups", "tools"])
@@ -17,14 +17,14 @@ def test_unfiltered_browse_returns_categories():
                 "id": "news",
                 "description": "Reported news",
                 "next": {
-                    "provider": "firecrawl",
+                    "provider": "webcrawl",
                     "capability": "find-tools",
                     "options": {"categories": ["news"], "level": "providers"},
                 },
             }
         ],
         total=30,
-        next={"provider": "firecrawl", "capability": "find-tools", "options": {"offset": 1}},
+        next={"provider": "webcrawl", "capability": "find-tools", "options": {"offset": 1}},
     )
     assert data.total == 30
     assert data.items[0]["next"]["options"]["level"] == "providers"

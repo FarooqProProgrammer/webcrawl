@@ -1,6 +1,6 @@
 # Pick your baseUrl here:
 @baseUrl = http://localhost:3002
-# @baseUrl = https://api.firecrawl.dev
+# @baseUrl = https://api.webcrawl.dev
 
 ### Scrape Website
 # @name scrape
@@ -9,7 +9,7 @@ Authorization: Bearer {{$dotenv TEST_API_KEY}}
 content-type: application/json
 
 {
-  "url": "https://firecrawl.dev"
+  "url": "https://webcrawl.dev"
 }
 
 ### Scrape Website (Replay-ready for scrape interact APIs)
@@ -19,11 +19,11 @@ Authorization: Bearer {{$dotenv TEST_API_KEY}}
 content-type: application/json
 
 {
-  "url": "https://firecrawl.dev",
+  "url": "https://webcrawl.dev",
   "actions": [
     {
       "type": "executeJavascript",
-      "script": "window.location.href = 'https://firecrawl-test-site.vercel.app'"
+      "script": "window.location.href = 'https://webcrawl-test-site.vercel.app'"
     },
     {
       "type": "wait",
@@ -57,7 +57,7 @@ Authorization: Bearer {{$dotenv TEST_API_KEY}}
 content-type: application/json
 
 {
-  "url":"https://firecrawl.dev"
+  "url":"https://webcrawl.dev"
 }
 
 ### Check Crawl Status
@@ -79,7 +79,7 @@ Authorization: Bearer {{$dotenv TEST_API_KEY}}
 content-type: application/json
 
 {
-  "urls": ["https://firecrawl.dev"],
+  "urls": ["https://webcrawl.dev"],
   "schema": {
     "type": "object",
     "properties": {
@@ -108,7 +108,7 @@ content-type: application/json
 
 {
   "urls": [
-    "firecrawl.dev",
+    "webcrawl.dev",
     "mendable.ai"
   ]
 }
@@ -126,7 +126,7 @@ Authorization: Bearer {{$dotenv TEST_API_KEY}}
 content-type: application/json
 
 {
-  "url": "firecrawl.dev",
+  "url": "webcrawl.dev",
   "sitemapOnly": true
 }
 
@@ -137,7 +137,7 @@ Authorization: Bearer {{$dotenv TEST_API_KEY}}
 content-type: application/json
 
 {
-  "query": "firecrawl",
+  "query": "webcrawl",
   "limit": 50
 }
 

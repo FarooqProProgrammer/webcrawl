@@ -1,8 +1,8 @@
-# Firecrawl Ruby SDK
+# Webcrawl Ruby SDK
 
-[Firecrawl](https://firecrawl.dev) is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
+[Webcrawl](https://webcrawl.dev) is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
 
-This is the Ruby SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and use Firecrawl Alexandria data providers through Agent runs. Alexandria is available on Firecrawl Cloud.
+This is the Ruby SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and use Webcrawl Alexandria data providers through Agent runs. Alexandria is available on Webcrawl Cloud.
 
 ## Prerequisites
 
@@ -13,25 +13,25 @@ This is the Ruby SDK. Use it to search, scrape, parse, crawl, map and interact w
 Add to your `Gemfile`:
 
 ```ruby
-gem "firecrawl-sdk", "~> 1.5"
+gem "webcrawl-sdk", "~> 1.5"
 ```
 
 Or install directly:
 
 ```bash
-gem install firecrawl-sdk
+gem install webcrawl-sdk
 ```
 
 ## Quick Start
 
 ```ruby
-require "firecrawl"
+require "webcrawl"
 
 # Create a client
-client = Firecrawl::Client.new(api_key: "fc-your-api-key")
+client = Webcrawl::Client.new(api_key: "fc-your-api-key")
 
-# Or load from FIRECRAWL_API_KEY environment variable
-client = Firecrawl::Client.from_env
+# Or load from WEBCRAWL_API_KEY environment variable
+client = Webcrawl::Client.from_env
 
 # Scrape a single page
 doc = client.scrape("https://example.com")
@@ -41,9 +41,9 @@ puts doc.markdown
 ## Environment Setup
 
 ```bash
-export FIRECRAWL_API_KEY="fc-your-api-key"
+export WEBCRAWL_API_KEY="fc-your-api-key"
 # Optional: custom API URL
-export FIRECRAWL_API_URL="http://localhost:3002"
+export WEBCRAWL_API_URL="http://localhost:3002"
 ```
 
 ## API Reference
@@ -57,7 +57,7 @@ puts doc.markdown
 
 # Scrape with options
 doc = client.scrape("https://example.com",
-  Firecrawl::Models::ScrapeOptions.new(
+  Webcrawl::Models::ScrapeOptions.new(
     formats: ["markdown", "html"],
     only_main_content: true,
     wait_for: 1000
@@ -71,12 +71,12 @@ Use the `video` format on supported video URLs, including YouTube and TikTok. Th
 
 ```ruby
 doc = client.scrape("https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-  Firecrawl::Models::ScrapeOptions.new(formats: ["video"]))
+  Webcrawl::Models::ScrapeOptions.new(formats: ["video"]))
 
 puts doc.video
 ```
 
-To cap the resolution, pass `Firecrawl::Models::VideoFormat.new(max_resolution: "480p")` instead of `"video"`. Omit `max_resolution` for best quality.
+To cap the resolution, pass `Webcrawl::Models::VideoFormat.new(max_resolution: "480p")` instead of `"video"`. Omit `max_resolution` for best quality.
 
 ### Product Extraction
 
@@ -87,7 +87,7 @@ returned `product` field contains the extracted fields.
 
 ```ruby
 doc = client.scrape("https://example.com/products/widget",
-  Firecrawl::Models::ScrapeOptions.new(formats: ["product"]))
+  Webcrawl::Models::ScrapeOptions.new(formats: ["product"]))
 
 puts doc.product
 ```
@@ -102,7 +102,7 @@ field contains the extracted fields.
 
 ```ruby
 doc = client.scrape("https://example.com/menu",
-  Firecrawl::Models::ScrapeOptions.new(formats: ["menu"]))
+  Webcrawl::Models::ScrapeOptions.new(formats: ["menu"]))
 
 puts doc.menu
 ```
@@ -116,17 +116,17 @@ wait_for, location, and mobile. The `proxy` option only accepts `"auto"` or `"ba
 
 ```ruby
 # From disk
-file = Firecrawl::Models::ParseFile.from_path("./document.pdf")
+file = Webcrawl::Models::ParseFile.from_path("./document.pdf")
 
 # Or from memory
-file = Firecrawl::Models::ParseFile.new(
+file = Webcrawl::Models::ParseFile.new(
   filename: "upload.html",
   content: "<html>hi</html>",
   content_type: "text/html"
 )
 
 doc = client.parse(file,
-  Firecrawl::Models::ParseOptions.new(formats: ["markdown"]))
+  Webcrawl::Models::ParseOptions.new(formats: ["markdown"]))
 puts doc.markdown
 ```
 
@@ -144,12 +144,12 @@ end
 ```ruby
 # Crawl with auto-polling (blocks until complete)
 job = client.crawl("https://example.com",
-  Firecrawl::Models::CrawlOptions.new(limit: 50))
+  Webcrawl::Models::CrawlOptions.new(limit: 50))
 job.data.each { |doc| puts doc.markdown }
 
 # Async crawl
 response = client.start_crawl("https://example.com",
-  Firecrawl::Models::CrawlOptions.new(limit: 10))
+  Webcrawl::Models::CrawlOptions.new(limit: 10))
 puts response.id
 
 # Check status
@@ -167,8 +167,8 @@ urls = ["https://example.com/page1", "https://example.com/page2"]
 
 # Batch scrape with auto-polling
 job = client.batch_scrape(urls,
-  Firecrawl::Models::BatchScrapeOptions.new(
-    options: Firecrawl::Models::ScrapeOptions.new(formats: ["markdown"])
+  Webcrawl::Models::BatchScrapeOptions.new(
+    options: Webcrawl::Models::ScrapeOptions.new(formats: ["markdown"])
   ))
 job.data.each { |doc| puts doc.markdown }
 ```
@@ -182,19 +182,19 @@ result.links.each { |link| puts link["url"] }
 
 # With options
 result = client.map("https://example.com",
-  Firecrawl::Models::MapOptions.new(limit: 100, search: "blog"))
+  Webcrawl::Models::MapOptions.new(limit: 100, search: "blog"))
 ```
 
 ### Search
 
 ```ruby
 # Web search
-results = client.search("firecrawl web scraping")
+results = client.search("webcrawl web scraping")
 results.web&.each { |r| puts r["url"] }
 
 # With options
 results = client.search("latest news",
-  Firecrawl::Models::SearchOptions.new(limit: 5, location: "US"))
+  Webcrawl::Models::SearchOptions.new(limit: 5, location: "US"))
 ```
 
 ### Developer Search
@@ -204,7 +204,7 @@ Search public repositories, GitHub issues, merged pull requests, READMEs and cod
 ```ruby
 response = client.developer_search(
   "retry an http request with exponential backoff",
-  Firecrawl::Models::DeveloperSearchOptions.new(
+  Webcrawl::Models::DeveloperSearchOptions.new(
     k: 5,
     types: ["issue", "pull_request"],
     repos: ["square/okhttp"]
@@ -221,7 +221,7 @@ end
 ```ruby
 # Run an AI agent task (blocks until complete)
 status = client.agent(
-  Firecrawl::Models::AgentOptions.new(
+  Webcrawl::Models::AgentOptions.new(
     prompt: "Find the pricing information",
     urls: ["https://example.com"]
   ))
@@ -229,9 +229,9 @@ puts status.data
 
 # Use Alexandria data providers connected in the dashboard
 status = client.agent(
-  Firecrawl::Models::AgentOptions.new(
+  Webcrawl::Models::AgentOptions.new(
     prompt: "Find the work email of the CEO of example.com",
-    exchange: Firecrawl::Models::AgentExchangeOptions.new(
+    exchange: Webcrawl::Models::AgentExchangeOptions.new(
       enabled: true,
       toolkits: ["apollo"]
     )
@@ -254,9 +254,9 @@ puts usage.remaining_credits
 ## Configuration
 
 ```ruby
-client = Firecrawl::Client.new(
+client = Webcrawl::Client.new(
   api_key: "fc-your-api-key",
-  api_url: "https://api.firecrawl.dev",  # custom API URL
+  api_url: "https://api.webcrawl.dev",  # custom API URL
   timeout: 300,                           # HTTP timeout in seconds
   max_retries: 3,                         # automatic retries
   backoff_factor: 0.5                     # exponential backoff factor
@@ -268,13 +268,13 @@ client = Firecrawl::Client.new(
 ```ruby
 begin
   doc = client.scrape("https://example.com")
-rescue Firecrawl::AuthenticationError => e
+rescue Webcrawl::AuthenticationError => e
   puts "Invalid API key: #{e.message}"
-rescue Firecrawl::RateLimitError => e
+rescue Webcrawl::RateLimitError => e
   puts "Rate limited: #{e.message}"
-rescue Firecrawl::JobTimeoutError => e
+rescue Webcrawl::JobTimeoutError => e
   puts "Job #{e.job_id} timed out after #{e.timeout_seconds}s"
-rescue Firecrawl::FirecrawlError => e
+rescue Webcrawl::WebcrawlError => e
   puts "Error (#{e.status_code}): #{e.message}"
 end
 ```
@@ -295,7 +295,7 @@ bundle install
 bundle exec rake test
 
 # With API key for E2E tests
-FIRECRAWL_API_KEY=fc-your-key bundle exec rake test
+WEBCRAWL_API_KEY=fc-your-key bundle exec rake test
 ```
 
 ## License

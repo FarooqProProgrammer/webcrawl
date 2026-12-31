@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /** Whether a requested repository is indexed, and which result kinds it has. */
 final class DeveloperSearchRepoStatus

@@ -56,14 +56,14 @@ jobs:
         id: version
         continue-on-error: true
         run: |
-          echo "version=$(sed -nE 's/.*VERSION *= *"([^"]+)".*/\1/p' apps/ruby-sdk/lib/firecrawl/version.rb)" >> "$GITHUB_OUTPUT"
-          echo "publishes=$(python .github/scripts/check_version_has_incremented.py ruby ./apps/ruby-sdk firecrawl-sdk)" >> "$GITHUB_OUTPUT"
+          echo "version=$(sed -nE 's/.*VERSION *= *"([^"]+)".*/\1/p' apps/ruby-sdk/lib/webcrawl/version.rb)" >> "$GITHUB_OUTPUT"
+          echo "publishes=$(python .github/scripts/check_version_has_incremented.py ruby ./apps/ruby-sdk webcrawl-sdk)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/release-summary
         continue-on-error: true
         timeout-minutes: 3
         with:
           gated-job: Publish to RubyGems
-          version: firecrawl-sdk ${{ steps.version.outputs.version }}
+          version: webcrawl-sdk ${{ steps.version.outputs.version }}
           publishes: ${{ steps.version.outputs.publishes }}
           published-step: Publish to RubyGems
           paths: apps/ruby-sdk
@@ -96,7 +96,7 @@ jobs:
       - name: Run version check script
         id: version_check
         run: |
-          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py ruby ./apps/ruby-sdk firecrawl-sdk)
+          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py ruby ./apps/ruby-sdk webcrawl-sdk)
           echo "version_incremented=$VERSION_INCREMENTED" >> $GITHUB_OUTPUT
           echo "VERSION_INCREMENTED=$VERSION_INCREMENTED" >> $GITHUB_ENV
 
@@ -110,14 +110,14 @@ jobs:
       - name: Build gem
         if: ${{ env.VERSION_INCREMENTED == 'true' }}
         working-directory: ./apps/ruby-sdk
-        run: gem build firecrawl-sdk.gemspec
+        run: gem build webcrawl-sdk.gemspec
 
       - name: Upload gem
         if: ${{ env.VERSION_INCREMENTED == 'true' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ruby-gem
-          path: apps/ruby-sdk/firecrawl-*.gem
+          path: apps/ruby-sdk/webcrawl-*.gem
           if-no-files-found: error
 
   publish:
@@ -148,4 +148,4 @@ jobs:
         uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
 
       - name: Publish to RubyGems
-        run: gem push ./ruby-gem/firecrawl-*.gem
+        run: gem push ./ruby-gem/webcrawl-*.gem

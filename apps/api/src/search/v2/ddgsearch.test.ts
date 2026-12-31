@@ -60,7 +60,7 @@ describe("formatDdgDateFilter", () => {
   });
 
   it("returns empty results without querying DuckDuckGo for an empty translated date range", async () => {
-    const result = await ddgSearch("firecrawl", 5, {
+    const result = await ddgSearch("webcrawl", 5, {
       tbs: "cdr:1,cd_min:01/01/2999",
     });
     expect(result).toEqual({});

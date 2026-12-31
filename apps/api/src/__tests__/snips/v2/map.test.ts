@@ -249,7 +249,7 @@ describe("Map tests", () => {
     "handles redirects correctly",
     async () => {
       const payload: Parameters<typeof map>[0] = {
-        url: "http://firecrawl.com",
+        url: "http://webcrawl.com",
         limit: 5,
         sitemap: "only",
         useMock: "map-redirect",
@@ -272,10 +272,10 @@ describe("Map tests", () => {
       const links = getMapLinks(response);
       expect(links.length).toBeGreaterThan(0);
 
-      expect(links.every(link => link.url.includes("firecrawl.dev"))).toBe(
+      expect(links.every(link => link.url.includes("webcrawl.dev"))).toBe(
         true,
       );
-      expect(links.every(link => !link.url.includes("firecrawl.com"))).toBe(
+      expect(links.every(link => !link.url.includes("webcrawl.com"))).toBe(
         true,
       );
     },

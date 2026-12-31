@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"bytes"
@@ -16,13 +16,13 @@ import (
 )
 
 const (
-	defaultAPIURL        = "https://api.firecrawl.dev"
+	defaultAPIURL        = "https://api.webcrawl.dev"
 	defaultTimeout       = 5 * time.Minute
 	defaultMaxRetries    = 3
 	defaultBackoffFactor = 0.5
 )
 
-// httpClient is the internal HTTP client for the Firecrawl API.
+// httpClient is the internal HTTP client for the Webcrawl API.
 type httpClient struct {
 	client        *http.Client
 	apiKey        string
@@ -67,7 +67,7 @@ func (h *httpClient) get(ctx context.Context, path string) (json.RawMessage, err
 func (h *httpClient) getAbsolute(ctx context.Context, absoluteURL string) (json.RawMessage, error) {
 	pinned, err := pinToAPIOrigin(h.baseURL, absoluteURL)
 	if err != nil {
-		return nil, &FirecrawlError{Message: err.Error()}
+		return nil, &WebcrawlError{Message: err.Error()}
 	}
 	return h.doJSON(ctx, "GET", pinned, nil, nil)
 }
@@ -153,7 +153,7 @@ func (h *httpClient) postMultipart(
 
 	body, contentType, err := buildBody()
 	if err != nil {
-		return nil, &FirecrawlError{Message: fmt.Sprintf("failed to build multipart body: %v", err)}
+		return nil, &WebcrawlError{Message: fmt.Sprintf("failed to build multipart body: %v", err)}
 	}
 
 	var lastErr error
@@ -164,20 +164,20 @@ func (h *httpClient) postMultipart(
 			}
 			body, contentType, err = buildBody()
 			if err != nil {
-				return nil, &FirecrawlError{Message: fmt.Sprintf("failed to rebuild multipart body: %v", err)}
+				return nil, &WebcrawlError{Message: fmt.Sprintf("failed to rebuild multipart body: %v", err)}
 			}
 		}
 
 		req, err := http.NewRequestWithContext(ctx, "POST", url, body)
 		if err != nil {
-			return nil, &FirecrawlError{Message: fmt.Sprintf("failed to create request: %v", err)}
+			return nil, &WebcrawlError{Message: fmt.Sprintf("failed to create request: %v", err)}
 		}
 
 		if h.apiKey != "" {
 			req.Header.Set("Authorization", "Bearer "+h.apiKey)
 		}
 		req.Header.Set("Content-Type", contentType)
-		req.Header.Set("User-Agent", "firecrawl-go/"+Version)
+		req.Header.Set("User-Agent", "webcrawl-go/"+Version)
 		for k, v := range h.extraHeaders {
 			req.Header.Set(k, v)
 		}
@@ -207,28 +207,28 @@ func (h *httpClient) postMultipart(
 		switch resp.StatusCode {
 		case 401:
 			return nil, &AuthenticationError{
-				FirecrawlError: FirecrawlError{StatusCode: 401, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction},
+				WebcrawlError: WebcrawlError{StatusCode: 401, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction},
 			}
 		case 429:
 			return nil, &RateLimitError{
-				FirecrawlError: FirecrawlError{StatusCode: 429, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction},
+				WebcrawlError: WebcrawlError{StatusCode: 429, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction},
 			}
 		}
 
 		if resp.StatusCode >= 400 && resp.StatusCode < 500 && resp.StatusCode != 408 && resp.StatusCode != 409 {
-			return nil, &FirecrawlError{StatusCode: resp.StatusCode, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction}
+			return nil, &WebcrawlError{StatusCode: resp.StatusCode, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction}
 		}
 
-		lastErr = &FirecrawlError{StatusCode: resp.StatusCode, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction}
+		lastErr = &WebcrawlError{StatusCode: resp.StatusCode, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction}
 	}
 
 	if lastErr != nil {
-		if fe, ok := lastErr.(*FirecrawlError); ok {
+		if fe, ok := lastErr.(*WebcrawlError); ok {
 			return nil, fe
 		}
-		return nil, &FirecrawlError{Message: fmt.Sprintf("request failed after %d retries: %v", h.maxRetries, lastErr), cause: lastErr}
+		return nil, &WebcrawlError{Message: fmt.Sprintf("request failed after %d retries: %v", h.maxRetries, lastErr), cause: lastErr}
 	}
-	return nil, &FirecrawlError{Message: "request failed"}
+	return nil, &WebcrawlError{Message: "request failed"}
 }
 
 func (h *httpClient) doJSON(ctx context.Context, method, url string, body interface{}, extraHeaders map[string]string) (json.RawMessage, error) {
@@ -236,7 +236,7 @@ func (h *httpClient) doJSON(ctx context.Context, method, url string, body interf
 	if body != nil {
 		data, err := json.Marshal(body)
 		if err != nil {
-			return nil, &FirecrawlError{Message: fmt.Sprintf("failed to serialize request body: %v", err)}
+			return nil, &WebcrawlError{Message: fmt.Sprintf("failed to serialize request body: %v", err)}
 		}
 		bodyReader = bytes.NewReader(data)
 	}
@@ -257,14 +257,14 @@ func (h *httpClient) doJSON(ctx context.Context, method, url string, body interf
 
 		req, err := http.NewRequestWithContext(ctx, method, url, bodyReader)
 		if err != nil {
-			return nil, &FirecrawlError{Message: fmt.Sprintf("failed to create request: %v", err)}
+			return nil, &WebcrawlError{Message: fmt.Sprintf("failed to create request: %v", err)}
 		}
 
 		if h.apiKey != "" {
 			req.Header.Set("Authorization", "Bearer "+h.apiKey)
 		}
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("User-Agent", "firecrawl-go/"+Version)
+		req.Header.Set("User-Agent", "webcrawl-go/"+Version)
 		// Apply client-level headers.
 		for k, v := range h.extraHeaders {
 			req.Header.Set(k, v)
@@ -302,29 +302,29 @@ func (h *httpClient) doJSON(ctx context.Context, method, url string, body interf
 		switch resp.StatusCode {
 		case 401:
 			return nil, &AuthenticationError{
-				FirecrawlError: FirecrawlError{StatusCode: 401, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction},
+				WebcrawlError: WebcrawlError{StatusCode: 401, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction},
 			}
 		case 429:
 			return nil, &RateLimitError{
-				FirecrawlError: FirecrawlError{StatusCode: 429, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction},
+				WebcrawlError: WebcrawlError{StatusCode: 429, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction},
 			}
 		}
 
 		if resp.StatusCode >= 400 && resp.StatusCode < 500 && resp.StatusCode != 408 && resp.StatusCode != 409 {
-			return nil, &FirecrawlError{StatusCode: resp.StatusCode, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction}
+			return nil, &WebcrawlError{StatusCode: resp.StatusCode, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction}
 		}
 
 		// Retryable: 408, 409, 5xx
-		lastErr = &FirecrawlError{StatusCode: resp.StatusCode, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction}
+		lastErr = &WebcrawlError{StatusCode: resp.StatusCode, ErrorCode: errCode, Message: errMsg, RequiresAction: requiresAction}
 	}
 
 	if lastErr != nil {
-		if fe, ok := lastErr.(*FirecrawlError); ok {
+		if fe, ok := lastErr.(*WebcrawlError); ok {
 			return nil, fe
 		}
-		return nil, &FirecrawlError{Message: fmt.Sprintf("request failed after %d retries: %v", h.maxRetries, lastErr), cause: lastErr}
+		return nil, &WebcrawlError{Message: fmt.Sprintf("request failed after %d retries: %v", h.maxRetries, lastErr), cause: lastErr}
 	}
-	return nil, &FirecrawlError{Message: "request failed"}
+	return nil, &WebcrawlError{Message: "request failed"}
 }
 
 func (h *httpClient) sleepBackoff(ctx context.Context, attempt int) error {

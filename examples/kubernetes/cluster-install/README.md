@@ -1,4 +1,4 @@
-# Deploy Firecrawl with Kubernetes manifests
+# Deploy Webcrawl with Kubernetes manifests
 
 Use these manifests when you want to inspect and adapt each Kubernetes resource directly. They are a source-aligned starting point, not a production architecture or a supported replacement for making your own security, persistence, availability, and upgrade decisions.
 
@@ -8,8 +8,8 @@ Use these manifests when you want to inspect and adapt each Kubernetes resource 
 ## Choose this path when
 
 - **Use these manifests** when you want direct control over each Deployment, Service, ConfigMap, and Secret.
-- **Use the [Helm chart](../firecrawl-helm/)** when you want a values-driven render and upgrade workflow.
-- **Use the [Docker Compose self-hosting guide](https://docs.firecrawl.dev/contributing/self-host)** when you are still proving the first scrape and do not need Kubernetes yet.
+- **Use the [Helm chart](../webcrawl-helm/)** when you want a values-driven render and upgrade workflow.
+- **Use the [Docker Compose self-hosting guide](https://docs.webcrawl.dev/contributing/self-host)** when you are still proving the first scrape and do not need Kubernetes yet.
 
 ## Review the deployment decisions
 
@@ -36,13 +36,13 @@ Replace `password`, `host`, and `port` with values that resolve from inside the 
 Create one namespace for the evaluation deployment:
 
 ```bash
-kubectl create namespace firecrawl
+kubectl create namespace webcrawl
 ```
 
 From this directory, apply the configuration and workloads:
 
 ```bash
-kubectl apply -n firecrawl \
+kubectl apply -n webcrawl \
   -f configmap.yaml \
   -f secret.yaml \
   -f playwright-service.yaml \
@@ -56,15 +56,15 @@ kubectl apply -n firecrawl \
 Inspect the rollout before testing:
 
 ```bash
-kubectl get pods -n firecrawl
-kubectl rollout status deployment/api -n firecrawl
+kubectl get pods -n webcrawl
+kubectl rollout status deployment/api -n webcrawl
 ```
 
 If a pod does not become ready, inspect its events and logs before changing configuration:
 
 ```bash
-kubectl describe pod -n firecrawl POD_NAME
-kubectl logs -n firecrawl POD_NAME --all-containers --tail=200
+kubectl describe pod -n webcrawl POD_NAME
+kubectl logs -n webcrawl POD_NAME --all-containers --tail=200
 ```
 
 ## Verify one scrape
@@ -72,7 +72,7 @@ kubectl logs -n firecrawl POD_NAME --all-containers --tail=200
 Forward the API service to your machine:
 
 ```bash
-kubectl port-forward svc/api 3002:3002 -n firecrawl
+kubectl port-forward svc/api 3002:3002 -n webcrawl
 ```
 
 In another terminal, check API reachability:
@@ -120,7 +120,7 @@ The example manifests do not make those decisions for you.
 Delete only the resources applied from this directory:
 
 ```bash
-kubectl delete -n firecrawl \
+kubectl delete -n webcrawl \
   -f configmap.yaml \
   -f secret.yaml \
   -f playwright-service.yaml \

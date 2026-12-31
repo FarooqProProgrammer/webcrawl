@@ -1,12 +1,12 @@
-name: Publish Firecrawl Local
+name: Publish Webcrawl Local
 
-# Publishes the firecrawl-local crate to crates.io with trusted publishing
+# Publishes the webcrawl-local crate to crates.io with trusted publishing
 # when the version in apps/local/Cargo.toml is newer than the published one.
 #
 # crates.io setup (once, by a crate owner): the first version is published by
 # hand, because trusted publishing only works for a crate that already exists.
 # Then add a trusted publisher under the crate's settings with repository
-# firecrawl/firecrawl, workflow publish-local.yml and environment release.
+# webcrawl/webcrawl, workflow publish-local.yml and environment release.
 
 on:
   workflow_dispatch:
@@ -46,7 +46,7 @@ jobs:
       - name: Run version check script
         id: version_check
         run: |
-          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py rust ./apps/local firecrawl-local)
+          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py rust ./apps/local webcrawl-local)
           echo "publish=$VERSION_INCREMENTED" >> "$GITHUB_OUTPUT"
 
       # Trusted publishing cannot create a crate. Until the first version is
@@ -56,12 +56,12 @@ jobs:
         env:
           VERSION_INCREMENTED: ${{ steps.version_check.outputs.publish }}
         run: |
-          status=$(curl -s -o /dev/null -w '%{http_code}' -A 'firecrawl-version-check' https://crates.io/api/v1/crates/firecrawl-local)
+          status=$(curl -s -o /dev/null -w '%{http_code}' -A 'webcrawl-version-check' https://crates.io/api/v1/crates/webcrawl-local)
           if [ "$status" = "404" ]; then
-            echo "::notice::firecrawl-local is not on crates.io yet. Publish the first version by hand (see apps/local/README.md), then this workflow takes over."
+            echo "::notice::webcrawl-local is not on crates.io yet. Publish the first version by hand (see apps/local/README.md), then this workflow takes over."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           elif [ "$status" != "200" ]; then
-            echo "::error::crates.io answered $status when asked about firecrawl-local"
+            echo "::error::crates.io answered $status when asked about webcrawl-local"
             exit 1
           else
             echo "publish=$VERSION_INCREMENTED" >> "$GITHUB_OUTPUT"
@@ -78,7 +78,7 @@ jobs:
         run: ./scripts/vendor-native.sh
 
       # cargo package builds the crate from the packaged files alone, which is
-      # what `cargo install firecrawl-local` will do.
+      # what `cargo install webcrawl-local` will do.
       - name: Package
         id: package
         if: steps.gate.outputs.publish == 'true'
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: steps.gate.outputs.publish == 'true'
         with:
-          name: firecrawl-local-crate
+          name: webcrawl-local-crate
           path: ${{ runner.temp }}/dist
           if-no-files-found: error
           retention-days: 7
@@ -146,7 +146,7 @@ jobs:
         timeout-minutes: 3
         with:
           gated-job: Publish to crates.io
-          version: firecrawl-local ${{ steps.version.outputs.version }}
+          version: webcrawl-local ${{ steps.version.outputs.version }}
           paths: apps/local
 
   publish:
@@ -169,7 +169,7 @@ jobs:
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: firecrawl-local-crate
+          name: webcrawl-local-crate
           path: ${{ runner.temp }}/dist
 
       - name: Install Rust toolchain

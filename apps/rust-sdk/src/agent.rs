@@ -1,4 +1,4 @@
-//! Agent endpoint for Firecrawl API v2.
+//! Agent endpoint for Webcrawl API v2.
 //!
 //! The Agent endpoint provides autonomous web browsing capabilities using AI
 //! to accomplish complex tasks that may require multiple page interactions.
@@ -8,7 +8,7 @@ use crate::types::{
     AgentEffort, AgentExchangeOptions, AgentMode, AgentModel, AgentOnTermsRequired,
     AgentWebhookConfig,
 };
-use crate::{AuditMetadata, FirecrawlError};
+use crate::{AuditMetadata, WebcrawlError};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -634,7 +634,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::{Client, AgentOptions};
+    /// use webcrawl::{Client, AgentOptions};
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -655,7 +655,7 @@ impl Client {
     pub async fn start_agent(
         &self,
         options: AgentOptions,
-    ) -> Result<AgentResponse, FirecrawlError> {
+    ) -> Result<AgentResponse, WebcrawlError> {
         let mut options = options;
         if options.origin.is_none() {
             options.origin = Some(format!("rust-sdk@{}", env!("CARGO_PKG_VERSION")));
@@ -670,7 +670,7 @@ impl Client {
             .json(&options)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("Starting agent task".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("Starting agent task".to_string(), e))?;
 
         self.handle_response(response, "start agent").await
     }
@@ -688,7 +688,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -707,7 +707,7 @@ impl Client {
     pub async fn get_agent_status(
         &self,
         id: impl AsRef<str>,
-    ) -> Result<AgentStatusResponse, FirecrawlError> {
+    ) -> Result<AgentStatusResponse, WebcrawlError> {
         let response = self
             .client
             .get(self.url(&format!("/agent/{}", id.as_ref())))
@@ -715,7 +715,7 @@ impl Client {
             .send()
             .await
             .map_err(|e| {
-                FirecrawlError::HttpError(format!("Getting agent status {}", id.as_ref()), e)
+                WebcrawlError::HttpError(format!("Getting agent status {}", id.as_ref()), e)
             })?;
 
         self.handle_response(response, format!("agent status {}", id.as_ref()))
@@ -740,7 +740,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -757,7 +757,7 @@ impl Client {
     pub async fn list_agents(
         &self,
         before: Option<u64>,
-    ) -> Result<AgentListResponse, FirecrawlError> {
+    ) -> Result<AgentListResponse, WebcrawlError> {
         let path = match before {
             Some(before) => format!("/agent?before={}", before),
             None => "/agent".to_string(),
@@ -769,7 +769,7 @@ impl Client {
             .headers(self.prepare_headers(None))
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("Listing agents".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("Listing agents".to_string(), e))?;
 
         self.handle_response(response, "list agents").await
     }
@@ -789,7 +789,7 @@ impl Client {
         &self,
         id: impl AsRef<str>,
         live_view: bool,
-    ) -> Result<AgentTraceResponse, FirecrawlError> {
+    ) -> Result<AgentTraceResponse, WebcrawlError> {
         let path = if live_view {
             format!("/agent/{}/trace?liveView=true", id.as_ref())
         } else {
@@ -803,7 +803,7 @@ impl Client {
             .send()
             .await
             .map_err(|e| {
-                FirecrawlError::HttpError(format!("Getting agent trace {}", id.as_ref()), e)
+                WebcrawlError::HttpError(format!("Getting agent trace {}", id.as_ref()), e)
             })?;
 
         self.handle_response(response, format!("agent trace {}", id.as_ref()))
@@ -825,7 +825,7 @@ impl Client {
         &self,
         id: impl AsRef<str>,
         snapshot_id: impl AsRef<str>,
-    ) -> Result<AgentSnapshotResponse, FirecrawlError> {
+    ) -> Result<AgentSnapshotResponse, WebcrawlError> {
         let response = self
             .client
             .get(self.url(&format!(
@@ -837,7 +837,7 @@ impl Client {
             .send()
             .await
             .map_err(|e| {
-                FirecrawlError::HttpError(
+                WebcrawlError::HttpError(
                     format!(
                         "Getting agent snapshot {} of {}",
                         snapshot_id.as_ref(),
@@ -866,7 +866,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::{Client, AgentOptions, AgentModel};
+    /// use webcrawl::{Client, AgentOptions, AgentModel};
     /// use serde_json::json;
     ///
     /// #[tokio::main]
@@ -910,7 +910,7 @@ impl Client {
     pub async fn agent(
         &self,
         options: AgentOptions,
-    ) -> Result<AgentStatusResponse, FirecrawlError> {
+    ) -> Result<AgentStatusResponse, WebcrawlError> {
         let poll_interval = options.poll_interval.unwrap_or(2000);
         let timeout = options.timeout;
 
@@ -925,7 +925,7 @@ impl Client {
         id: &str,
         poll_interval: u64,
         timeout: Option<u64>,
-    ) -> Result<AgentStatusResponse, FirecrawlError> {
+    ) -> Result<AgentStatusResponse, WebcrawlError> {
         let start = std::time::Instant::now();
 
         loop {
@@ -962,7 +962,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     ///
     /// #[tokio::main]
     /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -974,7 +974,7 @@ impl Client {
     ///     Ok(())
     /// }
     /// ```
-    pub async fn cancel_agent(&self, id: impl AsRef<str>) -> Result<bool, FirecrawlError> {
+    pub async fn cancel_agent(&self, id: impl AsRef<str>) -> Result<bool, WebcrawlError> {
         let response = self
             .client
             .delete(self.url(&format!("/agent/{}", id.as_ref())))
@@ -982,7 +982,7 @@ impl Client {
             .send()
             .await
             .map_err(|e| {
-                FirecrawlError::HttpError(format!("Cancelling agent {}", id.as_ref()), e)
+                WebcrawlError::HttpError(format!("Cancelling agent {}", id.as_ref()), e)
             })?;
 
         #[derive(Deserialize)]
@@ -1015,7 +1015,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     /// use serde::Deserialize;
     /// use serde_json::json;
     ///
@@ -1058,7 +1058,7 @@ impl Client {
         urls: Vec<String>,
         prompt: impl AsRef<str>,
         schema: Value,
-    ) -> Result<Option<T>, FirecrawlError> {
+    ) -> Result<Option<T>, WebcrawlError> {
         let options = AgentOptions {
             urls: Some(urls),
             prompt: prompt.as_ref().to_string(),
@@ -1075,7 +1075,7 @@ impl Client {
         match result.data {
             Some(data) => {
                 let typed: T =
-                    serde_json::from_value(data).map_err(FirecrawlError::ResponseParseError)?;
+                    serde_json::from_value(data).map_err(WebcrawlError::ResponseParseError)?;
                 Ok(Some(typed))
             }
             None => Ok(None),
@@ -1489,7 +1489,7 @@ mod tests {
                 json!({
                     "success": true,
                     "agents": [],
-                    "next": "https://api.firecrawl.dev/v2/agent?before=1756600000000"
+                    "next": "https://api.webcrawl.dev/v2/agent?before=1756600000000"
                 })
                 .to_string(),
             )
@@ -1501,7 +1501,7 @@ mod tests {
         assert!(page.success);
         assert_eq!(
             page.next.as_deref(),
-            Some("https://api.firecrawl.dev/v2/agent?before=1756600000000")
+            Some("https://api.webcrawl.dev/v2/agent?before=1756600000000")
         );
         mock.assert();
     }
@@ -1684,7 +1684,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_start_agent_sends_thread_mode_and_exchange() -> Result<(), FirecrawlError> {
+    async fn test_start_agent_sends_thread_mode_and_exchange() -> Result<(), WebcrawlError> {
         let mut server = mockito::Server::new_async().await;
 
         let mock = server
@@ -1756,7 +1756,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_start_agent_omits_unset_exchange_fields() -> Result<(), FirecrawlError> {
+    async fn test_start_agent_omits_unset_exchange_fields() -> Result<(), WebcrawlError> {
         let mut server = mockito::Server::new_async().await;
 
         let mock = server
@@ -1795,7 +1795,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_get_agent_status_with_exchange_and_pending_approval() -> Result<(), FirecrawlError>
+    async fn test_get_agent_status_with_exchange_and_pending_approval() -> Result<(), WebcrawlError>
     {
         let mut server = mockito::Server::new_async().await;
 
@@ -1844,7 +1844,7 @@ mod tests {
                             "adds": "verified company records",
                             "reason": "terms_required",
                             "version": "F-1.0.0",
-                            "termsUrl": "https://www.firecrawl.dev/app/alexandria/globex"
+                            "termsUrl": "https://www.webcrawl.dev/app/alexandria/globex"
                         }],
                         "requiresAction": {
                             "type": "accept_terms",
@@ -1854,14 +1854,14 @@ mod tests {
                                 "name": "Globex",
                                 "version": "F-1.0.0",
                                 "digest": null,
-                                "url": "https://www.firecrawl.dev/app/alexandria/globex",
+                                "url": "https://www.webcrawl.dev/app/alexandria/globex",
                                 "show": {
-                                    "provider": "firecrawl",
+                                    "provider": "webcrawl",
                                     "capability": "terms/show",
                                     "options": {"provider": "globex"}
                                 },
                                 "accept": {
-                                    "provider": "firecrawl",
+                                    "provider": "webcrawl",
                                     "capability": "terms/accept",
                                     "options": {
                                         "provider": "globex",
@@ -1894,7 +1894,7 @@ mod tests {
         );
 
         let approval = status.pending_approval.ok_or_else(|| {
-            FirecrawlError::Misuse("pendingApproval did not deserialize".to_string())
+            WebcrawlError::Misuse("pendingApproval did not deserialize".to_string())
         })?;
         assert_eq!(approval.id, "0199aaaa-0000-7000-8000-000000000002");
         assert_eq!(approval.kind, Some(AgentPendingApprovalKind::Calls));
@@ -1909,7 +1909,7 @@ mod tests {
 
         let exchange = status
             .exchange
-            .ok_or_else(|| FirecrawlError::Misuse("exchange did not deserialize".to_string()))?;
+            .ok_or_else(|| WebcrawlError::Misuse("exchange did not deserialize".to_string()))?;
         assert!(exchange.enabled);
         assert_eq!(exchange.on_terms_required, Some(AgentOnTermsRequired::Ask));
         assert_eq!(exchange.paid_calls, 0);
@@ -1919,10 +1919,10 @@ mod tests {
         assert_eq!(skipped[0].reason, "terms_required");
         assert_eq!(
             skipped[0].terms_url,
-            "https://www.firecrawl.dev/app/alexandria/globex"
+            "https://www.webcrawl.dev/app/alexandria/globex"
         );
         let action = exchange.requires_action.ok_or_else(|| {
-            FirecrawlError::Misuse("requiresAction did not deserialize".to_string())
+            WebcrawlError::Misuse("requiresAction did not deserialize".to_string())
         })?;
         assert_eq!(action.kind, "accept_terms");
         assert_eq!(action.approval_id, "0199aaaa-0000-7000-8000-000000000003");

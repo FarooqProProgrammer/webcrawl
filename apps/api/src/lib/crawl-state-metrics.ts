@@ -4,7 +4,7 @@ import type { LogMeta } from "./json-types";
 
 // Fixed labels only: never add team or crawl IDs here.
 const crawlStateMissingTotal = new Counter({
-  name: "firecrawl_crawl_state_missing_total",
+  name: "webcrawl_crawl_state_missing_total",
   help: "Times a live crawl or batch scrape job found no stored crawl document, by site: gate (concurrency admission) or finalizer (crawl completion)",
   labelNames: ["site"],
 });

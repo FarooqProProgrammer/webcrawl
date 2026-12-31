@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /**
  * The Exchange calls to view and accept providers' data terms. Nothing here is

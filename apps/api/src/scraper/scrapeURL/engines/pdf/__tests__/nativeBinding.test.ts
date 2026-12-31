@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { processPdf, detectPdf } from "@mendable/firecrawl-rs";
+import { processPdf, detectPdf } from "@mendable/webcrawl-rs";
 
 /**
  * Tests for the native (Rust) PDF binding's interaction with the Node event
@@ -72,7 +72,7 @@ describe("native PDF binding", () => {
   let heavyPdf: string;
 
   beforeAll(() => {
-    dir = mkdtempSync(path.join(tmpdir(), "firecrawl-native-pdf-"));
+    dir = mkdtempSync(path.join(tmpdir(), "webcrawl-native-pdf-"));
     smallPdf = path.join(dir, "small.pdf");
     heavyPdf = path.join(dir, "heavy.pdf");
     writeFileSync(smallPdf, makePdf(1, 1));

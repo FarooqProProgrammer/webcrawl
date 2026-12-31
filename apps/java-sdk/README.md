@@ -1,8 +1,8 @@
-# Firecrawl Java SDK
+# Webcrawl Java SDK
 
-[Firecrawl](https://firecrawl.dev) is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
+[Webcrawl](https://webcrawl.dev) is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
 
-This is the Java SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and use Firecrawl Alexandria data providers through Agent runs. Alexandria is available on Firecrawl Cloud.
+This is the Java SDK. Use it to search, scrape, parse, crawl, map and interact with the web, run Agent and Monitor jobs, and use Webcrawl Alexandria data providers through Agent runs. Alexandria is available on Webcrawl Cloud.
 
 ## Prerequisites
 
@@ -62,20 +62,20 @@ Before using the Java SDK, ensure you have the following installed:
 
 ### API Key Setup
 
-1. Get your API key from [Firecrawl Dashboard](https://firecrawl.dev)
+1. Get your API key from [Webcrawl Dashboard](https://webcrawl.dev)
 2. Set it as an environment variable:
    ```bash
-   export FIRECRAWL_API_KEY="fc-your-api-key-here"
+   export WEBCRAWL_API_KEY="fc-your-api-key-here"
    ```
 
 3. **Or** add it to your shell profile for persistence:
    ```bash
    # For Zsh (macOS/Linux)
-   echo 'export FIRECRAWL_API_KEY="fc-your-api-key-here"' >> ~/.zshrc
+   echo 'export WEBCRAWL_API_KEY="fc-your-api-key-here"' >> ~/.zshrc
    source ~/.zshrc
    
    # For Bash
-   echo 'export FIRECRAWL_API_KEY="fc-your-api-key-here"' >> ~/.bashrc
+   echo 'export WEBCRAWL_API_KEY="fc-your-api-key-here"' >> ~/.bashrc
    source ~/.bashrc
    ```
 
@@ -84,21 +84,21 @@ Before using the Java SDK, ensure you have the following installed:
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("com.firecrawl:firecrawl-java:1.20.0")
+implementation("com.webcrawl:webcrawl-java:1.20.0")
 ```
 
 ### Gradle (Groovy)
 
 ```groovy
-implementation 'com.firecrawl:firecrawl-java:1.20.0'
+implementation 'com.webcrawl:webcrawl-java:1.20.0'
 ```
 
 ### Maven
 
 ```xml
 <dependency>
-    <groupId>com.firecrawl</groupId>
-    <artifactId>firecrawl-java</artifactId>
+    <groupId>com.webcrawl</groupId>
+    <artifactId>webcrawl-java</artifactId>
     <version>1.20.0</version>
 </dependency>
 ```
@@ -106,12 +106,12 @@ implementation 'com.firecrawl:firecrawl-java:1.20.0'
 ## Quick Start
 
 ```java
-import com.firecrawl.client.FirecrawlClient;
-import com.firecrawl.models.*;
+import com.webcrawl.client.WebcrawlClient;
+import com.webcrawl.models.*;
 import java.util.List;
 
 // Create client with explicit API key
-FirecrawlClient client = FirecrawlClient.builder()
+WebcrawlClient client = WebcrawlClient.builder()
     .apiKey("fc-your-api-key")
     .build();
 
@@ -127,8 +127,8 @@ System.out.println(doc.getMarkdown());
 Or create a client from the environment variable:
 
 ```java
-// export FIRECRAWL_API_KEY=fc-your-api-key
-FirecrawlClient client = FirecrawlClient.fromEnv();
+// export WEBCRAWL_API_KEY=fc-your-api-key
+WebcrawlClient client = WebcrawlClient.fromEnv();
 ```
 
 ## API Reference
@@ -187,7 +187,7 @@ System.out.println(parsed.getMarkdown());
 To see which upload types the API accepts, call `getParseFormats()`. Each entry has a `format`, a `kind` (`document` or `image`), its `extensions` and `mimeTypes`, and whether it is `available` on the current deployment (image formats need image OCR enabled).
 
 ```java
-import com.firecrawl.models.ParseFormat;
+import com.webcrawl.models.ParseFormat;
 
 for (ParseFormat format : client.getParseFormats()) {
     System.out.println(format.getFormat() + " " + format.getKind()
@@ -198,7 +198,7 @@ for (ParseFormat format : client.getParseFormats()) {
 #### JSON Extraction
 
 ```java
-import com.firecrawl.models.JsonFormat;
+import com.webcrawl.models.JsonFormat;
 
 JsonFormat jsonFmt = JsonFormat.builder()
     .prompt("Extract the product name and price")
@@ -342,7 +342,7 @@ for (Map<String, Object> link : data.getLinks()) {
 Search the web and optionally scrape results.
 
 ```java
-SearchData results = client.search("firecrawl",
+SearchData results = client.search("webcrawl",
     SearchOptions.builder()
         .limit(10)
         .build());
@@ -359,7 +359,7 @@ if (results.getWeb() != null) {
 Search public repositories, GitHub issues, merged pull requests, READMEs and code documentation. It replaces the research index GitHub search, which was removed after 2026-11-03.
 
 ```java
-import com.firecrawl.models.ResearchModels;
+import com.webcrawl.models.ResearchModels;
 
 ResearchModels.DeveloperSearchOptions options = new ResearchModels.DeveloperSearchOptions();
 options.k = 5;
@@ -381,7 +381,7 @@ Run an AI-powered agent to research and extract data from the web.
 ```java
 AgentStatusResponse result = client.agent(
     AgentOptions.builder()
-        .prompt("Find the pricing plans for Firecrawl and compare them")
+        .prompt("Find the pricing plans for Webcrawl and compare them")
         .build());
 
 System.out.println(result.getData());
@@ -433,7 +433,7 @@ future.thenAccept(doc -> System.out.println(doc.getMarkdown()));
 The SDK throws unchecked exceptions:
 
 ```java
-import com.firecrawl.errors.*;
+import com.webcrawl.errors.*;
 
 try {
     Document doc = client.scrape("https://example.com");
@@ -446,7 +446,7 @@ try {
 } catch (JobTimeoutException e) {
     // Async job timed out
     System.err.println("Job " + e.getJobId() + " timed out after " + e.getTimeoutSeconds() + "s");
-} catch (FirecrawlException e) {
+} catch (WebcrawlException e) {
     // All other API errors
     System.err.println("Error " + e.getStatusCode() + ": " + e.getMessage());
 }
@@ -455,9 +455,9 @@ try {
 ## Configuration
 
 ```java
-FirecrawlClient client = FirecrawlClient.builder()
-    .apiKey("fc-your-api-key")            // Required (or set FIRECRAWL_API_KEY env var)
-    .apiUrl("https://api.firecrawl.dev")  // Optional (or set FIRECRAWL_API_URL env var)
+WebcrawlClient client = WebcrawlClient.builder()
+    .apiKey("fc-your-api-key")            // Required (or set WEBCRAWL_API_KEY env var)
+    .apiUrl("https://api.webcrawl.dev")  // Optional (or set WEBCRAWL_API_URL env var)
     .timeoutMs(300_000)                   // HTTP timeout: 5 min default
     .maxRetries(3)                        // Auto-retries for transient failures
     .backoffFactor(0.5)                   // Exponential backoff factor (seconds)
@@ -471,8 +471,8 @@ FirecrawlClient client = FirecrawlClient.builder()
 
 ```bash
 # Clone the repository (if you haven't already)
-git clone https://github.com/firecrawl/firecrawl.git
-cd firecrawl/apps/java-sdk
+git clone https://github.com/webcrawl/webcrawl.git
+cd webcrawl/apps/java-sdk
 
 # Build the project
 gradle build
@@ -482,14 +482,14 @@ gradle build
 
 ```bash
 gradle jar
-# Output: build/libs/firecrawl-java-1.20.0.jar
+# Output: build/libs/webcrawl-java-1.20.0.jar
 ```
 
 ### Install Locally
 
 ```bash
 gradle publishToMavenLocal
-# Now available as: com.firecrawl:firecrawl-java:1.20.0 in local Maven repository
+# Now available as: com.webcrawl:webcrawl-java:1.20.0 in local Maven repository
 ```
 
 ## Running Tests
@@ -506,11 +506,11 @@ gradle test
 
 ### E2E Integration Tests (API Key Required)
 
-E2E tests make real API calls and require a valid API key. These tests will be **skipped** if `FIRECRAWL_API_KEY` is not set:
+E2E tests make real API calls and require a valid API key. These tests will be **skipped** if `WEBCRAWL_API_KEY` is not set:
 
 ```bash
 # Set your API key
-export FIRECRAWL_API_KEY="fc-your-api-key-here"
+export WEBCRAWL_API_KEY="fc-your-api-key-here"
 
 # Run all tests including E2E
 gradle test
@@ -526,7 +526,7 @@ gradle test --tests "*testScrape*"
 gradle test --tests "*E2E"
 
 # Run specific test class
-gradle test --tests "com.firecrawl.FirecrawlClientTest"
+gradle test --tests "com.webcrawl.WebcrawlClientTest"
 ```
 
 ### View Test Results
@@ -546,9 +546,9 @@ If you're contributing to the SDK or testing local changes:
 
 2. **Set Environment Variables:**
    ```bash
-   export FIRECRAWL_API_KEY="fc-your-api-key"
+   export WEBCRAWL_API_KEY="fc-your-api-key"
    # Optional: use local API server
-   export FIRECRAWL_API_URL="http://localhost:3002"
+   export WEBCRAWL_API_URL="http://localhost:3002"
    ```
 
 3. **Build and Test:**

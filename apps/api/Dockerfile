@@ -128,7 +128,7 @@ RUN set -eu; \
 EXPOSE 8080
 WORKDIR /app
 ARG GIT_SHA=unknown
-ENV FIRECRAWL_BUILD_SHA=$GIT_SHA
+ENV WEBCRAWL_BUILD_SHA=$GIT_SHA
 
 # Copy built application
 COPY --from=build /app/node_modules ./node_modules
@@ -139,6 +139,6 @@ COPY --from=build /app/BUILD_SHA ./BUILD_SHA
 # Copy Go shared library
 COPY --from=go-build /app/sharedLibs/go-html-to-md/libhtml-to-markdown.so ./sharedLibs/go-html-to-md/
 
-RUN node -e 'const fs = require("fs"); for (const p of ["dist/src/harness.js", "dist/src/controllers/v2/crawl-status.js", "sharedLibs/go-html-to-md/libhtml-to-markdown.so", "BUILD_SHA"]) { if (!fs.statSync(p).size) throw new Error(`${p} missing or empty`); } if (fs.existsSync("native/target")) throw new Error("native/target must not exist in runtime image"); const native = require("@mendable/firecrawl-rs"); if (typeof native.transformHtml !== "function") throw new Error("native binding missing transformHtml");'
+RUN node -e 'const fs = require("fs"); for (const p of ["dist/src/harness.js", "dist/src/controllers/v2/crawl-status.js", "sharedLibs/go-html-to-md/libhtml-to-markdown.so", "BUILD_SHA"]) { if (!fs.statSync(p).size) throw new Error(`${p} missing or empty`); } if (fs.existsSync("native/target")) throw new Error("native/target must not exist in runtime image"); const native = require("@mendable/webcrawl-rs"); if (typeof native.transformHtml !== "function") throw new Error("native binding missing transformHtml");'
 
 CMD ["node", "dist/src/harness.js", "--start-docker"]

@@ -24,7 +24,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
   it.concurrent("works", async () => {
     const res = await search(
       {
-        query: "firecrawl",
+        query: "webcrawl",
       },
       identity,
     );
@@ -34,7 +34,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
 
   it.concurrent("ignores legacy client model on search requests", async () => {
     const body = {
-      query: "firecrawl documentation",
+      query: "webcrawl documentation",
       clientModel: "claude-sonnet-4-6",
       limit: 1,
     };
@@ -44,7 +44,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
 
   it.concurrent("ignores legacy objective on search requests", async () => {
     const body = {
-      query: "firecrawl",
+      query: "webcrawl",
       objective: "Find official documentation",
       limit: 1,
     };
@@ -57,8 +57,8 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
   it.concurrent("works with includeDomains", async () => {
     const res = await search(
       {
-        query: "firecrawl",
-        includeDomains: ["firecrawl.dev"],
+        query: "webcrawl",
+        includeDomains: ["webcrawl.dev"],
         limit: 3,
       },
       identity,
@@ -70,7 +70,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
       expect(result.url).toBeDefined();
       const hostname = new URL(result.url).hostname;
       expect(
-        hostname === "firecrawl.dev" || hostname.endsWith(".firecrawl.dev"),
+        hostname === "webcrawl.dev" || hostname.endsWith(".webcrawl.dev"),
       ).toBe(true);
     }
   }, 60_000);
@@ -78,9 +78,9 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
   it.concurrent("works with includeDomains and excludeDomains together", async () => {
     const res = await search(
       {
-        query: "firecrawl",
-        includeDomains: ["firecrawl.dev"],
-        excludeDomains: ["docs.firecrawl.dev"],
+        query: "webcrawl",
+        includeDomains: ["webcrawl.dev"],
+        excludeDomains: ["docs.webcrawl.dev"],
         limit: 3,
       },
       identity,
@@ -92,11 +92,11 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
       expect(result.url).toBeDefined();
       const hostname = new URL(result.url).hostname.toLowerCase();
       expect(
-        hostname === "firecrawl.dev" || hostname.endsWith(".firecrawl.dev"),
+        hostname === "webcrawl.dev" || hostname.endsWith(".webcrawl.dev"),
       ).toBe(true);
       expect(
-        hostname === "docs.firecrawl.dev" ||
-          hostname.endsWith(".docs.firecrawl.dev"),
+        hostname === "docs.webcrawl.dev" ||
+          hostname.endsWith(".docs.webcrawl.dev"),
       ).toBe(false);
     }
   }, 60_000);
@@ -104,9 +104,9 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
   it.concurrent("rejects overlapping includeDomains and excludeDomains", async () => {
     const res = await searchWithFailure(
       {
-        query: "firecrawl",
-        includeDomains: ["firecrawl.dev"],
-        excludeDomains: ["firecrawl.dev"],
+        query: "webcrawl",
+        includeDomains: ["webcrawl.dev"],
+        excludeDomains: ["webcrawl.dev"],
       },
       identity,
     );
@@ -117,7 +117,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
   it.concurrent("works with scrape", async () => {
     const res = await search(
       {
-        query: "firecrawl.dev",
+        query: "webcrawl.dev",
         limit: 5,
         scrapeOptions: {
           formats: ["markdown"],
@@ -158,7 +158,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
     async () => {
       const res = await search(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           sources: ["news"],
         },
         identity,
@@ -174,7 +174,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
     async () => {
       const res = await search(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           sources: ["images"],
         },
         identity,
@@ -190,7 +190,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
     async () => {
       const res = await search(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           sources: ["web", "news", "images"],
         },
         identity,
@@ -208,7 +208,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
   it.concurrent("respects limit for web", async () => {
     const res = await search(
       {
-        query: "firecrawl",
+        query: "webcrawl",
         limit: 3,
       },
       identity,
@@ -223,7 +223,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
     async () => {
       const res = await search(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           sources: ["news"],
           limit: 2,
         },
@@ -239,7 +239,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
   it.concurrent("respects limit for above 10", async () => {
     const res = await search(
       {
-        query: "firecrawl",
+        query: "webcrawl",
         limit: 20,
       },
       identity,
@@ -254,7 +254,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
     async () => {
       const res = await search(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           sources: ["images"],
           limit: 20,
         },
@@ -272,7 +272,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
     async () => {
       const res = await search(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           sources: ["web", "news"],
           limit: 20,
         },
@@ -293,7 +293,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
     async () => {
       const res = await search(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           safe: true,
         },
         identity,
@@ -307,7 +307,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
   it.concurrent("rejects non-boolean safe", async () => {
     const res = await searchWithFailure(
       {
-        query: "firecrawl",
+        query: "webcrawl",
         safe: "active",
       },
       identity,
@@ -319,7 +319,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
   it.concurrent("country defaults to undefined when location is set", async () => {
     const res = await search(
       {
-        query: "firecrawl",
+        query: "webcrawl",
         location: "San Francisco",
       },
       identity,
@@ -367,7 +367,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
   it.concurrent("rejects non-string location", async () => {
     const res = await searchWithFailure(
       {
-        query: "firecrawl",
+        query: "webcrawl",
         location: 123,
       },
       identity,
@@ -382,7 +382,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
     async () => {
       const res = await search(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           limit: 2,
         },
         identity,
@@ -399,7 +399,7 @@ describeIf(TEST_PRODUCTION || HAS_SEARCH || HAS_PROXY)("Search tests", () => {
     async () => {
       const res = await search(
         {
-          query: "firecrawl",
+          query: "webcrawl",
           limit: 21,
         },
         identity,

@@ -43,7 +43,7 @@ import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
 export { SpanKind } from "@opentelemetry/api";
 export type { Span } from "@opentelemetry/api";
 
-const TRACER_NAME = "firecrawl-api";
+const TRACER_NAME = "webcrawl-api";
 
 // Zero data retention (ZDR) spans must never leave the process. Two layers
 // enforce that:
@@ -54,7 +54,7 @@ const TRACER_NAME = "firecrawl-api";
 //     `*.zero_data_retention` attribute set to `true` is dropped before export,
 //     covering spans that only learn about ZDR after they started.
 const ZERO_DATA_RETENTION_CONTEXT_KEY = createContextKey(
-  "firecrawl.zero_data_retention",
+  "webcrawl.zero_data_retention",
 );
 
 // Tracks ZDR independently of the OTel context manager so isZeroDataRetentionActive
@@ -250,7 +250,7 @@ interface TracerProviderOptions {
 }
 
 /**
- * Builds the tracer provider used by every Firecrawl process: the given
+ * Builds the tracer provider used by every Webcrawl process: the given
  * sampler, ZDR filtering, and batched export. Callers decide whether to
  * `register()` it globally.
  */

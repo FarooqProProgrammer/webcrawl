@@ -7,8 +7,8 @@ import type { ScrapeOptions } from "../../../controllers/v2/types";
 import type {
   TransformHtmlCheckedResult,
   TransformHtmlOptions,
-} from "@mendable/firecrawl-rs";
-import { transformHtml, transformHtmlChecked } from "@mendable/firecrawl-rs";
+} from "@mendable/webcrawl-rs";
+import { transformHtml, transformHtmlChecked } from "@mendable/webcrawl-rs";
 import { config } from "../../../config";
 import { logger } from "../../../lib/logger";
 

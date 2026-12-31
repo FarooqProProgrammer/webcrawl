@@ -70,7 +70,7 @@ describe("Scrape tests", () => {
         identity,
       );
 
-      expect(response.markdown).toContain("Firecrawl");
+      expect(response.markdown).toContain("Webcrawl");
     },
     scrapeTimeout,
   );
@@ -211,8 +211,8 @@ describe("Scrape tests", () => {
     expect(response.images).toBeDefined();
     expect(response.images?.length).toBeGreaterThan(0);
     expect(response.imageDetails).toBeUndefined();
-    // Firecrawl website should have at least the logo
-    expect(response.images?.some(img => img.includes("firecrawl"))).toBe(true);
+    // Webcrawl website should have at least the logo
+    expect(response.images?.some(img => img.includes("webcrawl"))).toBe(true);
   });
 
   concurrentIf(ALLOW_TEST_SUITE_WEBSITE)(
@@ -352,7 +352,7 @@ describe("Scrape tests", () => {
         identity,
       );
 
-      expect(response.markdown).toContain("Firecrawl");
+      expect(response.markdown).toContain("Webcrawl");
     },
     scrapeTimeout,
   );
@@ -456,7 +456,7 @@ describe("Scrape tests", () => {
         identity,
       );
 
-      expect(response.markdown).toContain("Firecrawl");
+      expect(response.markdown).toContain("Webcrawl");
     },
     scrapeTimeout,
   );
@@ -663,7 +663,7 @@ describe("Scrape tests", () => {
           identity,
         );
 
-        expect(response.markdown).toContain("Firecrawl");
+        expect(response.markdown).toContain("Webcrawl");
 
         // Give time to propagate to read replica
         await new Promise<void>(resolve => {

@@ -485,7 +485,7 @@ export async function fetchImageBytes(
       try {
         const headers = new UndiciHeaders({
           Accept: "image/*,*/*;q=0.8",
-          "User-Agent": "Firecrawl-ImageProbe/1.0",
+          "User-Agent": "Webcrawl-ImageProbe/1.0",
         });
         if (options.rangeProbe) {
           headers.set("Range", `bytes=0-${maxBytes - 1}`);

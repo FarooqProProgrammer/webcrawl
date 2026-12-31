@@ -1,13 +1,13 @@
-# Firecrawl Build Skills
+# Webcrawl Build Skills
 
-Source of truth for the Firecrawl **build skills** — agent skills for integrating Firecrawl APIs into product code (SDKs, REST, endpoint selection, API keys).
+Source of truth for the Webcrawl **build skills** — agent skills for integrating Webcrawl APIs into product code (SDKs, REST, endpoint selection, API keys).
 
-Edit them here. CI mirrors this directory into the [`firecrawl/skills`](https://github.com/firecrawl/skills) catalog under `skills/build/`, which is where users install from:
+Edit them here. CI mirrors this directory into the [`webcrawl/skills`](https://github.com/webcrawl/skills) catalog under `skills/build/`, which is where users install from:
 
 ```bash
-npx skills add firecrawl/skills --skill firecrawl-build
+npx skills add webcrawl/skills --skill webcrawl-build
 ```
 
-Routing rule for other skill types: CLI skills (including the research/developer index skills) → [`firecrawl/cli`](https://github.com/firecrawl/cli). Workflow skills → [`firecrawl/firecrawl-workflows`](https://github.com/firecrawl/firecrawl-workflows). The catalog ([`firecrawl/skills`](https://github.com/firecrawl/skills)) is read-only.
+Routing rule for other skill types: CLI skills (including the research/developer index skills) → [`webcrawl/cli`](https://github.com/webcrawl/cli). Workflow skills → [`webcrawl/webcrawl-workflows`](https://github.com/webcrawl/webcrawl-workflows). The catalog ([`webcrawl/skills`](https://github.com/webcrawl/skills)) is read-only.
 
-Note: cross-skill links inside SKILL.md files are sibling-relative (`../firecrawl-x/SKILL.md`) on purpose — installed skills live flat in one directory, so the links resolve at install time even though some targets (e.g. the reference-index skills) are not present in this repo's tree.
+Note: cross-skill links inside SKILL.md files are sibling-relative (`../webcrawl-x/SKILL.md`) on purpose — installed skills live flat in one directory, so the links resolve at install time even though some targets (e.g. the reference-index skills) are not present in this repo's tree.

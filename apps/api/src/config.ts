@@ -24,9 +24,9 @@ const configSchema = z.object({
   PORT: z.coerce.number().default(3002),
   IS_PRODUCTION: z.stringbool().optional(),
   IS_KUBERNETES: z.stringbool().optional(),
-  FIRECRAWL_APP_HOST: z.string().default("firecrawl-app-service"),
-  FIRECRAWL_APP_PORT: z.string().default("3002"),
-  FIRECRAWL_APP_SCHEME: z.string().default("http"),
+  WEBCRAWL_APP_HOST: z.string().default("webcrawl-app-service"),
+  WEBCRAWL_APP_PORT: z.string().default("3002"),
+  WEBCRAWL_APP_SCHEME: z.string().default("http"),
   LOGGING_LEVEL: z.string().optional(),
 
   // Express
@@ -141,10 +141,10 @@ const configSchema = z.object({
   DISABLE_WEBHOOK_DELIVERY: z.stringbool().optional(),
   ALLOW_LOCAL_WEBHOOKS: z.stringbool().optional(),
 
-  // Firecrawl Features
-  FIRECRAWL_DEBUG_FILTER_LINKS: z.stringbool().optional(),
-  FIRECRAWL_LOG_TO_FILE: z.stringbool().optional(),
-  FIRECRAWL_SAVE_MOCKS: z.stringbool().optional(),
+  // Webcrawl Features
+  WEBCRAWL_DEBUG_FILTER_LINKS: z.stringbool().optional(),
+  WEBCRAWL_LOG_TO_FILE: z.stringbool().optional(),
+  WEBCRAWL_SAVE_MOCKS: z.stringbool().optional(),
   FORCED_ENGINE_DOMAINS: z.string().optional(),
   // Warn scrapes of search engine results pages (google.*/search, ...) that
   // /search returns those results directly (lib/serp-url.ts).

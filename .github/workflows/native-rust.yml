@@ -53,8 +53,8 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all --check
 
-      - name: Check firecrawl-core without optional features
-        run: cargo check --locked -p firecrawl-core --no-default-features
+      - name: Check webcrawl-core without optional features
+        run: cargo check --locked -p webcrawl-core --no-default-features
 
       - name: Clippy
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -66,8 +66,8 @@ jobs:
 
       - name: Verify telemetry
         run: |
-          cargo run --locked -p firecrawl-core --features telemetry --example verify_telemetry
-          cargo run --locked -p firecrawl-core --features telemetry --example verify_telemetry -- panic-hook
+          cargo run --locked -p webcrawl-core --features telemetry --example verify_telemetry
+          cargo run --locked -p webcrawl-core --features telemetry --example verify_telemetry -- panic-hook
 
       - name: Check TS bindings are up to date
         run: |

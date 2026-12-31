@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Firecrawl\Exceptions\AuthenticationException;
-use Firecrawl\Exceptions\FirecrawlException;
-use Firecrawl\Models\ParseFormat;
+use Webcrawl\Exceptions\AuthenticationException;
+use Webcrawl\Exceptions\WebcrawlException;
+use Webcrawl\Models\ParseFormat;
 use GuzzleHttp\Psr7\Response;
 
 it('fetches parse formats from GET /v2/parse/formats', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'data' => [
@@ -57,7 +57,7 @@ it('fetches parse formats from GET /v2/parse/formats', function (): void {
 });
 
 it('keeps unknown kinds and ignores unknown fields', function (): void {
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'data' => [
@@ -86,17 +86,17 @@ it('keeps unknown kinds and ignores unknown fields', function (): void {
 });
 
 it('throws AuthenticationException on 401', function (): void {
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(401, [], json_encode(['success' => false, 'error' => 'Unauthorized'])),
     ]);
 
     $client->getParseFormats();
 })->throws(AuthenticationException::class, 'Unauthorized');
 
-it('throws FirecrawlException when the endpoint is missing', function (): void {
-    $client = fakeFirecrawlClient([
+it('throws WebcrawlException when the endpoint is missing', function (): void {
+    $client = fakeWebcrawlClient([
         new Response(404, [], json_encode(['success' => false, 'error' => 'Not found'])),
     ]);
 
     $client->getParseFormats();
-})->throws(FirecrawlException::class, 'Not found');
+})->throws(WebcrawlException::class, 'Not found');

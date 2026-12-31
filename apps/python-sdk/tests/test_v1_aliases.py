@@ -18,14 +18,14 @@ ALIAS_MAP = {
 
 class TestV2ClientAliases:
     def test_aliases_exist(self):
-        from firecrawl.v2.client import FirecrawlClient
-        client = FirecrawlClient(api_key="fc-test", api_url="http://localhost:9")
+        from webcrawl.v2.client import WebcrawlClient
+        client = WebcrawlClient(api_key="fc-test", api_url="http://localhost:9")
         for alias in ALIAS_MAP:
             assert hasattr(client, alias), f"Missing alias: {alias}"
 
     def test_aliases_delegate(self):
-        from firecrawl.v2.client import FirecrawlClient
-        client = FirecrawlClient(api_key="fc-test", api_url="http://localhost:9")
+        from webcrawl.v2.client import WebcrawlClient
+        client = WebcrawlClient(api_key="fc-test", api_url="http://localhost:9")
         sentinel = object()
         for alias, target in ALIAS_MAP.items():
             with patch.object(client, target, return_value=sentinel) as mock:
@@ -34,16 +34,16 @@ class TestV2ClientAliases:
                 assert result is sentinel
 
 
-class TestTopLevelFirecrawlAliases:
+class TestTopLevelWebcrawlAliases:
     def test_aliases_exposed(self):
-        from firecrawl import Firecrawl
-        client = Firecrawl(api_key="fc-test", api_url="http://localhost:9")
+        from webcrawl import Webcrawl
+        client = Webcrawl(api_key="fc-test", api_url="http://localhost:9")
         for alias in ALIAS_MAP:
-            assert hasattr(client, alias), f"Missing on Firecrawl: {alias}"
+            assert hasattr(client, alias), f"Missing on Webcrawl: {alias}"
 
     def test_aliases_delegate(self):
-        from firecrawl import Firecrawl
-        client = Firecrawl(api_key="fc-test", api_url="http://localhost:9")
+        from webcrawl import Webcrawl
+        client = Webcrawl(api_key="fc-test", api_url="http://localhost:9")
         sentinel = object()
         for alias, target in ALIAS_MAP.items():
             with patch.object(client._v2_client, target, return_value=sentinel) as mock:
@@ -52,9 +52,9 @@ class TestTopLevelFirecrawlAliases:
                 assert result is sentinel
 
 
-class TestAsyncFirecrawlAliases:
+class TestAsyncWebcrawlAliases:
     def test_aliases_exposed(self):
-        from firecrawl import AsyncFirecrawl
-        client = AsyncFirecrawl(api_key="fc-test", api_url="http://localhost:9")
+        from webcrawl import AsyncWebcrawl
+        client = AsyncWebcrawl(api_key="fc-test", api_url="http://localhost:9")
         for alias in ALIAS_MAP:
-            assert hasattr(client, alias), f"Missing on AsyncFirecrawl: {alias}"
+            assert hasattr(client, alias), f"Missing on AsyncWebcrawl: {alias}"

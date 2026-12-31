@@ -41,7 +41,7 @@ const parts: CoreParts = { core: { name: "core" }, logger: { error: vi.fn() } };
 const TEAM_ID = "11111111-1111-1111-1111-111111111111";
 
 async function postSearch(
-  body: { query: string; limit?: number } = { query: "firecrawl" },
+  body: { query: string; limit?: number } = { query: "webcrawl" },
 ) {
   const app = express();
   app.use(express.json());

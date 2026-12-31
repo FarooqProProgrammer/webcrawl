@@ -216,7 +216,7 @@ describe("Crawl tests", () => {
       // with the engine's default limits is a CPU denial-of-service vector.
       const res = await crawlStart(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           excludePaths: ["a{5}{5}{5}{5}{5}{5}"],
         },
         identity,
@@ -234,7 +234,7 @@ describe("Crawl tests", () => {
     async () => {
       const res = await crawlStart(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           limit: 1,
           includePaths: Array.from({ length: 300 }, (_, i) => `topic${i}`),
           excludePaths: Array.from({ length: 300 }, (_, i) => `skip${i}`),
@@ -254,7 +254,7 @@ describe("Crawl tests", () => {
     async () => {
       const res = await crawlStart(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           excludePaths: Array.from(
             { length: MAX_PATH_PATTERNS + 1 },
             (_, i) => `^/p${i}`,
@@ -283,7 +283,7 @@ describe("Crawl tests", () => {
       const half = Math.floor(MAX_TOTAL_PATH_PATTERNS / 2) + 1;
       const res = await crawlStart(
         {
-          url: "https://firecrawl.dev",
+          url: "https://webcrawl.dev",
           includePaths: Array.from({ length: half }, (_, i) => `^/a${i}`),
           excludePaths: Array.from({ length: half }, (_, i) => `^/b${i}`),
         },
@@ -308,7 +308,7 @@ describe("Crawl tests", () => {
   //     const res = await crawl(
   //       {
   //         url: base,
-  //         includePaths: ["^https://(www\\.)?firecrawl\\.dev/blog$"],
+  //         includePaths: ["^https://(www\\.)?webcrawl\\.dev/blog$"],
   //         regexOnFullURL: true,
   //         limit: 10,
   //       },
@@ -484,7 +484,7 @@ describe("Crawl tests", () => {
   //     if (res.success) {
   //         expect(res.data.length).toBeGreaterThan(1);
   //         for (const page of res.data) {
-  //             expect(page.metadata.url ?? page.metadata.sourceURL).toMatch(/^https:\/\/(www\.)?firecrawl\.dev\/blog/);
+  //             expect(page.metadata.url ?? page.metadata.sourceURL).toMatch(/^https:\/\/(www\.)?webcrawl\.dev\/blog/);
   //         }
   //     }
   // }, 300000);
@@ -501,7 +501,7 @@ describe("Crawl tests", () => {
   //     if (res.success) {
   //         expect(res.data.length).toBeGreaterThan(1);
   //         for (const page of res.data) {
-  //             expect(page.metadata.url ?? page.metadata.sourceURL).not.toMatch(/^https:\/\/(www\.)?firecrawl\.dev\/blog\/.+$/);
+  //             expect(page.metadata.url ?? page.metadata.sourceURL).not.toMatch(/^https:\/\/(www\.)?webcrawl\.dev\/blog\/.+$/);
   //         }
   //     }
   // }, 300000);
@@ -690,7 +690,7 @@ describe("Crawl tests", () => {
               // Should only include pages matching the explicit includePaths
               expect(url.pathname).toMatch(/^\/blog/);
               // Should not include external links despite prompt
-              // expect(url.hostname).toMatch(/firecrawl\.dev$/); // TODO: port to new dynamic url system
+              // expect(url.hostname).toMatch(/webcrawl\.dev$/); // TODO: port to new dynamic url system
             }
           }
         },

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Exceptions;
+namespace Webcrawl\Exceptions;
 
-class AuthenticationException extends FirecrawlException
+class AuthenticationException extends WebcrawlException
 {
     public function __construct(
         string $message = 'Authentication failed. Check your API key.',

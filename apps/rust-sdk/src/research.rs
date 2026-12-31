@@ -1,11 +1,11 @@
-//! Research endpoints for Firecrawl API v2.
+//! Research endpoints for Webcrawl API v2.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashMap;
 
 use crate::client::Client;
-use crate::FirecrawlError;
+use crate::WebcrawlError;
 
 #[serde_with::skip_serializing_none]
 #[derive(Deserialize, Serialize, Debug, Default, Clone)]
@@ -354,7 +354,7 @@ impl Client {
         &self,
         query_text: impl AsRef<str>,
         options: impl Into<Option<SearchPapersOptions>>,
-    ) -> Result<SearchPapersResponse, FirecrawlError> {
+    ) -> Result<SearchPapersResponse, WebcrawlError> {
         let mut query = vec![
             ("query".to_string(), query_text.as_ref().to_string()),
             (
@@ -390,7 +390,7 @@ impl Client {
             .query(&query)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("search papers".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("search papers".to_string(), e))?;
 
         self.handle_response(response, "search papers").await
     }
@@ -398,7 +398,7 @@ impl Client {
     pub async fn inspect_paper(
         &self,
         paper_id: impl AsRef<str>,
-    ) -> Result<PaperMetadataResponse, FirecrawlError> {
+    ) -> Result<PaperMetadataResponse, WebcrawlError> {
         let response = self
             .client
             .get(self.url(&format!(
@@ -408,7 +408,7 @@ impl Client {
             .headers(self.prepare_headers(None))
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("inspect paper".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("inspect paper".to_string(), e))?;
 
         self.handle_response(response, "inspect paper").await
     }
@@ -418,7 +418,7 @@ impl Client {
         paper_id: impl AsRef<str>,
         query_text: impl AsRef<str>,
         options: impl Into<Option<ReadPaperOptions>>,
-    ) -> Result<ReadPaperResponse, FirecrawlError> {
+    ) -> Result<ReadPaperResponse, WebcrawlError> {
         let mut query = vec![
             ("query".to_string(), query_text.as_ref().to_string()),
             (
@@ -442,7 +442,7 @@ impl Client {
             .query(&query)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("read paper".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("read paper".to_string(), e))?;
 
         self.handle_response(response, "read paper").await
     }
@@ -452,7 +452,7 @@ impl Client {
         paper_id: impl AsRef<str>,
         intent: impl AsRef<str>,
         options: impl Into<Option<RelatedPapersOptions>>,
-    ) -> Result<SimilarPapersResponse, FirecrawlError> {
+    ) -> Result<SimilarPapersResponse, WebcrawlError> {
         let mut query = vec![
             ("intent".to_string(), intent.as_ref().to_string()),
             (
@@ -485,7 +485,7 @@ impl Client {
             .query(&query)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("related papers".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("related papers".to_string(), e))?;
 
         self.handle_response(response, "related papers").await
     }
@@ -496,7 +496,7 @@ impl Client {
         &self,
         protein: impl AsRef<str>,
         options: impl Into<Option<LookupProteinOptions>>,
-    ) -> Result<ProteinLookupResponse, FirecrawlError> {
+    ) -> Result<ProteinLookupResponse, WebcrawlError> {
         let mut query = vec![
             ("protein".to_string(), protein.as_ref().to_string()),
             (
@@ -515,7 +515,7 @@ impl Client {
             .query(&query)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("lookup protein".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("lookup protein".to_string(), e))?;
 
         self.handle_response(response, "lookup protein").await
     }
@@ -526,10 +526,10 @@ impl Client {
         &self,
         query_text: impl AsRef<str>,
         options: impl Into<Option<DeveloperSearchOptions>>,
-    ) -> Result<DeveloperSearchResponse, FirecrawlError> {
+    ) -> Result<DeveloperSearchResponse, WebcrawlError> {
         let query = query_text.as_ref();
         if query.trim().is_empty() {
-            return Err(FirecrawlError::Misuse("query cannot be empty".into()));
+            return Err(WebcrawlError::Misuse("query cannot be empty".into()));
         }
         let body = DeveloperSearchRequest {
             query: query.to_string(),
@@ -544,7 +544,7 @@ impl Client {
             .json(&body)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("search developer sources".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("search developer sources".to_string(), e))?;
 
         self.handle_response(response, "search developer sources")
             .await
@@ -561,7 +561,7 @@ impl Client {
         &self,
         query_text: impl AsRef<str>,
         options: impl Into<Option<SearchGitHubOptions>>,
-    ) -> Result<GitHubSearchResponse, FirecrawlError> {
+    ) -> Result<GitHubSearchResponse, WebcrawlError> {
         let mut query = vec![
             ("query".to_string(), query_text.as_ref().to_string()),
             (
@@ -582,7 +582,7 @@ impl Client {
             .query(&query)
             .send()
             .await
-            .map_err(|e| FirecrawlError::HttpError("search github".to_string(), e))?;
+            .map_err(|e| WebcrawlError::HttpError("search github".to_string(), e))?;
 
         self.handle_response(response, "search github").await
     }
@@ -799,6 +799,6 @@ mod tests {
     async fn test_developer_search_rejects_empty_query() {
         let client = Client::new_selfhosted("http://127.0.0.1:1", Some("test_key")).unwrap();
         let result = client.developer_search("   ", None).await;
-        assert!(matches!(result, Err(FirecrawlError::Misuse(_))));
+        assert!(matches!(result, Err(WebcrawlError::Misuse(_))));
     }
 }

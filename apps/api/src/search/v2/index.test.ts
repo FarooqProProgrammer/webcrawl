@@ -89,23 +89,23 @@ describe("domain filters on the SearXNG and DuckDuckGo results", () => {
   it("keeps only results on an included domain or its subdomains", async () => {
     mocks.searxngSearch.mockResolvedValue({
       web: [
-        result("https://www.firecrawl.dev/pricing"),
+        result("https://www.webcrawl.dev/pricing"),
         result("http:///go/v1/AbC123"),
-        result("https://firecrawl.dev/"),
-        result("https://notfirecrawl.dev/"),
-        result("https://example.com/firecrawl.dev"),
+        result("https://webcrawl.dev/"),
+        result("https://notwebcrawl.dev/"),
+        result("https://example.com/webcrawl.dev"),
       ],
     });
 
     const res = await search({
-      query: "firecrawl site:firecrawl.dev",
+      query: "webcrawl site:webcrawl.dev",
       logger,
-      includeDomains: ["firecrawl.dev"],
+      includeDomains: ["webcrawl.dev"],
     });
 
     expect(res.web?.map(r => r.url)).toEqual([
-      "https://www.firecrawl.dev/pricing",
-      "https://firecrawl.dev/",
+      "https://www.webcrawl.dev/pricing",
+      "https://webcrawl.dev/",
     ]);
     expect(mocks.ddgSearch).not.toHaveBeenCalled();
   });
@@ -114,18 +114,18 @@ describe("domain filters on the SearXNG and DuckDuckGo results", () => {
     mocks.searxngSearch.mockResolvedValue({
       web: [
         result("https://docs.example.com/a"),
-        result("https://firecrawl.dev/"),
+        result("https://webcrawl.dev/"),
         result("https://example.com/b"),
       ],
     });
 
     const res = await search({
-      query: "firecrawl -site:example.com",
+      query: "webcrawl -site:example.com",
       logger,
       excludeDomains: ["example.com"],
     });
 
-    expect(res.web?.map(r => r.url)).toEqual(["https://firecrawl.dev/"]);
+    expect(res.web?.map(r => r.url)).toEqual(["https://webcrawl.dev/"]);
   });
 
   it("falls back to DuckDuckGo when no SearXNG result is on an included domain", async () => {
@@ -133,26 +133,26 @@ describe("domain filters on the SearXNG and DuckDuckGo results", () => {
       web: [result("https://example.com/")],
     });
     mocks.ddgSearch.mockResolvedValue({
-      web: [result("https://example.org/"), result("https://firecrawl.dev/")],
+      web: [result("https://example.org/"), result("https://webcrawl.dev/")],
     });
 
     const res = await search({
-      query: "firecrawl site:firecrawl.dev",
+      query: "webcrawl site:webcrawl.dev",
       logger,
-      includeDomains: ["firecrawl.dev"],
+      includeDomains: ["webcrawl.dev"],
     });
 
-    expect(res.web?.map(r => r.url)).toEqual(["https://firecrawl.dev/"]);
+    expect(res.web?.map(r => r.url)).toEqual(["https://webcrawl.dev/"]);
   });
 
   it("passes every result through when no domain filter is set", async () => {
     const web = [
       result("https://example.com/"),
-      result("https://firecrawl.dev/"),
+      result("https://webcrawl.dev/"),
     ];
     mocks.searxngSearch.mockResolvedValue({ web });
 
-    const res = await search({ query: "firecrawl", logger });
+    const res = await search({ query: "webcrawl", logger });
 
     expect(res.web).toEqual(web);
   });
@@ -193,7 +193,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
       },
     ]);
 
-    const res = await search({ query: "firecrawl", logger });
+    const res = await search({ query: "webcrawl", logger });
 
     expect(res).toEqual(highResult);
     expect(high).toHaveBeenCalledTimes(1);
@@ -202,7 +202,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
     expect(mocks.searxngSearch).not.toHaveBeenCalled();
 
     high.mockResolvedValueOnce(null);
-    const fallbackRes = await search({ query: "firecrawl", logger });
+    const fallbackRes = await search({ query: "webcrawl", logger });
 
     expect(fallbackRes).toEqual(lowResult);
     expect(high).toHaveBeenCalledTimes(2);
@@ -239,7 +239,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
       safe: true,
       type: ["web", "news"],
       enterprise: ["zdr"],
-      includeDomains: ["firecrawl.dev"],
+      includeDomains: ["webcrawl.dev"],
       excludeDomains: ["example.com"],
       teamPlanClass: "contract",
     });
@@ -254,7 +254,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
         safe: true,
         type: ["web", "news"],
         enterprise: ["zdr"],
-        includeDomains: ["firecrawl.dev"],
+        includeDomains: ["webcrawl.dev"],
         excludeDomains: ["example.com"],
         teamPlanClass: "contract",
       }),
@@ -310,7 +310,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
     config.SEARXNG_ENDPOINT = "http://searxng.test";
 
     await expect(
-      search({ query: "firecrawl", logger, usOnly: true }),
+      search({ query: "webcrawl", logger, usOnly: true }),
     ).rejects.toThrow(UsOnlyUnavailableError);
     expect(mocks.searxngSearch).not.toHaveBeenCalled();
     expect(mocks.ddgSearch).not.toHaveBeenCalled();
@@ -333,7 +333,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
       },
     ]);
 
-    const res = await search({ query: "firecrawl", logger, usOnly: true });
+    const res = await search({ query: "webcrawl", logger, usOnly: true });
 
     expect(res).toEqual({});
     expect(usProvider).toHaveBeenCalledTimes(1);
@@ -352,7 +352,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
 
         await expect(
           search({
-            query: "firecrawl",
+            query: "webcrawl",
             logger,
             requestId: "req-1",
             enterprise: [mode],
@@ -369,7 +369,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
           enabledProviders: expect.any(Array),
         });
         expect(JSON.stringify(mocks.baseLoggerWarn.mock.calls)).not.toContain(
-          "firecrawl",
+          "webcrawl",
         );
         expect(other.search).not.toHaveBeenCalled();
         expect(mocks.searxngSearch).not.toHaveBeenCalled();
@@ -391,7 +391,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
       ]);
 
       const res = await search({
-        query: "firecrawl",
+        query: "webcrawl",
         logger,
         enterprise: ["zdr"],
       });
@@ -419,7 +419,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
       ]);
 
       const res = await search({
-        query: "firecrawl",
+        query: "webcrawl",
         logger,
         enterprise: ["anon"],
       });
@@ -441,7 +441,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
       ]);
 
       await expect(
-        search({ query: "firecrawl", logger, enterprise: ["zdr", "anon"] }),
+        search({ query: "webcrawl", logger, enterprise: ["zdr", "anon"] }),
       ).rejects.toThrow(SearchModeUnavailableError);
       expect(zdrOnly.search).not.toHaveBeenCalled();
       expect(anonOnly.search).not.toHaveBeenCalled();
@@ -459,7 +459,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
 
       await expect(
         search({
-          query: "firecrawl",
+          query: "webcrawl",
           logger,
           enterprise: ["zdr"],
           usOnly: true,
@@ -479,7 +479,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
         { name: "custom", searchProviders: [plain.provider] },
       ]);
 
-      await search({ query: "firecrawl", logger, enterprise: ["default"] });
+      await search({ query: "webcrawl", logger, enterprise: ["default"] });
 
       expect(plain.search).toHaveBeenCalledTimes(1);
       expect(mocks.ddgSearch).toHaveBeenCalledTimes(1);
@@ -504,7 +504,7 @@ describe("service.searchProviders dispatch in v2 search", () => {
       },
     ]);
 
-    const res = await search({ query: "firecrawl", logger });
+    const res = await search({ query: "webcrawl", logger });
 
     expect(res).toEqual({});
     expect(loggerErrorSpy).toHaveBeenCalledWith("Error in search function", {

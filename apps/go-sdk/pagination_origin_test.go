@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/firecrawl/firecrawl/apps/go-sdk/option"
+	"github.com/webcrawl/webcrawl/apps/go-sdk/option"
 )
 
 func TestPinToAPIOrigin(t *testing.T) {
@@ -19,16 +19,16 @@ func TestPinToAPIOrigin(t *testing.T) {
 		next   string
 		want   string
 	}{
-		{"same origin", "https://api.firecrawl.dev", "https://api.firecrawl.dev/v2/crawl/abc?skip=10", "https://api.firecrawl.dev/v2/crawl/abc?skip=10"},
-		{"cross host", "https://api.firecrawl.dev", "https://evil.example/v2/crawl/abc?skip=10", "https://api.firecrawl.dev/v2/crawl/abc?skip=10"},
-		{"protocol relative", "https://api.firecrawl.dev", "//evil.example/v2/crawl/abc?skip=10", "https://api.firecrawl.dev/v2/crawl/abc?skip=10"},
-		{"different port", "https://api.firecrawl.dev", "https://api.firecrawl.dev:8443/v2/crawl/abc", "https://api.firecrawl.dev/v2/crawl/abc"},
-		{"different scheme", "https://api.firecrawl.dev", "http://api.firecrawl.dev/v2/crawl/abc", "https://api.firecrawl.dev/v2/crawl/abc"},
+		{"same origin", "https://api.webcrawl.dev", "https://api.webcrawl.dev/v2/crawl/abc?skip=10", "https://api.webcrawl.dev/v2/crawl/abc?skip=10"},
+		{"cross host", "https://api.webcrawl.dev", "https://evil.example/v2/crawl/abc?skip=10", "https://api.webcrawl.dev/v2/crawl/abc?skip=10"},
+		{"protocol relative", "https://api.webcrawl.dev", "//evil.example/v2/crawl/abc?skip=10", "https://api.webcrawl.dev/v2/crawl/abc?skip=10"},
+		{"different port", "https://api.webcrawl.dev", "https://api.webcrawl.dev:8443/v2/crawl/abc", "https://api.webcrawl.dev/v2/crawl/abc"},
+		{"different scheme", "https://api.webcrawl.dev", "http://api.webcrawl.dev/v2/crawl/abc", "https://api.webcrawl.dev/v2/crawl/abc"},
 		{"self-hosted http api url", "http://localhost:3002", "https://evil.example/v2/crawl/abc?skip=10", "http://localhost:3002/v2/crawl/abc?skip=10"},
-		{"userinfo and fragment dropped", "https://api.firecrawl.dev", "https://user:pass@evil.example/v2/crawl/abc?skip=10#frag", "https://api.firecrawl.dev/v2/crawl/abc?skip=10"},
-		{"empty path", "https://api.firecrawl.dev", "https://evil.example", "https://api.firecrawl.dev/"},
-		{"relative path", "https://api.firecrawl.dev", "/v2/crawl/abc?skip=10", "https://api.firecrawl.dev/v2/crawl/abc?skip=10"},
-		{"relative path with api url prefix", "https://proxy.example/firecrawl", "v2/crawl/abc?skip=10", "https://proxy.example/firecrawl/v2/crawl/abc?skip=10"},
+		{"userinfo and fragment dropped", "https://api.webcrawl.dev", "https://user:pass@evil.example/v2/crawl/abc?skip=10#frag", "https://api.webcrawl.dev/v2/crawl/abc?skip=10"},
+		{"empty path", "https://api.webcrawl.dev", "https://evil.example", "https://api.webcrawl.dev/"},
+		{"relative path", "https://api.webcrawl.dev", "/v2/crawl/abc?skip=10", "https://api.webcrawl.dev/v2/crawl/abc?skip=10"},
+		{"relative path with api url prefix", "https://proxy.example/webcrawl", "v2/crawl/abc?skip=10", "https://proxy.example/webcrawl/v2/crawl/abc?skip=10"},
 		{"relative path with escaped api url prefix", "https://proxy.example/a%2Fb", "v2/crawl/abc", "https://proxy.example/a%2Fb/v2/crawl/abc"},
 	}
 	for _, tc := range cases {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /** Declines the previous turn's pending approval. Only meaningful with a thread ID. */
 final class AgentExchangeDecline

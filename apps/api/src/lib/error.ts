@@ -246,7 +246,7 @@ export function normalizeErrorCode(
 }
 
 // Symbol.for gives every copy of this module in a process the same symbol.
-const transportableErrorBrand = Symbol.for("firecrawl.TransportableError");
+const transportableErrorBrand = Symbol.for("webcrawl.TransportableError");
 
 export class TransportableError extends Error {
   public readonly code: ErrorCode;
@@ -676,7 +676,7 @@ export class ConcurrencyQueueTimeoutError extends TransportableError {
   ];
 
   constructor(
-    message: string = "The operation timed out while waiting for a concurrency slot to become available. This means that your requests are exhausting your concurrent browsers limit. Consider using batch endpoints which wait for concurrency slots to become available indefinitely, or consider upgrading your plan to incrase your concurrency limit at https://firecrawl.dev/pricing.",
+    message: string = "The operation timed out while waiting for a concurrency slot to become available. This means that your requests are exhausting your concurrent browsers limit. Consider using batch endpoints which wait for concurrency slots to become available indefinitely, or consider upgrading your plan to incrase your concurrency limit at https://webcrawl.dev/pricing.",
   ) {
     super("CONCURRENCY_QUEUE_TIMEOUT", message);
   }

@@ -1,4 +1,4 @@
-use firecrawl::{AgentOptions, AuditMetadata, MapOptions, ParseOptions, ScrapeOptions};
+use webcrawl::{AgentOptions, AuditMetadata, MapOptions, ParseOptions, ScrapeOptions};
 use serde::Serialize;
 
 fn assert_audit_metadata<T: Serialize>(options: T) {

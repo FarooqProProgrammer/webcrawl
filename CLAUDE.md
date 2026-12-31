@@ -1,4 +1,4 @@
-Firecrawl is a web scraper API. The directory you have access to is a monorepo:
+Webcrawl is a web scraper API. The directory you have access to is a monorepo:
  - `apps/api` has the actual API and worker code
  - `apps/*-sdk` are various SDKs
 
@@ -19,3 +19,12 @@ When making changes to the API, here are the general steps you should take:
 Keep these steps in mind while building your TODO list.
 
 Never bypass `knip` failures (e.g. with `git commit --no-verify`). If the pre-commit `knip` check fails, fix the reported unused exports/files — even if they predate your change — before committing.
+
+
+## Project Rules
+- Repository branding: `webcrawl` (`Webcrawl`, `WEBCRAWL`), renamed from `firecrawl`.
+- Never bypass `knip` pre-commit checks.
+
+## Learnings
+- **2026-12-31 (Windows `pnpm.cmd`):** PowerShell execution policy may block `pnpm.ps1`; invoke `pnpm.cmd` on Windows.
+- **2026-12-31 (Monorepo rename):** When renaming `firecrawl` -> `webcrawl` across the monorepo, skip binary/media assets (`.pdf`, `.png`, `.webp`, etc.) and use `git mv` deepest-first.

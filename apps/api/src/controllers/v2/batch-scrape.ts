@@ -185,7 +185,7 @@ export async function batchScrapeController(
   });
 
   const workContactOnly =
-    req.headers["x-firecrawl-work-contact-only"] === "true";
+    req.headers["x-webcrawl-work-contact-only"] === "true";
   const threatProtection = contextThreatProtection(ctx);
   let sc: StoredCrawl;
   if (appendTarget) {

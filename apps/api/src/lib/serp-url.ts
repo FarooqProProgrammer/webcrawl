@@ -108,7 +108,7 @@ export function detectSerpPage(url: string): SerpPage | null {
 }
 
 export function serpScrapeWarning(engine: SerpEngine): string {
-  return `This URL is a ${engine} search results page. Firecrawl's /search endpoint returns ranked results for a query without the page's ads and layout, and can scrape each result in the same call: https://docs.firecrawl.dev/features/search`;
+  return `This URL is a ${engine} search results page. Webcrawl's /search endpoint returns ranked results for a query without the page's ads and layout, and can scrape each result in the same call: https://docs.webcrawl.dev/features/search`;
 }
 
 /**

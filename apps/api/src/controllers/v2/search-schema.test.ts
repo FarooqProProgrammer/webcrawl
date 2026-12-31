@@ -212,11 +212,11 @@ describe("searchRequestSchema domain filters", () => {
   it("allows includeDomains and excludeDomains together", () => {
     const request = searchRequestSchema.parse({
       query: "docs",
-      includeDomains: ["Example.com", "firecrawl.dev"],
+      includeDomains: ["Example.com", "webcrawl.dev"],
       excludeDomains: ["blog.example.com"],
     });
 
-    expect(request.includeDomains).toEqual(["example.com", "firecrawl.dev"]);
+    expect(request.includeDomains).toEqual(["example.com", "webcrawl.dev"]);
     expect(request.excludeDomains).toEqual(["blog.example.com"]);
   });
 

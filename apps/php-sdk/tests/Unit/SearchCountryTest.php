@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-use Firecrawl\Models\SearchOptions;
+use Webcrawl\Models\SearchOptions;
 use GuzzleHttp\Psr7\Response;
 
 it('sends the search country option in the request body', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'data' => ['web' => []]])),
     ], $history);
 
-    $client->search('firecrawl', SearchOptions::with(country: 'de'));
+    $client->search('webcrawl', SearchOptions::with(country: 'de'));
 
     $body = json_decode((string) $history[0]['request']->getBody(), true);
-    expect($body['query'])->toBe('firecrawl');
+    expect($body['query'])->toBe('webcrawl');
     expect($body['country'])->toBe('de');
 });
 
 it('omits the search country option when it is unset', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'data' => ['web' => []]])),
     ], $history);
 
-    $client->search('firecrawl', SearchOptions::with(limit: 5));
+    $client->search('webcrawl', SearchOptions::with(limit: 5));
 
     $body = json_decode((string) $history[0]['request']->getBody(), true);
     expect($body['limit'])->toBe(5);

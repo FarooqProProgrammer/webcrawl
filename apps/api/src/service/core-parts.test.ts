@@ -278,7 +278,7 @@ describe("coreParts", () => {
     ]);
     expect(enabled).toHaveBeenCalledTimes(1);
 
-    const query = { query: "firecrawl", numResults: 5 };
+    const query = { query: "webcrawl", numResults: 5 };
     expect(await searxngProvider!.search(query)).toBe(searchResult);
     expect(search).toHaveBeenCalledWith(query);
     expect(

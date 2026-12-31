@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /** Whether a requested documentation source is indexed. */
 final class DeveloperSearchSourceStatus

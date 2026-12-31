@@ -223,9 +223,9 @@ pub struct BrowserPool {
   pages: Semaphore,
 }
 
-/// Find a Chromium-family browser. `FIRECRAWL_CHROME_PATH` wins.
+/// Find a Chromium-family browser. `WEBCRAWL_CHROME_PATH` wins.
 pub fn find_chrome() -> Option<PathBuf> {
-  if let Some(p) = std::env::var_os("FIRECRAWL_CHROME_PATH").map(PathBuf::from) {
+  if let Some(p) = std::env::var_os("WEBCRAWL_CHROME_PATH").map(PathBuf::from) {
     if p.exists() {
       return Some(p);
     }
@@ -283,7 +283,7 @@ impl BrowserPool {
       return Ok(());
     }
     let profile = std::env::temp_dir().join(format!(
-      "firecrawl-local-chrome-{}-{}",
+      "webcrawl-local-chrome-{}-{}",
       std::process::id(),
       uuid::Uuid::new_v4().simple()
     ));
@@ -411,7 +411,7 @@ impl BrowserPool {
       .and_then(|r| r.response.as_ref())
       .map(|resp| resp.status as u16);
 
-    let trace = std::env::var_os("FIRECRAWL_LOCAL_TRACE").is_some();
+    let trace = std::env::var_os("WEBCRAWL_LOCAL_TRACE").is_some();
     let t0 = Instant::now();
     settle(page, watch, Duration::from_secs(10), true).await;
     if trace {
@@ -430,9 +430,9 @@ impl BrowserPool {
     // only if scrolling actually made the page load or change something.
     let before_scroll = Instant::now();
     // Scrolling costs most of a second per rendered page and helped on few
-    // pages in testing, so it is opt-in: FIRECRAWL_LOCAL_SCROLL=1.
+    // pages in testing, so it is opt-in: WEBCRAWL_LOCAL_SCROLL=1.
     let scrolled =
-      std::env::var_os("FIRECRAWL_LOCAL_SCROLL").is_some() && scroll_through(page).await;
+      std::env::var_os("WEBCRAWL_LOCAL_SCROLL").is_some() && scroll_through(page).await;
     let changed = scrolled && page_changed_since(page, watch, before_scroll).await;
     if changed {
       settle(page, watch, Duration::from_millis(2500), false).await;
@@ -526,7 +526,7 @@ async fn settle(
     let pending: usize = parts.next().and_then(|n| n.parse().ok()).unwrap_or(0);
     let text_len: usize = parts.next().and_then(|n| n.parse().ok()).unwrap_or(0);
     let dom_quiet_ms: u64 = parts.next().and_then(|n| n.parse().ok()).unwrap_or(0);
-    if std::env::var_os("FIRECRAWL_LOCAL_TRACE").is_some() {
+    if std::env::var_os("WEBCRAWL_LOCAL_TRACE").is_some() {
       eprintln!(
         "[settle] {:?} state={now} net_idle={}",
         started.elapsed(),
@@ -767,7 +767,7 @@ pub fn meta_refresh_target(raw_html: &str, base: &Url) -> Option<Url> {
 fn chrome_start_error(chrome: &std::path::Path, detail: &str) -> String {
   if detail.contains("No usable sandbox") {
     return format!(
-      "Chrome at {} could not start its sandbox, which usually means a container or system policy blocks user namespaces. In Docker, run the container with a seccomp profile that allows them; the Firecrawl Local README shows one. On Ubuntu 23.10 or newer, allow user namespaces for Chrome. Firecrawl Local does not run Chrome without its sandbox.",
+      "Chrome at {} could not start its sandbox, which usually means a container or system policy blocks user namespaces. In Docker, run the container with a seccomp profile that allows them; the Webcrawl Local README shows one. On Ubuntu 23.10 or newer, allow user namespaces for Chrome. Webcrawl Local does not run Chrome without its sandbox.",
       chrome.display()
     );
   }

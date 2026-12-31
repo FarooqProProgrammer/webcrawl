@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
-/** Response from {@see \Firecrawl\Client\FirecrawlClient::developerSearch()}. */
+/** Response from {@see \Webcrawl\Client\WebcrawlClient::developerSearch()}. */
 final class DeveloperSearchResponse
 {
     /**

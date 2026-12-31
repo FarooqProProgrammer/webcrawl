@@ -30,7 +30,7 @@ const PROXY_SITE_ERROR_METRIC_CODE = "SCRAPE_SITE_ERROR_PROXY";
 const NO_ERROR_CODE = "none";
 const UNREGISTERED_ERROR_CODE = "other";
 
-const ERROR_METRIC_CODE = Symbol.for("firecrawl.httpMetrics.errorCode");
+const ERROR_METRIC_CODE = Symbol.for("webcrawl.httpMetrics.errorCode");
 
 const bodyWithCodeSchema = z.object({ code: z.string().min(1) });
 
@@ -76,7 +76,7 @@ export function getErrorMetricCode(
  */
 const UNMATCHED_ROUTE = "unmatched";
 
-const UNMATCHED_FLAG = Symbol.for("firecrawl.httpMetrics.unmatchedRoute");
+const UNMATCHED_FLAG = Symbol.for("webcrawl.httpMetrics.unmatchedRoute");
 
 const routeWithPathSchema = z.object({
   path: z.union([

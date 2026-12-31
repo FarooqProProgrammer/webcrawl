@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - apps/js-sdk/firecrawl/package.json
+      - apps/js-sdk/webcrawl/package.json
   workflow_dispatch:
 
 permissions: {}
@@ -20,7 +20,7 @@ jobs:
       version: ${{ steps.pack.outputs.version }}
     defaults:
       run:
-        working-directory: ./apps/js-sdk/firecrawl
+        working-directory: ./apps/js-sdk/webcrawl
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -43,12 +43,12 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           mkdir -p "$RUNNER_TEMP/dist"
-          npm pkg set name=firecrawl
-          npm pkg delete dependencies.firecrawl
+          npm pkg set name=webcrawl
+          npm pkg delete dependencies.webcrawl
           pnpm pack --pack-destination "$RUNNER_TEMP/dist"
-          npm pkg set name=@mendable/firecrawl-js dependencies.firecrawl=$VERSION
+          npm pkg set name=@mendable/webcrawl-js dependencies.webcrawl=$VERSION
           pnpm pack --pack-destination "$RUNNER_TEMP/dist"
-          npm pkg set name=@mendable/firecrawl
+          npm pkg set name=@mendable/webcrawl
           pnpm pack --pack-destination "$RUNNER_TEMP/dist"
           ls -l "$RUNNER_TEMP/dist"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -97,8 +97,8 @@ jobs:
         timeout-minutes: 3
         with:
           gated-job: Publish
-          version: firecrawl, @mendable/firecrawl-js and @mendable/firecrawl ${{ needs.build.outputs.version }}
-          paths: apps/js-sdk/firecrawl
+          version: webcrawl, @mendable/webcrawl-js and @mendable/webcrawl ${{ needs.build.outputs.version }}
+          paths: apps/js-sdk/webcrawl
 
   publish:
     name: Publish
@@ -125,7 +125,7 @@ jobs:
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          for name in firecrawl @mendable/firecrawl-js @mendable/firecrawl; do
+          for name in webcrawl @mendable/webcrawl-js @mendable/webcrawl; do
             file="./dist/$(echo "$name" | sed 's#^@##; s#/#-#')-$VERSION.tgz"
             if [ "$(npm view "$name@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
               echo "$name@$VERSION is already on npm; skipping"

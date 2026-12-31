@@ -1,12 +1,12 @@
-//! Firecrawl Rust SDK
+//! Webcrawl Rust SDK
 //!
-//! This SDK provides access to the Firecrawl v2 API for web scraping, crawling,
+//! This SDK provides access to the Webcrawl v2 API for web scraping, crawling,
 //! searching, mapping, batch scraping, and agent operations.
 //!
 //! # Quick Start
 //!
 //! ```no_run
-//! use firecrawl::Client;
+//! use webcrawl::Client;
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -38,7 +38,7 @@ pub use audit_metadata::*;
 pub use batch_scrape::*;
 pub use client::Client;
 pub use crawl::*;
-pub use error::{FirecrawlAPIError, FirecrawlError, RequiresAction};
+pub use error::{WebcrawlAPIError, WebcrawlError, RequiresAction};
 pub use map::*;
 pub use monitor::*;
 pub use parse::*;

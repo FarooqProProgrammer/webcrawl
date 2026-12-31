@@ -68,7 +68,7 @@ describeIf(!process.env.TEST_SUITE_SELF_HOSTED && ALLOW_TEST_SUITE_WEBSITE)(
           identity,
         );
 
-        expect(response.markdown).toContain("Firecrawl mislabeled PDF fixture");
+        expect(response.markdown).toContain("Webcrawl mislabeled PDF fixture");
         expect(response.metadata.contentType).toBe("application/pdf");
         expect(response.metadata.numPages).toBe(1);
         expect(response.metadata.statusCode).toBe(200);

@@ -3,7 +3,7 @@ import { redactAdminKey } from "./admin-auth";
 import { markRouteUnmatched } from "./http-metrics";
 
 const NOT_FOUND_DOCUMENTATION_URL =
-  "https://docs.firecrawl.dev/api-reference/introduction";
+  "https://docs.webcrawl.dev/api-reference/introduction";
 
 // Express 5 router internals. Layers expose pure matcher functions, so this
 // walk never mutates routing state.
@@ -138,7 +138,7 @@ export function notFoundHandler(
   res.status(404).json({
     success: false,
     code: "NOT_FOUND",
-    error: `${req.method} ${path} is not a Firecrawl API endpoint.`,
+    error: `${req.method} ${path} is not a Webcrawl API endpoint.`,
     documentation_url: NOT_FOUND_DOCUMENTATION_URL,
   });
 }

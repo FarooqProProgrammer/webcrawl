@@ -5,7 +5,7 @@ import { logger } from "../../../lib/logger";
 import {
   extractLinks as _extractLinks,
   extractBaseHref as _extractBaseHref,
-} from "@mendable/firecrawl-rs";
+} from "@mendable/webcrawl-rs";
 import {
   extractLinksFromMarkdown,
   extractLinksWithTextFromMarkdown,
@@ -14,7 +14,7 @@ import {
 import type { LinkWithText } from "./extractLinksFromMarkdown";
 
 function normalizeMalformedScheme(href: string): string {
-  // Match firecrawl-rs `extract_links_from_document` repair for single-slash schemes.
+  // Match webcrawl-rs `extract_links_from_document` repair for single-slash schemes.
   if (href.startsWith("http:/") && !href.startsWith("http://")) {
     return `http://${href.slice(6)}`;
   }
@@ -208,7 +208,7 @@ function extractAnchorText(root: AnyNode): string {
  *
  * Parses HTML via Cheerio (since the native `extractLinks` binding returns raw
  * href strings without anchor text) while applying the same single-slash scheme
- * repair (`http:/` / `https:/`) as `firecrawl-rs`.
+ * repair (`http:/` / `https:/`) as `webcrawl-rs`.
  */
 export function extractLinksWithText(
   html: string,

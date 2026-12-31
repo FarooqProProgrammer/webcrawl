@@ -52,9 +52,9 @@ describeIf(TEST_PRODUCTION)("Team SIEM logging config API", () => {
             tenantId: "00000000-0000-0000-0000-000000000001",
             clientId: "00000000-0000-0000-0000-000000000002",
             clientSecret: "never-return-this-value",
-            dceUrl: "https://firecrawl-test.eastus.ingest.monitor.azure.com",
+            dceUrl: "https://webcrawl-test.eastus.ingest.monitor.azure.com",
             dcrImmutableId: "dcr-00000000000000000000000000000000",
-            streamName: "Custom-FirecrawlScrapeActivity",
+            streamName: "Custom-WebcrawlScrapeActivity",
           },
         });
 
@@ -108,7 +108,7 @@ describeIf(TEST_PRODUCTION)("Team SIEM logging config API", () => {
             clientSecret: "secret",
             dceUrl: "https://example.com/collect",
             dcrImmutableId: "dcr-id",
-            streamName: "Custom-FirecrawlScrapeActivity",
+            streamName: "Custom-WebcrawlScrapeActivity",
           },
         });
 

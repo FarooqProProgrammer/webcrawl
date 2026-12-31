@@ -82,7 +82,7 @@ describe("not-found handler metric labels", () => {
         "PATCH /v2/crawl/abc-123 is not supported. Use DELETE, GET, HEAD instead.",
       allowed_methods: ["DELETE", "GET", "HEAD"],
       documentation_url:
-        "https://docs.firecrawl.dev/api-reference/introduction",
+        "https://docs.webcrawl.dev/api-reference/introduction",
     });
 
     const routes = await recordedRoutes();
@@ -109,9 +109,9 @@ describe("terminal not-found handler security headers", () => {
     expect(res.body).toEqual({
       success: false,
       code: "NOT_FOUND",
-      error: "GET /v2/nonexistent-xyz is not a Firecrawl API endpoint.",
+      error: "GET /v2/nonexistent-xyz is not a Webcrawl API endpoint.",
       documentation_url:
-        "https://docs.firecrawl.dev/api-reference/introduction",
+        "https://docs.webcrawl.dev/api-reference/introduction",
     });
   });
 
@@ -126,7 +126,7 @@ describe("terminal not-found handler security headers", () => {
       error: "GET /v2/scrape is not supported. Use POST instead.",
       allowed_methods: ["POST"],
       documentation_url:
-        "https://docs.firecrawl.dev/api-reference/introduction",
+        "https://docs.webcrawl.dev/api-reference/introduction",
     });
   });
 });

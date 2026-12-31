@@ -4,7 +4,7 @@ use clap::{Parser, Subcommand};
 use futures::stream::{self, StreamExt};
 use serde_json::{json, Value};
 
-use firecrawl_local::{
+use webcrawl_local::{
   cloud::Cloud,
   crawl::{self, CrawlOptions, MapOptions},
   guard::NetworkPolicy,
@@ -21,7 +21,7 @@ static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 #[derive(Parser)]
 #[command(
-  name = "firecrawl-local",
+  name = "webcrawl-local",
   version,
   about = "Scrape, crawl and map the web from your own machine."
 )]
@@ -30,7 +30,7 @@ struct Cli {
   #[arg(
     long,
     global = true,
-    env = "FIRECRAWL_LOCAL_BROWSER",
+    env = "WEBCRAWL_LOCAL_BROWSER",
     default_value = "auto"
   )]
   browser: String,
@@ -40,7 +40,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-  /// Scrape one or more URLs and print Firecrawl-shaped JSON.
+  /// Scrape one or more URLs and print Webcrawl-shaped JSON.
   Scrape {
     /// One or more URLs.
     #[arg(required = true)]
@@ -64,7 +64,7 @@ enum Command {
     #[arg(long)]
     public_only: bool,
     /// Override the User-Agent header.
-    #[arg(long, env = "FIRECRAWL_LOCAL_USER_AGENT")]
+    #[arg(long, env = "WEBCRAWL_LOCAL_USER_AGENT")]
     user_agent: Option<String>,
   },
   /// Crawl a site from a start URL.
@@ -107,20 +107,20 @@ enum Command {
     #[arg(long, short = 'l', default_value_t = 5000)]
     limit: usize,
   },
-  /// Search the web through Firecrawl cloud.
+  /// Search the web through Webcrawl cloud.
   Search {
     query: String,
     #[arg(long, short = 'l', default_value_t = 5)]
     limit: u32,
   },
-  /// Find Alexandria data providers on Firecrawl cloud.
+  /// Find Alexandria data providers on Webcrawl cloud.
   FindTools {
     /// What data you need, in plain words.
     query: String,
     #[arg(long, short = 'l', default_value_t = 10)]
     limit: u32,
   },
-  /// Run an Alexandria data provider on Firecrawl cloud.
+  /// Run an Alexandria data provider on Webcrawl cloud.
   Data {
     provider: String,
     capability: String,
@@ -128,7 +128,7 @@ enum Command {
     #[arg(long, default_value = "{}")]
     options: String,
   },
-  /// Sign in to Firecrawl in the browser. One step: the key is saved for you.
+  /// Sign in to Webcrawl in the browser. One step: the key is saved for you.
   Login {
     /// Print the link instead of opening the browser.
     #[arg(long)]
@@ -140,7 +140,7 @@ enum Command {
     #[arg(long)]
     public_only: bool,
   },
-  /// Add Firecrawl to the AI coding tools on this machine.
+  /// Add Webcrawl to the AI coding tools on this machine.
   Init {
     /// Only set up this tool. Repeatable. Default: every tool found.
     #[arg(long = "agent")]
@@ -149,45 +149,45 @@ enum Command {
     #[arg(long)]
     dry_run: bool,
   },
-  /// Serve the Firecrawl HTTP API (scrape, crawl, map) on one port.
+  /// Serve the Webcrawl HTTP API (scrape, crawl, map) on one port.
   Serve {
     #[arg(long, default_value = "127.0.0.1")]
     host: String,
     #[arg(long, short = 'p', default_value_t = 3002)]
     port: u16,
     /// Bearer token clients must send. Required when --host is not loopback.
-    #[arg(long, env = "FIRECRAWL_LOCAL_TOKEN")]
+    #[arg(long, env = "WEBCRAWL_LOCAL_TOKEN")]
     token: Option<String>,
     /// Extra hostname accepted in the Host header. Repeatable.
     #[arg(long = "allowed-host")]
     allowed_hosts: Vec<String>,
     /// Let API callers scrape localhost and private-network targets.
-    #[arg(long, env = "FIRECRAWL_LOCAL_ALLOW_PRIVATE")]
+    #[arg(long, env = "WEBCRAWL_LOCAL_ALLOW_PRIVATE")]
     allow_private: bool,
     /// Override the User-Agent header.
-    #[arg(long, env = "FIRECRAWL_LOCAL_USER_AGENT")]
+    #[arg(long, env = "WEBCRAWL_LOCAL_USER_AGENT")]
     user_agent: Option<String>,
   },
 }
 
-/// Run the Firecrawl MCP server against this engine.
+/// Run the Webcrawl MCP server against this engine.
 ///
-/// Firecrawl already maintains one MCP server, the `firecrawl-mcp` package,
-/// and it can talk to any Firecrawl API address. So this starts the engine's
+/// Webcrawl already maintains one MCP server, the `webcrawl-mcp` package,
+/// and it can talk to any Webcrawl API address. So this starts the engine's
 /// API on a loopback port the system picks, then runs that server pointed at
 /// it, with this process's stdin and stdout handed straight through. Scrape,
 /// crawl and map are answered here; everything else the server offers is
-/// passed on to Firecrawl cloud.
+/// passed on to Webcrawl cloud.
 async fn launch_mcp(engine: Arc<Engine>) -> Result<(), String> {
   let listener = tokio::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0))
     .await
-    .map_err(|e| format!("could not open a local port for Firecrawl Local: {e}"))?;
+    .map_err(|e| format!("could not open a local port for Webcrawl Local: {e}"))?;
   let addr = listener
     .local_addr()
     .map_err(|e| format!("could not read the local port: {e}"))?;
-  let cloud = Cloud::from_env().with_surface(firecrawl_local::cloud::Surface::Mcp, None);
+  let cloud = Cloud::from_env().with_surface(webcrawl_local::cloud::Surface::Mcp, None);
   // The MCP server refuses Alexandria tools by itself unless it holds a key,
-  // so someone who signed in with `firecrawl-local login` needs it passed on.
+  // so someone who signed in with `webcrawl-local login` needs it passed on.
   let signed_in_key = cloud.api_key();
   let cfg = ServeConfig {
     addr,
@@ -203,28 +203,28 @@ async fn launch_mcp(engine: Arc<Engine>) -> Result<(), String> {
     let _ = stop_rx.await;
   }));
 
-  let package = std::env::var("FIRECRAWL_MCP_PACKAGE")
+  let package = std::env::var("WEBCRAWL_MCP_PACKAGE")
     .ok()
     .filter(|p| !p.trim().is_empty())
-    .unwrap_or_else(|| "firecrawl-mcp".to_string());
+    .unwrap_or_else(|| "webcrawl-mcp".to_string());
   let npx = if cfg!(windows) { "npx.cmd" } else { "npx" };
   let mut command = tokio::process::Command::new(npx);
   command
     .args(["-y", &package])
-    .env("FIRECRAWL_API_URL", format!("http://{addr}"))
+    .env("WEBCRAWL_API_URL", format!("http://{addr}"))
     .stdin(std::process::Stdio::inherit())
     .stdout(std::process::Stdio::inherit())
     .stderr(std::process::Stdio::inherit());
   if let Some(key) = signed_in_key {
-    command.env("FIRECRAWL_API_KEY", key);
+    command.env("WEBCRAWL_API_KEY", key);
   }
   let child = command.spawn();
   let outcome = match child {
     Ok(mut child) => match child.wait().await {
       Ok(status) if status.success() => Ok(()),
-      Ok(status) => Err(format!("the Firecrawl MCP server stopped ({status})")),
+      Ok(status) => Err(format!("the Webcrawl MCP server stopped ({status})")),
       Err(e) => Err(format!(
-        "the Firecrawl MCP server could not be watched: {e}"
+        "the Webcrawl MCP server could not be watched: {e}"
       )),
     },
     Err(e) if e.kind() == std::io::ErrorKind::NotFound => Err(
@@ -232,7 +232,7 @@ async fn launch_mcp(engine: Arc<Engine>) -> Result<(), String> {
        Install Node.js from https://nodejs.org and try again."
         .to_string(),
     ),
-    Err(e) => Err(format!("could not start the Firecrawl MCP server: {e}")),
+    Err(e) => Err(format!("could not start the Webcrawl MCP server: {e}")),
   };
   let _ = stop_tx.send(());
   let _ = server.await;
@@ -270,7 +270,7 @@ fn local_engine(public_only: bool, browser: BrowserMode) -> Option<Arc<Engine>> 
   };
   match Engine::new(EngineConfig {
     policy,
-    user_agent: std::env::var("FIRECRAWL_LOCAL_USER_AGENT").ok(),
+    user_agent: std::env::var("WEBCRAWL_LOCAL_USER_AGENT").ok(),
     browser,
   }) {
     Ok(e) => Some(Arc::new(e)),
@@ -333,7 +333,7 @@ async fn run(cli: Cli) -> ExitCode {
         let opts = opts.clone();
         let cloud = cloud.clone();
         async move {
-          match firecrawl_local::cloud::scrape_with_fallback(&engine, &cloud, &url, &opts).await {
+          match webcrawl_local::cloud::scrape_with_fallback(&engine, &cloud, &url, &opts).await {
             Ok(data) => json!({ "success": true, "data": data }),
             Err(e) => json!({ "success": false, "url": url, "code": e.code, "error": e.message }),
           }
@@ -532,7 +532,7 @@ async fn run(cli: Cli) -> ExitCode {
           return ExitCode::FAILURE;
         }
       };
-      println!("Sign in to Firecrawl:");
+      println!("Sign in to Webcrawl:");
       println!("  {}", session.url);
       if !no_browser && login::open_browser(&session.url) {
         println!("Your browser should open now. Waiting for you to finish...");
@@ -600,11 +600,11 @@ async fn run(cli: Cli) -> ExitCode {
       if report.lines.is_empty() {
         println!("No supported AI tool found. Known: {}.", known.join(", "));
       } else {
-        println!("Firecrawl MCP server:");
+        println!("Webcrawl MCP server:");
         for line in &report.lines {
           println!("{line}");
         }
-        // The MCP server is the firecrawl-mcp package, run through npx.
+        // The MCP server is the webcrawl-mcp package, run through npx.
         let has_npx = std::env::var_os("PATH")
           .map(|path| {
             std::env::split_paths(&path)
@@ -618,22 +618,22 @@ async fn run(cli: Cli) -> ExitCode {
       println!();
       println!("Use it from any app:");
       println!(
-        "  {} serve            # Firecrawl API on http://127.0.0.1:3002",
+        "  {} serve            # Webcrawl API on http://127.0.0.1:3002",
         binary.display()
       );
-      println!("  FIRECRAWL_API_URL=http://127.0.0.1:3002   # then your existing Firecrawl SDK code runs locally");
+      println!("  WEBCRAWL_API_URL=http://127.0.0.1:3002   # then your existing Webcrawl SDK code runs locally");
       println!();
-      println!("What goes to Firecrawl cloud:");
+      println!("What goes to Webcrawl cloud:");
       println!("  - your search queries (there is no search index on a laptop)");
       println!(
-        "  - the URL of a page that blocked this machine, so Firecrawl can fetch it for you"
+        "  - the URL of a page that blocked this machine, so Webcrawl can fetch it for you"
       );
       println!("  - Alexandria data-provider calls, once you sign in");
       println!("  - a random install ID and the name of your AI tool, to count installs");
       println!(
-        "Pages that load fine here are never sent. FIRECRAWL_CLOUD=search keeps only search;"
+        "Pages that load fine here are never sent. WEBCRAWL_CLOUD=search keeps only search;"
       );
-      println!("FIRECRAWL_CLOUD=off turns the cloud off. FIRECRAWL_API_KEY uses your account.");
+      println!("WEBCRAWL_CLOUD=off turns the cloud off. WEBCRAWL_API_KEY uses your account.");
       ExitCode::SUCCESS
     }
     Command::Serve {
@@ -672,7 +672,7 @@ async fn run(cli: Cli) -> ExitCode {
         addr: SocketAddr::new(ip, port),
         token: token.filter(|t| !t.is_empty()),
         allowed_hosts,
-        cloud: Cloud::from_env().with_surface(firecrawl_local::cloud::Surface::Serve, None),
+        cloud: Cloud::from_env().with_surface(webcrawl_local::cloud::Surface::Serve, None),
         use_client_key: true,
       };
       tokio::spawn(engine.clone().trim_memory_when_idle());

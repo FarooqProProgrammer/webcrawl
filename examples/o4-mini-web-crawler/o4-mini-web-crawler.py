@@ -1,5 +1,5 @@
 import os
-from firecrawl import FirecrawlApp
+from webcrawl import WebcrawlApp
 import json
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -17,11 +17,11 @@ class Colors:
 # Load environment variables
 load_dotenv()
 
-firecrawl_api_key = os.getenv("FIRECRAWL_API_KEY")
+webcrawl_api_key = os.getenv("WEBCRAWL_API_KEY")
 openai_api_key = os.getenv("OPENAI_API_KEY")
 
-# Initialize the FirecrawlApp and OpenAI client
-app = FirecrawlApp(api_key=firecrawl_api_key)
+# Initialize the WebcrawlApp and OpenAI client
+app = WebcrawlApp(api_key=webcrawl_api_key)
 client = OpenAI(api_key=openai_api_key)
 
 # Find the page that most likely contains the objective

@@ -3,7 +3,7 @@ plugins {
     id("com.vanniktech.maven.publish") version "0.30.0"
 }
 
-group = "com.firecrawl"
+group = "com.webcrawl"
 version = "1.20.0"
 
 java {
@@ -41,12 +41,12 @@ mavenPublishing {
     publishToMavenCentral(com.vanniktech.maven.publish.SonatypeHost.CENTRAL_PORTAL)
     signAllPublications()
 
-    coordinates("com.firecrawl", "firecrawl-java", version.toString())
+    coordinates("com.webcrawl", "webcrawl-java", version.toString())
 
     pom {
-        name.set("Firecrawl Java SDK")
-        description.set("Java SDK for Firecrawl, the knowledge infrastructure to make your agents smarter. Search, scrape and interact with the web, and use Firecrawl Alexandria data providers through Agent runs.")
-        url.set("https://github.com/firecrawl/firecrawl")
+        name.set("Webcrawl Java SDK")
+        description.set("Java SDK for Webcrawl, the knowledge infrastructure to make your agents smarter. Search, scrape and interact with the web, and use Webcrawl Alexandria data providers through Agent runs.")
+        url.set("https://github.com/webcrawl/webcrawl")
 
         licenses {
             license {
@@ -57,15 +57,15 @@ mavenPublishing {
 
         developers {
             developer {
-                name.set("Firecrawl")
-                url.set("https://firecrawl.dev")
+                name.set("Webcrawl")
+                url.set("https://webcrawl.dev")
             }
         }
 
         scm {
-            url.set("https://github.com/firecrawl/firecrawl")
-            connection.set("scm:git:git://github.com/firecrawl/firecrawl.git")
-            developerConnection.set("scm:git:ssh://github.com/firecrawl/firecrawl.git")
+            url.set("https://github.com/webcrawl/webcrawl")
+            connection.set("scm:git:git://github.com/webcrawl/webcrawl.git")
+            developerConnection.set("scm:git:ssh://github.com/webcrawl/webcrawl.git")
         }
     }
 }

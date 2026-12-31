@@ -82,7 +82,7 @@ importers:
       '@dqbd/tiktoken':
         specifier: ^1.0.22
         version: 1.0.22
-      '@mendable/firecrawl-rs':
+      '@mendable/webcrawl-rs':
         specifier: workspace:*
         version: link:native
       '@opentelemetry/api':

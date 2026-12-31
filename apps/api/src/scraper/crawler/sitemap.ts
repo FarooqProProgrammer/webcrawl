@@ -7,8 +7,8 @@ import type { DataPolicy, RequestContext } from "../../service/request-context";
 import { installedService } from "../../service/service";
 import { scrapeURL } from "../scrapeURL";
 import { CostTracking } from "../../lib/cost-tracking";
-import type { SitemapProcessingResult } from "@mendable/firecrawl-rs";
-import { processSitemap } from "@mendable/firecrawl-rs";
+import type { SitemapProcessingResult } from "@mendable/webcrawl-rs";
+import { processSitemap } from "@mendable/webcrawl-rs";
 import { fetchFileToBuffer } from "../scrapeURL/engines/utils/downloadFile";
 import {
   gunzipBounded,

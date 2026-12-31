@@ -25,7 +25,7 @@ vi.mock("../../controllers/admin/metrics", () => ({
 
 const CURRENT = "current-admin-key-0001";
 const PREVIOUS = "previous-admin-key-0002";
-const COUNTER = "firecrawl_admin_path_route_requests_total";
+const COUNTER = "webcrawl_admin_path_route_requests_total";
 
 const KEYED_ROUTES: Array<["get" | "post", string]> = [
   ["get", "redis-health"],

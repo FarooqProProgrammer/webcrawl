@@ -19,7 +19,7 @@ const secretHeaders = {
   "X-Signature": "secret-value",
   "X-JWT": "secret-value",
   "Content-Type": "application/json",
-  "User-Agent": "firecrawl",
+  "User-Agent": "webcrawl",
 };
 
 function makeLogger() {
@@ -98,7 +98,7 @@ describe("redactHeaders", () => {
       "X-Signature": "[REDACTED]",
       "X-JWT": "[REDACTED]",
       "Content-Type": "application/json",
-      "User-Agent": "firecrawl",
+      "User-Agent": "webcrawl",
     });
   });
 
@@ -115,7 +115,7 @@ const secretActions = [
   {
     type: "executeJavascript",
     script: "window.token = 'secret-value'",
-    metadata: { __firecrawl_internal: true },
+    metadata: { __webcrawl_internal: true },
   },
 ];
 
@@ -146,7 +146,7 @@ describe("redactRequestBodyForLog", () => {
         {
           type: "executeJavascript",
           script: "[REDACTED]",
-          metadata: { __firecrawl_internal: true },
+          metadata: { __webcrawl_internal: true },
         },
       ],
     });
@@ -202,7 +202,7 @@ describe("robustFetch error logging", () => {
       const serialized = JSON.stringify([raw, debugSpy.mock.calls]);
       expect(serialized).not.toContain("secret-value");
       expect(params.headers?.Authorization).toBe("[REDACTED]");
-      expect(params.headers?.["User-Agent"]).toBe("firecrawl");
+      expect(params.headers?.["User-Agent"]).toBe("webcrawl");
     },
   );
 
@@ -222,7 +222,7 @@ describe("robustFetch error logging", () => {
     const serialized = JSON.stringify([raw, debugSpy.mock.calls]);
     expect(serialized).not.toContain("secret-value");
     expect(params.body?.url).toBe("https://example.com");
-    expect(params.body?.headers?.["User-Agent"]).toBe("firecrawl");
+    expect(params.body?.headers?.["User-Agent"]).toBe("webcrawl");
   });
 
   it("redacts action payloads forwarded inside the request body", async () => {

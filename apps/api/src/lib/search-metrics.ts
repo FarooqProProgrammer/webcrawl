@@ -4,7 +4,7 @@ import type { SearchV2Response } from "./entities";
 
 // Fixed labels only: never put the query, team IDs, or request options here.
 const searchProviderTotal = new Counter({
-  name: "firecrawl_search_provider_total",
+  name: "webcrawl_search_provider_total",
   help: "Search provider calls by outcome: served (answered with results), empty (answered with no results), skipped (returned null, so the next provider was tried) or error (threw)",
   labelNames: ["provider", "outcome"],
 });

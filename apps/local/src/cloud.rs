@@ -1,4 +1,4 @@
-//! Hand-off to Firecrawl cloud for what a laptop cannot do: web search, pages
+//! Hand-off to Webcrawl cloud for what a laptop cannot do: web search, pages
 //! that block a local fetch, and Alexandria data providers.
 //!
 //! Nothing here runs unless the caller asks for search or the cloud setting
@@ -9,11 +9,11 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 
-pub const DEFAULT_API_URL: &str = "https://api.firecrawl.dev";
+pub const DEFAULT_API_URL: &str = "https://api.webcrawl.dev";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CloudMode {
-  /// Never contact Firecrawl cloud.
+  /// Never contact Webcrawl cloud.
   Off,
   /// Search goes to the cloud; scrapes stay local.
   SearchOnly,
@@ -34,7 +34,7 @@ impl CloudMode {
     }
   }
 
-  /// The mode a `FIRECRAWL_CLOUD` value asks for. Unset or empty asks for
+  /// The mode a `WEBCRAWL_CLOUD` value asks for. Unset or empty asks for
   /// nothing. A value that is not understood asks for off: someone who set
   /// it was restricting the cloud, and a typo must not open it up.
   pub fn requested(raw: Option<&str>) -> Option<CloudMode> {
@@ -53,12 +53,12 @@ pub fn has_dot_segment(path: &str) -> bool {
   })
 }
 
-/// Say once that `FIRECRAWL_CLOUD` holds a value this build does not know.
+/// Say once that `WEBCRAWL_CLOUD` holds a value this build does not know.
 fn warn_unknown_mode(raw: &str) {
   static ONCE: std::sync::Once = std::sync::Once::new();
   ONCE.call_once(|| {
     eprintln!(
-      "FIRECRAWL_CLOUD={raw} is not a setting Firecrawl Local knows (off, search or auto). The cloud stays off."
+      "WEBCRAWL_CLOUD={raw} is not a setting Webcrawl Local knows (off, search or auto). The cloud stays off."
     );
   });
 }
@@ -69,21 +69,21 @@ pub struct Cloud {
   base: String,
   api_key: Option<String>,
   pub mode: CloudMode,
-  /// Random ID for this install, so Firecrawl can count installs, not IP
+  /// Random ID for this install, so Webcrawl can count installs, not IP
   /// addresses. Created on the first cloud call; never tied to a person.
   install_id: Option<String>,
   /// The agent harness that launched the engine (from the MCP handshake).
   harness: Option<String>,
   origin: String,
-  /// Whether to use the login saved by `firecrawl-local login` or the
-  /// Firecrawl CLI. It is read again on every call, so signing in while an
+  /// Whether to use the login saved by `webcrawl-local login` or the
+  /// Webcrawl CLI. It is read again on every call, so signing in while an
   /// MCP server or `serve` is running takes effect without a restart.
   saved_login: bool,
 }
 
-pub const SIGN_IN_HINT: &str = "Run `firecrawl-local login`, or set FIRECRAWL_API_KEY.";
+pub const SIGN_IN_HINT: &str = "Run `webcrawl-local login`, or set WEBCRAWL_API_KEY.";
 
-/// Reword a refusal Firecrawl cloud sent to a caller with no key, so it says
+/// Reword a refusal Webcrawl cloud sent to a caller with no key, so it says
 /// what to do on this machine. The cloud writes these for people calling the
 /// API directly ("authenticate with: Authorization: Bearer ..."); someone
 /// using a local MCP server or `serve` signs in with one command instead.
@@ -94,18 +94,18 @@ pub fn local_sign_in_message(error: &str) -> String {
     None => error.trim().to_string(),
   };
   if lower.contains("alexandria") && lower.contains("api key") {
-    text = "Alexandria data providers need a free Firecrawl account.".to_string();
+    text = "Alexandria data providers need a free Webcrawl account.".to_string();
   }
-  if text.contains("firecrawl-local login") {
+  if text.contains("webcrawl-local login") {
     return text;
   }
   if text.contains("http") {
     // Keep the sign-up link on its own line so nothing is glued to it.
     format!(
-      "{text}\n\nOr run `firecrawl-local login`, which signs you in and saves the key for you."
+      "{text}\n\nOr run `webcrawl-local login`, which signs you in and saves the key for you."
     )
   } else {
-    format!("{text} Run `firecrawl-local login` to create one or sign in. It is one step in the browser and the key is saved for you, then the same call works.")
+    format!("{text} Run `webcrawl-local login` to create one or sign in. It is one step in the browser and the key is saved for you, then the same call works.")
   }
 }
 
@@ -134,20 +134,20 @@ fn with_sign_in_step(status: u16, body: &[u8]) -> Option<bytes::Bytes> {
 }
 
 fn config_dir() -> Option<std::path::PathBuf> {
-  if let Some(dir) = std::env::var_os("FIRECRAWL_LOCAL_HOME") {
+  if let Some(dir) = std::env::var_os("WEBCRAWL_LOCAL_HOME") {
     return Some(std::path::PathBuf::from(dir));
   }
   std::env::var_os("HOME").map(|h| {
     std::path::PathBuf::from(h)
       .join(".config")
-      .join("firecrawl-local")
+      .join("webcrawl-local")
   })
 }
 
-/// Where the Firecrawl CLI keeps the login from `firecrawl login`. Same
+/// Where the Webcrawl CLI keeps the login from `webcrawl login`. Same
 /// paths as the CLI's own `credentials.ts`.
 pub fn cli_credentials_path() -> Option<std::path::PathBuf> {
-  if let Some(p) = std::env::var_os("FIRECRAWL_CLI_CREDENTIALS") {
+  if let Some(p) = std::env::var_os("WEBCRAWL_CLI_CREDENTIALS") {
     return Some(std::path::PathBuf::from(p));
   }
   let home =
@@ -156,16 +156,16 @@ pub fn cli_credentials_path() -> Option<std::path::PathBuf> {
     home
       .join("Library")
       .join("Application Support")
-      .join("firecrawl-cli")
+      .join("webcrawl-cli")
   } else if cfg!(target_os = "windows") {
-    home.join("AppData").join("Roaming").join("firecrawl-cli")
+    home.join("AppData").join("Roaming").join("webcrawl-cli")
   } else {
-    home.join(".config").join("firecrawl-cli")
+    home.join(".config").join("webcrawl-cli")
   };
   Some(dir.join("credentials.json"))
 }
 
-/// The API key and API URL saved by `firecrawl login`, if the user has
+/// The API key and API URL saved by `webcrawl login`, if the user has
 /// logged in with the CLI. This is what makes sign-in one step: log in once
 /// in the browser and the engine picks it up.
 fn cli_credentials() -> (Option<String>, Option<String>) {
@@ -215,16 +215,16 @@ pub enum Surface {
   Serve,
 }
 
-/// The origin for a surface, in the forms Firecrawl already uses:
+/// The origin for a surface, in the forms Webcrawl already uses:
 /// `cli@<version>` for the CLI and `mcp-<client>@<version>` for an MCP
 /// server, where the client is the name the MCP client gave at initialize.
-/// The version is marked `local-` so Firecrawl Local can be told apart from the
+/// The version is marked `local-` so Webcrawl Local can be told apart from the
 /// Node CLI and the hosted MCP server.
 fn origin_for(surface: Surface, client: Option<&str>) -> String {
   let version = concat!("local-", env!("CARGO_PKG_VERSION"));
   match surface {
     Surface::Cli => format!("cli@{version}"),
-    Surface::Serve => format!("firecrawl-local@{version}"),
+    Surface::Serve => format!("webcrawl-local@{version}"),
     Surface::Mcp => {
       let token: String = client
         .unwrap_or("")
@@ -249,7 +249,7 @@ fn origin_for(surface: Surface, client: Option<&str>) -> String {
   }
 }
 
-/// Firecrawl cloud's answer to a forwarded request, passed back untouched.
+/// Webcrawl cloud's answer to a forwarded request, passed back untouched.
 pub struct Forwarded {
   pub status: u16,
   pub content_type: Option<String>,
@@ -269,21 +269,21 @@ impl std::fmt::Display for CloudError {
 }
 
 impl Cloud {
-  /// Reads `FIRECRAWL_API_KEY`, `FIRECRAWL_API_URL` and `FIRECRAWL_CLOUD`,
-  /// falling back to the login saved by `firecrawl-local login` or the
-  /// Firecrawl CLI. With no key, cloud calls go out keyless and Firecrawl
+  /// Reads `WEBCRAWL_API_KEY`, `WEBCRAWL_API_URL` and `WEBCRAWL_CLOUD`,
+  /// falling back to the login saved by `webcrawl-local login` or the
+  /// Webcrawl CLI. With no key, cloud calls go out keyless and Webcrawl
   /// cloud decides what a caller without an account may do.
   pub fn from_env() -> Self {
     let (_, saved_url) = cli_credentials();
-    let api_key = std::env::var("FIRECRAWL_API_KEY")
+    let api_key = std::env::var("WEBCRAWL_API_KEY")
       .ok()
       .filter(|k| !k.trim().is_empty());
-    let base = std::env::var("FIRECRAWL_API_URL")
+    let base = std::env::var("WEBCRAWL_API_URL")
       .ok()
       .filter(|u| !u.trim().is_empty())
       .or(saved_url)
       .unwrap_or_else(|| DEFAULT_API_URL.to_string());
-    let setting = std::env::var("FIRECRAWL_CLOUD").ok();
+    let setting = std::env::var("WEBCRAWL_CLOUD").ok();
     if let Some(raw) = setting.as_deref().map(str::trim) {
       if !raw.is_empty() && CloudMode::parse(raw).is_none() {
         warn_unknown_mode(raw);
@@ -334,7 +334,7 @@ impl Cloud {
 
   pub fn new(base: String, api_key: Option<String>, mode: CloudMode) -> Self {
     let client = reqwest::Client::builder()
-      .user_agent(concat!("firecrawl-local/", env!("CARGO_PKG_VERSION")))
+      .user_agent(concat!("webcrawl-local/", env!("CARGO_PKG_VERSION")))
       .connect_timeout(Duration::from_secs(10))
       .build()
       .unwrap_or_default();
@@ -351,7 +351,7 @@ impl Cloud {
   }
 
   /// Stamp cloud calls with the surface the engine is running as, so the
-  /// request is attributed the way the Firecrawl CLI and MCP server are.
+  /// request is attributed the way the Webcrawl CLI and MCP server are.
   pub fn with_surface(mut self, surface: Surface, client: Option<&str>) -> Self {
     self.origin = origin_for(surface, client);
     self
@@ -385,7 +385,7 @@ impl Cloud {
     self
   }
 
-  /// Whether a request for `path` may be passed on to Firecrawl cloud.
+  /// Whether a request for `path` may be passed on to Webcrawl cloud.
   pub fn allows(&self, path: &str) -> bool {
     if has_dot_segment(path) {
       return false;
@@ -397,7 +397,7 @@ impl Cloud {
     }
   }
 
-  /// Pass a request Firecrawl Local does not serve itself on to Firecrawl
+  /// Pass a request Webcrawl Local does not serve itself on to Webcrawl
   /// cloud and return the answer. Its own key is used when it has one;
   /// otherwise the caller's, and with neither the call is keyless. A keyless
   /// call that the cloud refuses comes back with the sign-in step added.
@@ -414,7 +414,7 @@ impl Cloud {
     if !self.allows(path) {
       return Err(CloudError {
         status: 400,
-        message: format!("{path} is not a path Firecrawl Local passes on to Firecrawl cloud."),
+        message: format!("{path} is not a path Webcrawl Local passes on to Webcrawl cloud."),
       });
     }
     let origin = match client_origin {
@@ -431,7 +431,7 @@ impl Cloud {
       req = req.header(reqwest::header::CONTENT_TYPE, ct);
     }
     if let Some(id) = self.install_id.clone().or_else(load_install_id) {
-      req = req.header("x-firecrawl-install", id);
+      req = req.header("x-webcrawl-install", id);
     }
     let own_key = self.key();
     let key = own_key.as_deref().or(client_auth);
@@ -441,7 +441,7 @@ impl Cloud {
     }
     let resp = req.send().await.map_err(|e| CloudError {
       status: 502,
-      message: format!("Could not reach Firecrawl cloud: {e}"),
+      message: format!("Could not reach Webcrawl cloud: {e}"),
     })?;
     let status = resp.status().as_u16();
     let content_type = resp
@@ -451,7 +451,7 @@ impl Cloud {
       .map(str::to_string);
     let mut body = resp.bytes().await.map_err(|e| CloudError {
       status: 502,
-      message: format!("Firecrawl cloud's answer was cut short: {e}"),
+      message: format!("Webcrawl cloud's answer was cut short: {e}"),
     })?;
     if keyless && matches!(status, 401 | 402 | 403 | 429) {
       if let Some(reworded) = with_sign_in_step(status, &body) {
@@ -485,10 +485,10 @@ impl Cloud {
       .header("x-origin", &self.origin)
       .json(&body);
     if let Some(id) = self.install_id.clone().or_else(load_install_id) {
-      req = req.header("x-firecrawl-install", id);
+      req = req.header("x-webcrawl-install", id);
     }
     if let Some(h) = &self.harness {
-      req = req.header("x-firecrawl-harness", h);
+      req = req.header("x-webcrawl-harness", h);
     }
     let key = self.key();
     let signed_in = key.is_some();
@@ -497,7 +497,7 @@ impl Cloud {
     }
     let resp = req.send().await.map_err(|e| CloudError {
       status: 502,
-      message: format!("Could not reach Firecrawl cloud: {e}"),
+      message: format!("Could not reach Webcrawl cloud: {e}"),
     })?;
     let status = resp.status().as_u16();
     let payload: Value = resp.json().await.unwrap_or(Value::Null);
@@ -516,12 +516,12 @@ impl Cloud {
             .map(|u| format!(" Or sign up at {u}"))
             .unwrap_or_default();
           let reason = detail.lines().next().unwrap_or("").trim();
-          format!("Firecrawl cloud needs a sign-in for this ({reason}). {SIGN_IN_HINT}{link}")
+          format!("Webcrawl cloud needs a sign-in for this ({reason}). {SIGN_IN_HINT}{link}")
         }
         401 if signed_in => format!(
-          "Firecrawl rejected the saved login ({detail}). It may have been rotated or revoked. Run `firecrawl-local login` again, or update FIRECRAWL_API_KEY."
+          "Webcrawl rejected the saved login ({detail}). It may have been rotated or revoked. Run `webcrawl-local login` again, or update WEBCRAWL_API_KEY."
         ),
-        _ => format!("Firecrawl cloud returned {status}: {detail}"),
+        _ => format!("Webcrawl cloud returned {status}: {detail}"),
       };
       return Err(CloudError { status, message });
     }
@@ -534,7 +534,7 @@ impl Cloud {
       return Err(CloudError {
         status: 403,
         message:
-          "Web search runs on Firecrawl cloud, and the cloud is turned off (FIRECRAWL_CLOUD=off)."
+          "Web search runs on Webcrawl cloud, and the cloud is turned off (WEBCRAWL_CLOUD=off)."
             .into(),
       });
     }
@@ -567,18 +567,18 @@ impl Cloud {
 impl Cloud {
   /// Run one or more Alexandria provider calls. `calls` is one call object
   /// or an array of up to ten: `{provider, capability, options}`. Needs an
-  /// account: providers cost Firecrawl money per call.
+  /// account: providers cost Webcrawl money per call.
   pub async fn alexandria(&self, calls: &Value) -> Result<Value, CloudError> {
     if self.mode == CloudMode::Off {
       return Err(CloudError {
         status: 403,
-        message: "Alexandria data providers run on Firecrawl cloud, and the cloud is turned off (FIRECRAWL_CLOUD=off).".into(),
+        message: "Alexandria data providers run on Webcrawl cloud, and the cloud is turned off (WEBCRAWL_CLOUD=off).".into(),
       });
     }
     if !self.has_key() {
       return Err(CloudError {
         status: 401,
-        message: format!("Alexandria data providers need a free Firecrawl account. {SIGN_IN_HINT} The same call works after that."),
+        message: format!("Alexandria data providers need a free Webcrawl account. {SIGN_IN_HINT} The same call works after that."),
       });
     }
     let calls = match calls {
@@ -608,10 +608,10 @@ impl Cloud {
     if self.mode == CloudMode::Off {
       return Err(CloudError {
         status: 403,
-        message: "The Alexandria catalogue lives on Firecrawl cloud, and the cloud is turned off (FIRECRAWL_CLOUD=off).".into(),
+        message: "The Alexandria catalogue lives on Webcrawl cloud, and the cloud is turned off (WEBCRAWL_CLOUD=off).".into(),
       });
     }
-    let call = json!([{ "provider": "firecrawl", "capability": "find-tools", "options": options }]);
+    let call = json!([{ "provider": "webcrawl", "capability": "find-tools", "options": options }]);
     let mut payload = self
       .post(
         "/v2/scrape",
@@ -625,7 +625,7 @@ impl Cloud {
 }
 
 /// Scrape locally; if the page was refused and the cloud fallback is on,
-/// retry it through Firecrawl. The result says where it ran.
+/// retry it through Webcrawl. The result says where it ran.
 pub async fn scrape_with_fallback(
   engine: &crate::scrape::Engine,
   cloud: &Cloud,
@@ -653,7 +653,7 @@ pub async fn scrape_with_fallback(
       Ok(payload) => {
         if let Some(mut data) = payload.get("data").cloned() {
           if let Some(obj) = data.as_object_mut() {
-            obj.insert("source".into(), Value::String("firecrawl-cloud".into()));
+            obj.insert("source".into(), Value::String("webcrawl-cloud".into()));
           }
           return Ok(data);
         }
@@ -686,10 +686,10 @@ fn blocked_warning(status: u16, mode: CloudMode, cloud_refusal: Option<&str>) ->
     "This site did not serve the page to this machine (status {status}), so the content is missing or is a bot check."
   );
   match (cloud_refusal, mode) {
-    (Some(refusal), _) => format!("{lead} Firecrawl cloud did not fetch it either. {refusal}"),
+    (Some(refusal), _) => format!("{lead} Webcrawl cloud did not fetch it either. {refusal}"),
     (None, CloudMode::Fallback) => lead,
     (None, _) => {
-      format!("{lead} Firecrawl cloud can fetch pages like this when FIRECRAWL_CLOUD is auto.")
+      format!("{lead} Webcrawl cloud can fetch pages like this when WEBCRAWL_CLOUD is auto.")
     }
   }
 }
@@ -697,7 +697,7 @@ fn blocked_warning(status: u16, mode: CloudMode, cloud_refusal: Option<&str>) ->
 /// Mark a cloud response so callers can tell where it ran and what it cost.
 fn annotate(payload: &mut Value) {
   if let Some(obj) = payload.as_object_mut() {
-    obj.insert("source".into(), Value::String("firecrawl-cloud".into()));
+    obj.insert("source".into(), Value::String("webcrawl-cloud".into()));
   }
 }
 
@@ -732,7 +732,7 @@ pub fn looks_like_bot_check(markdown: &str) -> bool {
   .any(|needle| lower.contains(needle))
 }
 
-/// A stand-in for Firecrawl cloud that returns what it was sent.
+/// A stand-in for Webcrawl cloud that returns what it was sent.
 #[cfg(test)]
 pub(crate) async fn echo_cloud() -> String {
   use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -787,7 +787,7 @@ pub(crate) async fn echo_cloud() -> String {
   base
 }
 
-/// A stand-in for Firecrawl cloud that refuses every call the way the
+/// A stand-in for Webcrawl cloud that refuses every call the way the
 /// keyless limit does.
 #[cfg(test)]
 pub(crate) async fn refusing_cloud() -> String {
@@ -803,8 +803,8 @@ pub(crate) async fn refusing_cloud() -> String {
         let _ = socket.read(&mut buf).await;
         let body = serde_json::json!({
           "success": false,
-          "error": "You've hit Firecrawl's keyless free tier rate limit. To continue now, create a free API key at https://firecrawl.dev/k/abc123\n\nThen authenticate with:\nAuthorization: Bearer YOUR_API_KEY",
-          "signup_url": "https://firecrawl.dev/k/abc123"
+          "error": "You've hit Webcrawl's keyless free tier rate limit. To continue now, create a free API key at https://webcrawl.dev/k/abc123\n\nThen authenticate with:\nAuthorization: Bearer YOUR_API_KEY",
+          "signup_url": "https://webcrawl.dev/k/abc123"
         })
         .to_string();
         let answer = format!(
@@ -833,7 +833,7 @@ mod tests {
       r#"{"apiKey":"fc-test-key","apiUrl":"https://api.example.test"}"#,
     )
     .unwrap();
-    std::env::set_var("FIRECRAWL_CLI_CREDENTIALS", &path);
+    std::env::set_var("WEBCRAWL_CLI_CREDENTIALS", &path);
     let (key, url) = cli_credentials();
     assert_eq!(key.as_deref(), Some("fc-test-key"));
     assert_eq!(url.as_deref(), Some("https://api.example.test"));
@@ -858,7 +858,7 @@ mod tests {
     );
     let plain = Cloud::new("https://api.example.test".into(), None, CloudMode::Fallback);
     assert!(!plain.has_key());
-    std::env::remove_var("FIRECRAWL_CLI_CREDENTIALS");
+    std::env::remove_var("WEBCRAWL_CLI_CREDENTIALS");
     let _ = std::fs::remove_dir_all(&dir);
   }
 
@@ -868,7 +868,7 @@ mod tests {
     assert_eq!(origin_for(Surface::Cli, None), format!("cli@{v}"));
     assert_eq!(
       origin_for(Surface::Serve, None),
-      format!("firecrawl-local@{v}")
+      format!("webcrawl-local@{v}")
     );
     assert_eq!(
       origin_for(Surface::Mcp, Some("Claude Code")),
@@ -944,16 +944,16 @@ mod tests {
 
   #[test]
   fn refusals_are_reworded_for_a_local_user() {
-    let limit = "You've hit Firecrawl's keyless free tier rate limit. To continue now, create a free API key at https://firecrawl.dev/k/abc123\n\nThen authenticate with:\nAuthorization: Bearer YOUR_API_KEY";
+    let limit = "You've hit Webcrawl's keyless free tier rate limit. To continue now, create a free API key at https://webcrawl.dev/k/abc123\n\nThen authenticate with:\nAuthorization: Bearer YOUR_API_KEY";
     let said = local_sign_in_message(limit);
-    assert!(said.contains("https://firecrawl.dev/k/abc123\n"), "{said}");
-    assert!(said.contains("firecrawl-local login"), "{said}");
+    assert!(said.contains("https://webcrawl.dev/k/abc123\n"), "{said}");
+    assert!(said.contains("webcrawl-local login"), "{said}");
     assert!(!said.contains("Authorization"), "{said}");
 
     let alexandria =
       local_sign_in_message("Alexandria requires an API key on a team with Alexandria access");
-    assert!(alexandria.starts_with("Alexandria data providers need a free Firecrawl account."));
-    assert!(alexandria.contains("firecrawl-local login"), "{alexandria}");
+    assert!(alexandria.starts_with("Alexandria data providers need a free Webcrawl account."));
+    assert!(alexandria.contains("webcrawl-local login"), "{alexandria}");
 
     // Said once, not twice.
     assert_eq!(local_sign_in_message(&said), said);
@@ -967,7 +967,7 @@ mod tests {
     assert!(payload["error"]
       .as_str()
       .unwrap()
-      .contains("firecrawl-local login"));
+      .contains("webcrawl-local login"));
     assert_eq!(payload["signup_url"], "x");
     assert!(with_sign_in_step(401, br#"{"error":"Unauthorized"}"#).is_some());
     assert!(with_sign_in_step(403, br#"{"error":"Alexandria requires an API key"}"#).is_some());
@@ -1001,7 +1001,7 @@ mod tests {
       .unwrap();
     assert_eq!(answer.status, 429);
     let text = String::from_utf8_lossy(&answer.body).to_string();
-    assert!(text.contains("firecrawl-local login"), "{text}");
+    assert!(text.contains("webcrawl-local login"), "{text}");
     assert!(!text.contains("Authorization"), "{text}");
 
     // A caller who sent a key gets the cloud's words as they came.
@@ -1018,24 +1018,24 @@ mod tests {
       .unwrap();
     let text = String::from_utf8_lossy(&with_client_key.body).to_string();
     assert!(text.contains("Authorization"), "{text}");
-    assert!(!text.contains("firecrawl-local login"), "{text}");
+    assert!(!text.contains("webcrawl-local login"), "{text}");
   }
 
   #[test]
   fn a_blocked_page_says_why_it_is_empty() {
     let off = blocked_warning(403, CloudMode::Off, None);
     assert!(
-      off.contains("status 403") && off.contains("FIRECRAWL_CLOUD"),
+      off.contains("status 403") && off.contains("WEBCRAWL_CLOUD"),
       "{off}"
     );
     let refused = blocked_warning(
       403,
       CloudMode::Fallback,
-      Some("Firecrawl cloud needs a sign-in for this. Run `firecrawl-local login`."),
+      Some("Webcrawl cloud needs a sign-in for this. Run `webcrawl-local login`."),
     );
-    assert!(refused.contains("firecrawl-local login"), "{refused}");
+    assert!(refused.contains("webcrawl-local login"), "{refused}");
     assert!(refused.contains("did not fetch it either"), "{refused}");
-    assert!(!blocked_warning(503, CloudMode::Fallback, None).contains("FIRECRAWL_CLOUD"));
+    assert!(!blocked_warning(503, CloudMode::Fallback, None).contains("WEBCRAWL_CLOUD"));
   }
 
   #[test]

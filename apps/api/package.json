@@ -1,5 +1,5 @@
 {
-  "name": "firecrawl-scraper-js",
+  "name": "webcrawl-scraper-js",
   "version": "1.0.0",
   "description": "",
   "main": "src/index.ts",
@@ -134,7 +134,7 @@
     "@bull-board/api": "^6.21.3",
     "@bull-board/express": "^6.21.3",
     "@dqbd/tiktoken": "^1.0.22",
-    "@mendable/firecrawl-rs": "workspace:*",
+    "@mendable/webcrawl-rs": "workspace:*",
     "@opentelemetry/api": "^1.9.1",
     "@opentelemetry/api-logs": "^0.222.0",
     "@opentelemetry/exporter-logs-otlp-proto": "^0.222.0",

@@ -36,18 +36,18 @@ jobs:
       - name: Run version check script
         id: version_check
         run: |
-          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py python ./apps/python-sdk/firecrawl firecrawl-py)
+          VERSION_INCREMENTED=$(python .github/scripts/check_version_has_incremented.py python ./apps/python-sdk/webcrawl webcrawl-py)
           echo "publish=$VERSION_INCREMENTED" >> "$GITHUB_OUTPUT"
 
-      - name: Build firecrawl-py and firecrawl
+      - name: Build webcrawl-py and webcrawl
         if: steps.version_check.outputs.publish == 'true'
         working-directory: ./apps/python-sdk
         run: |
-          python -m build --outdir "$RUNNER_TEMP/dist/firecrawl-py"
-          sed -i 's/name = "firecrawl-py"/name = "firecrawl"/g' pyproject.toml
-          sed -i 's/name="firecrawl-py"/name="firecrawl"/g' setup.py
+          python -m build --outdir "$RUNNER_TEMP/dist/webcrawl-py"
+          sed -i 's/name = "webcrawl-py"/name = "webcrawl"/g' pyproject.toml
+          sed -i 's/name="webcrawl-py"/name="webcrawl"/g' setup.py
           rm -rf build *.egg-info
-          python -m build --outdir "$RUNNER_TEMP/dist/firecrawl"
+          python -m build --outdir "$RUNNER_TEMP/dist/webcrawl"
           ls -lR "$RUNNER_TEMP/dist"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -96,13 +96,13 @@ jobs:
         id: version
         continue-on-error: true
         run: |
-          echo "version=$(sed -nE "s/^__version__ = ['\"]([^'\"]+)['\"].*/\1/p" apps/python-sdk/firecrawl/__init__.py)" >> "$GITHUB_OUTPUT"
+          echo "version=$(sed -nE "s/^__version__ = ['\"]([^'\"]+)['\"].*/\1/p" apps/python-sdk/webcrawl/__init__.py)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/release-summary
         continue-on-error: true
         timeout-minutes: 3
         with:
           gated-job: Publish to PyPI
-          version: firecrawl-py and firecrawl ${{ steps.version.outputs.version }}
+          version: webcrawl-py and webcrawl ${{ steps.version.outputs.version }}
           paths: apps/python-sdk
 
   publish:
@@ -122,14 +122,14 @@ jobs:
           name: python-sdk-dist
           path: dist
 
-      - name: Publish firecrawl-py
+      - name: Publish webcrawl-py
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
-          packages-dir: dist/firecrawl-py/
+          packages-dir: dist/webcrawl-py/
           attestations: true
 
-      - name: Publish firecrawl
+      - name: Publish webcrawl
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
-          packages-dir: dist/firecrawl/
+          packages-dir: dist/webcrawl/
           attestations: true

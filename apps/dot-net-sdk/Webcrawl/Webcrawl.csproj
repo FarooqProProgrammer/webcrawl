@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Webcrawl</RootNamespace>
+
+    <!-- NuGet package metadata -->
+    <PackageId>webcrawl-sdk</PackageId>
+    <Version>1.17.0</Version>
+    <Authors>Webcrawl</Authors>
+    <Company>Webcrawl</Company>
+    <Description>.NET SDK for Webcrawl, the knowledge infrastructure to make your agents smarter. Search, scrape, crawl and map the web from .NET.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/webcrawl/webcrawl</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/webcrawl/webcrawl</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>webcrawl;web-scraping;crawling;api;sdk</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Webcrawl.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="9.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>

@@ -2,7 +2,7 @@ import { load } from "cheerio";
 import type { Cheerio, CheerioAPI } from "cheerio";
 import type { AnyNode } from "domhandler";
 import { logger } from "../../../lib/logger";
-import { extractImages as _extractImages } from "@mendable/firecrawl-rs";
+import { extractImages as _extractImages } from "@mendable/webcrawl-rs";
 
 export type ImageCandidateSource =
   | "img"

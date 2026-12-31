@@ -18,7 +18,7 @@ export const DEPENDENCIES = {
   "@bull-board/api": ["not a vendor", "local queue admin UI"],
   "@bull-board/express": ["not a vendor", "local queue admin UI"],
   "@dqbd/tiktoken": ["not a vendor", "local token counting"],
-  "@mendable/firecrawl-rs": ["not a vendor", "local native helpers"],
+  "@mendable/webcrawl-rs": ["not a vendor", "local native helpers"],
   "@opentelemetry/api": ["not a vendor", "local tracing API"],
   "@opentelemetry/api-logs": ["not a vendor", "local logging API"],
   "@opentelemetry/exporter-logs-otlp-proto": [
@@ -105,7 +105,7 @@ export const HOSTS = {
     "wikimedia-enterprise",
     "login for the article API",
   ],
-  "docs.firecrawl.dev": [
+  "docs.webcrawl.dev": [
     "not a vendor",
     "documentation link in user-facing messages",
   ],
@@ -113,15 +113,15 @@ export const HOSTS = {
   "drive.google.com": ["not a vendor", "target-site URL rewriting"],
   "duckduckgo.com": ["duckduckgo", "base for resolving result redirect links"],
   "example.com": ["not a vendor", "placeholder result URL"],
-  "firecrawl.dev": ["not a vendor", "Firecrawl link in user-facing messages"],
+  "webcrawl.dev": ["not a vendor", "Webcrawl link in user-facing messages"],
   "html.duckduckgo.com": ["duckduckgo", "default search provider"],
-  "parse.firecrawl.dev": [
+  "parse.webcrawl.dev": [
     "not a vendor",
     "synthetic URL naming an uploaded file, never fetched",
   ],
-  "www.firecrawl.dev": [
+  "www.webcrawl.dev": [
     "not a vendor",
-    "Firecrawl link in user-facing messages",
+    "Webcrawl link in user-facing messages",
   ],
 } as const satisfies Reviewed;
 
@@ -139,7 +139,7 @@ export const ENV_KEYS = {
   PROXY_SERVER: ["not a vendor", "operator's proxy"],
   ADMIN_INTERNAL_HOST: ["not a vendor", "bind address of the admin server"],
   BULL_AUTH_KEY: ["not a vendor", "local queue admin UI auth"],
-  FIRECRAWL_APP_HOST: ["not a vendor", "this API's own address"],
+  WEBCRAWL_APP_HOST: ["not a vendor", "this API's own address"],
   FIRE_ENGINE_BETA_URL: [
     "not a vendor",
     "used only to match recorded test mocks",

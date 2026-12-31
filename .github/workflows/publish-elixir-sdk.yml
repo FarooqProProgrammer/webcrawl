@@ -130,7 +130,7 @@ jobs:
           Auto-generated PR to update the Elixir SDK from the latest OpenAPI spec.
 
           ## Changes
-          - Regenerated \`lib/firecrawl.ex\` from the v2 OpenAPI spec
+          - Regenerated \`lib/webcrawl.ex\` from the v2 OpenAPI spec
           - Version bumped to \`${VERSION}\`
 
           This PR was created automatically by the \`publish-elixir-sdk\` workflow.
@@ -186,7 +186,7 @@ jobs:
         continue-on-error: true
         run: |
           local=$(grep '@version' apps/elixir-sdk/mix.exs | head -1 | sed 's/.*"\(.*\)".*/\1/')
-          published=$(curl -fsS https://hex.pm/api/packages/firecrawl | jq -r '.releases[0].version // "0.0.0"')
+          published=$(curl -fsS https://hex.pm/api/packages/webcrawl | jq -r '.releases[0].version // "0.0.0"')
           newest=$(printf '%s\n%s\n' "$local" "$published" | sort -V | tail -1)
           echo "version=$local" >> "$GITHUB_OUTPUT"
           if [ "$local" != "$published" ] && [ "$newest" = "$local" ]; then publishes=true; else publishes=false; fi
@@ -196,7 +196,7 @@ jobs:
         timeout-minutes: 3
         with:
           gated-job: publish
-          version: firecrawl ${{ steps.version.outputs.version }} (hex.pm)
+          version: webcrawl ${{ steps.version.outputs.version }} (hex.pm)
           publishes: ${{ steps.version.outputs.publishes }}
           published-step: Publish to hex.pm
           paths: apps/elixir-sdk
@@ -238,7 +238,7 @@ jobs:
           echo "local_version=$LOCAL_VERSION" >> "$GITHUB_OUTPUT"
 
           # Check published version on hex.pm
-          HTTP_STATUS=$(curl -s -o /tmp/hex_response.json -w "%{http_code}" "https://hex.pm/api/packages/firecrawl")
+          HTTP_STATUS=$(curl -s -o /tmp/hex_response.json -w "%{http_code}" "https://hex.pm/api/packages/webcrawl")
           if [ "$HTTP_STATUS" = "200" ]; then
             PUBLISHED_VERSION=$(python3 -c "import sys,json; releases=json.load(open('/tmp/hex_response.json'))['releases']; print(releases[0]['version'] if releases else '0.0.0')")
           else

@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"context"
@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/firecrawl/firecrawl/apps/go-sdk/option"
+	"github.com/webcrawl/webcrawl/apps/go-sdk/option"
 )
 
 func TestScrapeReturnsErrorOnSuccessFalse(t *testing.T) {
@@ -27,9 +27,9 @@ func TestScrapeReturnsErrorOnSuccessFalse(t *testing.T) {
 	if doc != nil {
 		t.Errorf("expected nil document, got %+v", doc)
 	}
-	var fe *FirecrawlError
+	var fe *WebcrawlError
 	if !errors.As(err, &fe) {
-		t.Fatalf("expected *FirecrawlError, got %T: %v", err, err)
+		t.Fatalf("expected *WebcrawlError, got %T: %v", err, err)
 	}
 	if fe.ErrorCode != "SCRAPE_DNS_RESOLUTION_ERROR" {
 		t.Errorf("ErrorCode = %q, want SCRAPE_DNS_RESOLUTION_ERROR", fe.ErrorCode)

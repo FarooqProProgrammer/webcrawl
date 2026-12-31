@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Firecrawl\Exceptions\FirecrawlException;
-use Firecrawl\Models\DeveloperSearchOptions;
-use Firecrawl\Version;
+use Webcrawl\Exceptions\WebcrawlException;
+use Webcrawl\Models\DeveloperSearchOptions;
+use Webcrawl\Version;
 use GuzzleHttp\Psr7\Response;
 
 it('posts the query, filters and origin to the developer index', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode([
             'success' => true,
             'partial' => false,
@@ -81,7 +81,7 @@ it('posts the query, filters and origin to the developer index', function (): vo
 
 it('sends only the query and origin when no options are given', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'results' => []])),
     ], $history);
 
@@ -95,9 +95,9 @@ it('sends only the query and origin when no options are given', function (): voi
 
 it('rejects a blank query before sending a request', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([], $history);
+    $client = fakeWebcrawlClient([], $history);
 
-    expect(fn () => $client->developerSearch('   '))->toThrow(FirecrawlException::class, 'Query cannot be empty');
+    expect(fn () => $client->developerSearch('   '))->toThrow(WebcrawlException::class, 'Query cannot be empty');
     expect($history)->toHaveCount(0);
 });
 

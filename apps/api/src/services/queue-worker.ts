@@ -192,9 +192,9 @@ app.get("/liveness", (req, res) => {
   _logger.info("Liveness endpoint hit");
   if (config.IS_KUBERNETES && config.NUQ_RABBITMQ_URL) {
     // networking check for Kubernetes environments
-    const host = config.FIRECRAWL_APP_HOST;
-    const port = config.FIRECRAWL_APP_PORT;
-    const scheme = config.FIRECRAWL_APP_SCHEME;
+    const host = config.WEBCRAWL_APP_HOST;
+    const port = config.WEBCRAWL_APP_PORT;
+    const scheme = config.WEBCRAWL_APP_SCHEME;
 
     robustFetch({
       url: `${scheme}://${host}:${port}`,

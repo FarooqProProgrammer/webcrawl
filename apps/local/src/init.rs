@@ -1,9 +1,9 @@
-//! `firecrawl-local init`: add Firecrawl to every AI coding tool on this
+//! `webcrawl-local init`: add Webcrawl to every AI coding tool on this
 //! machine in one command.
 //!
 //! Each tool keeps its MCP servers in its own config file. This finds the
-//! ones that exist, backs each up, and adds a `firecrawl` entry that runs
-//! `firecrawl-local mcp`. Nothing else in the file is touched.
+//! ones that exist, backs each up, and adds a `webcrawl` entry that runs
+//! `webcrawl-local mcp`. Nothing else in the file is touched.
 
 use std::{
   fs,
@@ -101,7 +101,7 @@ pub enum Outcome {
 fn backup(path: &Path) -> Result<(), String> {
   if path.exists() {
     let mut bak = path.as_os_str().to_owned();
-    bak.push(".firecrawl-bak");
+    bak.push(".webcrawl-bak");
     fs::copy(path, PathBuf::from(bak))
       .map_err(|e| format!("could not back up {}: {e}", path.display()))?;
   }
@@ -134,12 +134,12 @@ fn merge_json(
     .as_object_mut()
     .ok_or_else(|| format!("'{key}' is not an object; left untouched"))?;
   let entry = server_entry(binary);
-  let outcome = match servers.get("firecrawl") {
+  let outcome = match servers.get("webcrawl") {
     Some(current) if *current == entry => Outcome::AlreadySet,
     Some(_) => Outcome::Updated,
     None => Outcome::Added,
   };
-  servers.insert("firecrawl".to_string(), entry);
+  servers.insert("webcrawl".to_string(), entry);
   let mut text = serde_json::to_string_pretty(&root).map_err(|e| e.to_string())?;
   text.push('\n');
   Ok((text, outcome))
@@ -149,15 +149,15 @@ fn toml_string(s: &str) -> String {
   format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
-/// Add or replace the `[mcp_servers.firecrawl]` table in Codex's config,
+/// Add or replace the `[mcp_servers.webcrawl]` table in Codex's config,
 /// leaving the rest of the file byte-for-byte as it was.
 fn merge_codex_toml(existing: Option<&str>, binary: &Path) -> (String, Outcome) {
   let block = format!(
-    "[mcp_servers.firecrawl]\ncommand = {}\nargs = [\"mcp\"]\n",
+    "[mcp_servers.webcrawl]\ncommand = {}\nargs = [\"mcp\"]\n",
     toml_string(&binary.to_string_lossy())
   );
   let text = existing.unwrap_or("");
-  let header = "[mcp_servers.firecrawl]";
+  let header = "[mcp_servers.webcrawl]";
   match text.find(header) {
     Some(start) => {
       // The table runs until the next table header or the end of the file.
@@ -269,7 +269,7 @@ mod tests {
   use super::*;
 
   fn bin() -> PathBuf {
-    PathBuf::from("/usr/local/bin/firecrawl-local")
+    PathBuf::from("/usr/local/bin/webcrawl-local")
   }
 
   #[test]
@@ -280,7 +280,7 @@ mod tests {
     let v: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(v["theme"], "dark");
     assert_eq!(v["mcpServers"]["other"]["command"], "x");
-    assert_eq!(v["mcpServers"]["firecrawl"]["args"][0], "mcp");
+    assert_eq!(v["mcpServers"]["webcrawl"]["args"][0], "mcp");
     // Key order is preserved: theme still comes first.
     assert!(text.find("theme").unwrap() < text.find("mcpServers").unwrap());
 
@@ -301,7 +301,7 @@ mod tests {
     assert_eq!(outcome, Outcome::Added);
     assert!(text.starts_with(existing));
     assert!(text.contains(
-      "[mcp_servers.firecrawl]\ncommand = \"/usr/local/bin/firecrawl-local\"\nargs = [\"mcp\"]"
+      "[mcp_servers.webcrawl]\ncommand = \"/usr/local/bin/webcrawl-local\"\nargs = [\"mcp\"]"
     ));
 
     let (again, outcome) = merge_codex_toml(Some(&text), &bin());
@@ -309,10 +309,10 @@ mod tests {
     assert_eq!(again, text);
 
     let old =
-      "[mcp_servers.firecrawl]\ncommand = \"/old/path\"\n\n[mcp_servers.other]\ncommand = \"x\"\n";
+      "[mcp_servers.webcrawl]\ncommand = \"/old/path\"\n\n[mcp_servers.other]\ncommand = \"x\"\n";
     let (replaced, outcome) = merge_codex_toml(Some(old), &bin());
     assert_eq!(outcome, Outcome::Updated);
-    assert!(replaced.contains("/usr/local/bin/firecrawl-local"));
+    assert!(replaced.contains("/usr/local/bin/webcrawl-local"));
     assert!(!replaced.contains("/old/path"));
     assert!(replaced.contains("[mcp_servers.other]\ncommand = \"x\""));
   }
@@ -340,10 +340,10 @@ mod tests {
       serde_json::from_str(&fs::read_to_string(home.join(".cursor/mcp.json")).unwrap()).unwrap();
     assert_eq!(written["mcpServers"]["a"]["command"], "b");
     assert_eq!(
-      written["mcpServers"]["firecrawl"]["command"],
-      "/usr/local/bin/firecrawl-local"
+      written["mcpServers"]["webcrawl"]["command"],
+      "/usr/local/bin/webcrawl-local"
     );
-    assert!(home.join(".cursor/mcp.json.firecrawl-bak").exists());
+    assert!(home.join(".cursor/mcp.json.webcrawl-bak").exists());
     // Tools that are not installed get no config file.
     assert!(!home.join(".codex/config.toml").exists());
     assert!(!home.join(".claude.json").exists());

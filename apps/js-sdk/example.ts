@@ -1,30 +1,30 @@
 // Placeholder v2 example (TypeScript)
-// Minimal usage of new FirecrawlClient. Replace with your API key before running.
+// Minimal usage of new WebcrawlClient. Replace with your API key before running.
 
-// import { Firecrawl } from 'firecrawl';
-import Firecrawl from './firecrawl/src/index';
+// import { Webcrawl } from 'webcrawl';
+import Webcrawl from './webcrawl/src/index';
 
 const run = async () => {
-  const apiKey = (globalThis as any).process?.env?.FIRECRAWL_API_KEY || 'fc-YOUR_API_KEY';
-  const apiUrl = (globalThis as any).process?.env?.FIRECRAWL_API_URL || 'https://api.firecrawl.dev';
-  const client = new Firecrawl({ apiKey, apiUrl });
+  const apiKey = (globalThis as any).process?.env?.WEBCRAWL_API_KEY || 'fc-YOUR_API_KEY';
+  const apiUrl = (globalThis as any).process?.env?.WEBCRAWL_API_URL || 'https://api.webcrawl.dev';
+  const client = new Webcrawl({ apiKey, apiUrl });
 
-  const doc = await client.scrape('https://docs.firecrawl.dev', { formats: ['markdown'] });
+  const doc = await client.scrape('https://docs.webcrawl.dev', { formats: ['markdown'] });
   console.log('scrape:', !!doc.markdown);
 
-  const crawl = await client.crawl('https://docs.firecrawl.dev', { limit: 3, pollInterval: 1, timeout: 120 });
+  const crawl = await client.crawl('https://docs.webcrawl.dev', { limit: 3, pollInterval: 1, timeout: 120 });
   console.log('crawl:', crawl.status, crawl.completed, '/', crawl.total);
 
   const batch = await client.batchScrape([
-    'https://docs.firecrawl.dev',
-    'https://firecrawl.dev',
+    'https://docs.webcrawl.dev',
+    'https://webcrawl.dev',
   ], { options: { formats: ['markdown'] }, pollInterval: 1, timeout: 120 });
   console.log('batch:', batch.status, batch.completed, '/', batch.total);
 
   const search = await client.search('What is the capital of France?', { limit: 5 });
   console.log('search web results:', (search.web || []).length);
 
-  const map = await client.map('https://firecrawl.dev');
+  const map = await client.map('https://webcrawl.dev');
   console.log('map links:', map.links.length);
 };
 
@@ -36,14 +36,14 @@ run().catch((e) => {
 
 // old stuff:
 
-import { Firecrawl, CrawlStatusResponse, ErrorResponse } from 'firecrawl';
+import { Webcrawl, CrawlStatusResponse, ErrorResponse } from 'webcrawl';
 
-const app = new Firecrawl({apiKey: "fc-YOUR_API_KEY"});
+const app = new Webcrawl({apiKey: "fc-YOUR_API_KEY"});
 
 const main = async () => {
 
   // Scrape a website:
-  const scrapeResult = await app.scrapeUrl('firecrawl.dev');
+  const scrapeResult = await app.scrapeUrl('webcrawl.dev');
 
   if (scrapeResult.success) {
     console.log(scrapeResult.markdown)
@@ -77,7 +77,7 @@ const main = async () => {
   }
 
   // Map a website:
-  const mapResult = await app.mapUrl('https://firecrawl.dev');
+  const mapResult = await app.mapUrl('https://webcrawl.dev');
   console.log(mapResult)
 
   // // Extract information from a website using LLM:
@@ -87,7 +87,7 @@ const main = async () => {
   //   links: z.array(z.string())
   // });
 
-  // const extractResult = await app.extractUrls(['https://firecrawl.dev'], {
+  // const extractResult = await app.extractUrls(['https://webcrawl.dev'], {
   //   prompt: "Extract the title, description, and links from the website",
   //   schema: extractSchema
   // });

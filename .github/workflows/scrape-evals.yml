@@ -39,7 +39,7 @@ jobs:
           script: |
             try {
               await github.rest.orgs.checkMembershipForUser({
-                org: 'firecrawl',
+                org: 'webcrawl',
                 username: context.actor,
               });
               return true;
@@ -80,9 +80,9 @@ jobs:
               return;
             }
             await github.rest.repos.createDispatchEvent({
-              owner: 'firecrawl',
+              owner: 'webcrawl',
               repo: 'scrape-evals',
-              event_type: 'firecrawl-pr-eval',
+              event_type: 'webcrawl-pr-eval',
               client_payload: {
                 pr_number: pr.number,
                 pr_branch: pr.head.ref,
@@ -122,7 +122,7 @@ jobs:
           script: |
             try {
               await github.rest.orgs.checkMembershipForUser({
-                org: 'firecrawl',
+                org: 'webcrawl',
                 username: context.actor,
               });
               return true;
@@ -163,9 +163,9 @@ jobs:
               return;
             }
             await github.rest.repos.createDispatchEvent({
-              owner: 'firecrawl',
+              owner: 'webcrawl',
               repo: 'scrape-evals',
-              event_type: 'firecrawl-ocr-eval',
+              event_type: 'webcrawl-ocr-eval',
               client_payload: {
                 pr_number: pr.number,
                 pr_branch: pr.head.ref,

@@ -6,7 +6,7 @@ use GuzzleHttp\Psr7\Response;
 
 it('sends the browser location option in the request body', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'id' => 'session-1'])),
     ], $history);
 
@@ -19,7 +19,7 @@ it('sends the browser location option in the request body', function (): void {
 
 it('omits the browser location option when it is unset', function (): void {
     $history = new ArrayObject();
-    $client = fakeFirecrawlClient([
+    $client = fakeWebcrawlClient([
         new Response(200, [], json_encode(['success' => true, 'id' => 'session-1'])),
     ], $history);
 

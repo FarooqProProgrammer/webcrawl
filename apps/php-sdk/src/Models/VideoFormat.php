@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
 /** Video format for supported video URLs. maxResolution caps the rendition height; omit it for best quality. */
 final class VideoFormat

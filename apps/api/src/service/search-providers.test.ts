@@ -150,7 +150,7 @@ describe("buildSearchProviderRegistry", () => {
       searxng: { owner: "override", priority: 50 },
     });
 
-    const query: SearchQuery = { query: "firecrawl", numResults: 5 };
+    const query: SearchQuery = { query: "webcrawl", numResults: 5 };
     await registry.get("searxng")?.search(query);
     expect(overrideSearch).toHaveBeenCalledWith(query);
     expect(coreSearch).not.toHaveBeenCalled();

@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"context"
@@ -40,23 +40,23 @@ func alexandriaTransportTimeout(timeout *int) time.Duration {
 
 func (c *Client) ScrapeAlexandria(ctx context.Context, calls []AlexandriaCall, opts *AlexandriaOptions) (*AlexandriaScrapeData, error) {
 	if len(calls) == 0 {
-		return nil, &FirecrawlError{Message: "at least one alexandria call is required"}
+		return nil, &WebcrawlError{Message: "at least one alexandria call is required"}
 	}
 	if len(calls) > 20 {
-		return nil, &FirecrawlError{Message: "at most 20 alexandria calls are allowed per request"}
+		return nil, &WebcrawlError{Message: "at most 20 alexandria calls are allowed per request"}
 	}
 	for i, call := range calls {
 		if strings.TrimSpace(call.Provider) == "" {
-			return nil, &FirecrawlError{Message: fmt.Sprintf("alexandria call %d: provider is required", i)}
+			return nil, &WebcrawlError{Message: fmt.Sprintf("alexandria call %d: provider is required", i)}
 		}
 		if strings.TrimSpace(call.Capability) == "" {
-			return nil, &FirecrawlError{Message: fmt.Sprintf("alexandria call %d: capability is required", i)}
+			return nil, &WebcrawlError{Message: fmt.Sprintf("alexandria call %d: capability is required", i)}
 		}
 	}
 	var timeout *int
 	if opts != nil && opts.Timeout != nil {
 		if *opts.Timeout <= 0 {
-			return nil, &FirecrawlError{Message: "timeout must be positive"}
+			return nil, &WebcrawlError{Message: "timeout must be positive"}
 		}
 		timeout = opts.Timeout
 	}
@@ -82,7 +82,7 @@ func (c *Client) ScrapeAlexandria(ctx context.Context, calls []AlexandriaCall, o
 		requestID = hex.EncodeToString(bytes[:])
 	}
 	if !regexp.MustCompile(`^[A-Za-z0-9._:-]{1,128}$`).MatchString(requestID) {
-		return nil, &FirecrawlError{Message: "invalid request ID"}
+		return nil, &WebcrawlError{Message: "invalid request ID"}
 	}
 	raw, err := c.http.post(ctx, "/v2/scrape", body, map[string]string{"x-request-id": requestID})
 	if err != nil {
@@ -100,7 +100,7 @@ func (c *Client) ScrapeAlexandria(ctx context.Context, calls []AlexandriaCall, o
 		return nil, &AlexandriaExecutionError{RequestID: requestID, Err: err}
 	}
 	if envelope.Data == nil || envelope.Data.Alexandria == nil || envelope.Data.CreditsCost == nil || *envelope.Data.CreditsCost < 0 {
-		return nil, &AlexandriaExecutionError{RequestID: requestID, Err: &FirecrawlError{Message: "invalid alexandria response"}}
+		return nil, &AlexandriaExecutionError{RequestID: requestID, Err: &WebcrawlError{Message: "invalid alexandria response"}}
 	}
 	return &AlexandriaScrapeData{
 		RequestID:   requestID,
@@ -114,7 +114,7 @@ func (c *Client) ScrapeAlexandria(ctx context.Context, calls []AlexandriaCall, o
 func (c *Client) FindTools(ctx context.Context, opts *FindToolsOptions) (*FindToolsData, error) {
 	options := map[string]interface{}{}
 	mergeOptions(options, opts)
-	result, err := c.ScrapeAlexandria(ctx, []AlexandriaCall{{Provider: "firecrawl", Capability: "find-tools", Options: options}}, nil)
+	result, err := c.ScrapeAlexandria(ctx, []AlexandriaCall{{Provider: "webcrawl", Capability: "find-tools", Options: options}}, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +122,7 @@ func (c *Client) FindTools(ctx context.Context, opts *FindToolsOptions) (*FindTo
 		return nil, &AlexandriaExecutionError{RequestID: result.RequestID, Err: err}
 	}
 	if len(result.Alexandria) != 1 {
-		return fail(&FirecrawlError{Message: "missing Find Tools result"})
+		return fail(&WebcrawlError{Message: "missing Find Tools result"})
 	}
 	item := result.Alexandria[0]
 	if item.Error != nil {
@@ -130,7 +130,7 @@ func (c *Client) FindTools(ctx context.Context, opts *FindToolsOptions) (*FindTo
 		if item.Error.Status != nil {
 			status = *item.Error.Status
 		}
-		return fail(&FirecrawlError{StatusCode: status, ErrorCode: item.Error.Code, Message: item.Error.Message})
+		return fail(&WebcrawlError{StatusCode: status, ErrorCode: item.Error.Code, Message: item.Error.Message})
 	}
 	raw, err := json.Marshal(item.Data)
 	if err != nil {

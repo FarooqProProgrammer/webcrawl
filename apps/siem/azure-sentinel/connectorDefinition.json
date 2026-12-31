@@ -1,43 +1,43 @@
 {
-  "name": "FirecrawlScrapeActivityPush",
+  "name": "WebcrawlScrapeActivityPush",
   "apiVersion": "2022-09-01-preview",
   "type": "Microsoft.SecurityInsights/dataConnectorDefinitions",
   "location": "[parameters('workspace-location')]",
   "kind": "Customizable",
   "properties": {
     "connectorUiConfig": {
-      "id": "FirecrawlScrapeActivityPush",
-      "title": "Firecrawl Scrape Activity (Push)",
-      "publisher": "Firecrawl",
-      "descriptionMarkdown": "Pushes Firecrawl scrape activity into Microsoft Sentinel through the Azure Monitor Logs Ingestion API. The customer-owned DCR normalizes native events into ASimWebSessionLogs.",
+      "id": "WebcrawlScrapeActivityPush",
+      "title": "Webcrawl Scrape Activity (Push)",
+      "publisher": "Webcrawl",
+      "descriptionMarkdown": "Pushes Webcrawl scrape activity into Microsoft Sentinel through the Azure Monitor Logs Ingestion API. The customer-owned DCR normalizes native events into ASimWebSessionLogs.",
       "graphQueries": [
         {
           "metricName": "Scrape activity",
-          "legend": "Firecrawl",
-          "baseQuery": "ASimWebSessionLogs | where EventVendor == \"Firecrawl\""
+          "legend": "Webcrawl",
+          "baseQuery": "ASimWebSessionLogs | where EventVendor == \"Webcrawl\""
         }
       ],
       "sampleQueries": [
         {
           "description": "Recent scrape activity",
-          "query": "ASimWebSessionLogs | where EventVendor == \"Firecrawl\" | sort by TimeGenerated desc"
+          "query": "ASimWebSessionLogs | where EventVendor == \"Webcrawl\" | sort by TimeGenerated desc"
         },
         {
           "description": "Blocked activity and security alerts",
-          "query": "ASimWebSessionLogs | where EventVendor == \"Firecrawl\" and DvcAction == \"Deny\" | project TimeGenerated, SrcUsername, Url, RuleName, ThreatCategory, EventSeverity"
+          "query": "ASimWebSessionLogs | where EventVendor == \"Webcrawl\" and DvcAction == \"Deny\" | project TimeGenerated, SrcUsername, Url, RuleName, ThreatCategory, EventSeverity"
         }
       ],
       "dataTypes": [
         {
           "name": "ASimWebSessionLogs",
-          "lastDataReceivedQuery": "ASimWebSessionLogs | where EventVendor == \"Firecrawl\" | summarize Time = max(TimeGenerated) | where isnotempty(Time)"
+          "lastDataReceivedQuery": "ASimWebSessionLogs | where EventVendor == \"Webcrawl\" | summarize Time = max(TimeGenerated) | where isnotempty(Time)"
         }
       ],
       "connectivityCriteria": [
         {
           "type": "IsConnectedQuery",
           "value": [
-            "ASimWebSessionLogs | where EventVendor == \"Firecrawl\" | summarize LastLogReceived = max(TimeGenerated) | project IsConnected = LastLogReceived > ago(7d)"
+            "ASimWebSessionLogs | where EventVendor == \"Webcrawl\" | summarize LastLogReceived = max(TimeGenerated) | project IsConnected = LastLogReceived > ago(7d)"
           ]
         }
       ],
@@ -77,21 +77,21 @@
             {
               "type": "Markdown",
               "parameters": {
-                "content": "The DCR transforms Firecrawl's native scrape activity schema into ASimWebSessionLogs. Review the transform before deployment because it is controlled by your workspace."
+                "content": "The DCR transforms Webcrawl's native scrape activity schema into ASimWebSessionLogs. Review the transform before deployment because it is controlled by your workspace."
               }
             },
             {
               "type": "DeployPushConnectorButton",
               "parameters": {
-                "label": "Deploy Firecrawl push connector resources",
-                "applicationDisplayName": "Firecrawl Scrape Activity Push Connector"
+                "label": "Deploy Webcrawl push connector resources",
+                "applicationDisplayName": "Webcrawl Scrape Activity Push Connector"
               }
             }
           ]
         },
         {
-          "title": "2. Configure Firecrawl",
-          "description": "Copy the generated values into the Firecrawl Enterprise Controls SIEM form.",
+          "title": "2. Configure Webcrawl",
+          "description": "Copy the generated values into the Webcrawl Enterprise Controls SIEM form.",
           "instructions": [
             {
               "type": "CopyableLabel",
@@ -132,7 +132,7 @@
               "type": "CopyableLabel",
               "parameters": {
                 "label": "Stream Name",
-                "value": "Custom-FirecrawlScrapeActivity"
+                "value": "Custom-WebcrawlScrapeActivity"
               }
             }
           ]

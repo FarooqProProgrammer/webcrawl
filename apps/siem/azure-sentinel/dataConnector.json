@@ -1,12 +1,12 @@
 {
-  "name": "FirecrawlScrapeActivityPushConnector",
+  "name": "WebcrawlScrapeActivityPushConnector",
   "apiVersion": "2024-09-01",
   "type": "Microsoft.SecurityInsights/dataConnectors",
   "kind": "Push",
   "properties": {
-    "connectorDefinitionName": "FirecrawlScrapeActivityPush",
+    "connectorDefinitionName": "WebcrawlScrapeActivityPush",
     "dcrConfig": {
-      "streamName": "Custom-FirecrawlScrapeActivity",
+      "streamName": "Custom-WebcrawlScrapeActivity",
       "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]]",
       "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]]"
     },

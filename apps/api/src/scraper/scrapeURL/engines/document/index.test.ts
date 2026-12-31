@@ -14,7 +14,7 @@ describe("convertDocument", () => {
       null,
       true,
     );
-    expect(markdown).toContain("DOCX file to test the Firecrawl");
+    expect(markdown).toContain("DOCX file to test the Webcrawl");
   });
 
   it("rejects an unrecognized document format with UnsupportedFileError", async () => {

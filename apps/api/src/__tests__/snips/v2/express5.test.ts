@@ -19,8 +19,8 @@ describe("Express 5 compatibility", () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.body).toEqual({
-      message: "Firecrawl API",
-      documentation_url: "https://docs.firecrawl.dev",
+      message: "Webcrawl API",
+      documentation_url: "https://docs.webcrawl.dev",
     });
   });
 

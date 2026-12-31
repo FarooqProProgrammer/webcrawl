@@ -17,8 +17,8 @@ export function timingSafeSecretEqual(
 type ProxySecretHeaders =
   | IncomingHttpHeaders
   | {
-      "x-firecrawl-hosted-mcp-secret"?: unknown;
-      "x-firecrawl-keyless-secret"?: unknown;
+      "x-webcrawl-hosted-mcp-secret"?: unknown;
+      "x-webcrawl-keyless-secret"?: unknown;
     };
 
 export function hasHostedMcpProxySecret(
@@ -30,11 +30,11 @@ export function hasHostedMcpProxySecret(
 ): boolean {
   return (
     timingSafeSecretEqual(
-      headers["x-firecrawl-hosted-mcp-secret"],
+      headers["x-webcrawl-hosted-mcp-secret"],
       secrets.HOSTED_MCP_PROXY_SECRET,
     ) ||
     timingSafeSecretEqual(
-      headers["x-firecrawl-keyless-secret"],
+      headers["x-webcrawl-keyless-secret"],
       secrets.KEYLESS_PROXY_SECRET,
     )
   );

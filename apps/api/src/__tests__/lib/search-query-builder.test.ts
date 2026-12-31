@@ -36,8 +36,8 @@ describe("Search Query Builder", () => {
     });
 
     it("should handle multiple simple categories", () => {
-      const result = buildSearchQuery("firecrawl", ["pdf", "research"]);
-      expect(result.query).toContain("firecrawl (");
+      const result = buildSearchQuery("webcrawl", ["pdf", "research"]);
+      expect(result.query).toContain("webcrawl (");
       expect(result.query).toContain("filetype:pdf");
       expect(result.query).toContain("site:arxiv.org");
       expect(result.query).toContain(" OR ");
@@ -108,10 +108,10 @@ describe("Search Query Builder", () => {
       // Bare `site:` operators (no wrapping parens): some search backends drop
       // a parenthesized `(site:...)` group, which would leak off-domain results.
       const result = buildSearchQuery("web scraping", undefined, {
-        includeDomains: ["firecrawl.dev", "docs.firecrawl.dev"],
+        includeDomains: ["webcrawl.dev", "docs.webcrawl.dev"],
       });
       expect(result.query).toBe(
-        "web scraping site:firecrawl.dev OR site:docs.firecrawl.dev",
+        "web scraping site:webcrawl.dev OR site:docs.webcrawl.dev",
       );
       expect(result.query).not.toContain("(");
       expect(result.categoryMap.size).toBe(0);
@@ -146,19 +146,19 @@ describe("Search Query Builder", () => {
 
     it("should combine categories with domain filters", () => {
       const result = buildSearchQuery("web scraping", ["pdf"], {
-        includeDomains: ["firecrawl.dev"],
+        includeDomains: ["webcrawl.dev"],
       });
-      expect(result.query).toBe("web scraping filetype:pdf site:firecrawl.dev");
+      expect(result.query).toBe("web scraping filetype:pdf site:webcrawl.dev");
       expect(result.categoryMap.get("__pdf__")).toBe("pdf");
     });
 
     it("should combine includeDomains and excludeDomains", () => {
       const result = buildSearchQuery("web scraping", undefined, {
-        includeDomains: ["firecrawl.dev", "example.com"],
-        excludeDomains: ["blog.firecrawl.dev"],
+        includeDomains: ["webcrawl.dev", "example.com"],
+        excludeDomains: ["blog.webcrawl.dev"],
       });
       expect(result.query).toBe(
-        "web scraping site:firecrawl.dev OR site:example.com -site:blog.firecrawl.dev",
+        "web scraping site:webcrawl.dev OR site:example.com -site:blog.webcrawl.dev",
       );
       expect(result.categoryMap.size).toBe(0);
     });

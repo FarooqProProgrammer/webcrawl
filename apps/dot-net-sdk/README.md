@@ -1,23 +1,23 @@
-# Firecrawl .NET SDK
+# Webcrawl .NET SDK
 
-[Firecrawl](https://firecrawl.dev) is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
+[Webcrawl](https://webcrawl.dev) is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In Alexandria, it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
 
-This is the .NET SDK. Use it to search, scrape, parse, crawl and map the web, and run Monitor jobs. Alexandria is available on Firecrawl Cloud.
+This is the .NET SDK. Use it to search, scrape, parse, crawl and map the web, and run Monitor jobs. Alexandria is available on Webcrawl Cloud.
 
 ## Installation
 
 ```bash
-dotnet add package firecrawl-sdk
+dotnet add package webcrawl-sdk
 ```
 
 ## Quick Start
 
 ```csharp
-using Firecrawl;
-using Firecrawl.Models;
+using Webcrawl;
+using Webcrawl.Models;
 
 // Create a client
-var client = new FirecrawlClient("fc-your-api-key");
+var client = new WebcrawlClient("fc-your-api-key");
 
 // Scrape a single page
 var doc = await client.ScrapeAsync("https://example.com",
@@ -32,24 +32,24 @@ Console.WriteLine(doc.Markdown);
 
 The API key can be provided in two ways (in order of precedence):
 
-1. Constructor parameter: `new FirecrawlClient("fc-your-api-key")`
-2. Environment variable: `FIRECRAWL_API_KEY`
+1. Constructor parameter: `new WebcrawlClient("fc-your-api-key")`
+2. Environment variable: `WEBCRAWL_API_KEY`
 
 ```csharp
 // From environment variable
-var client = new FirecrawlClient();
+var client = new WebcrawlClient();
 
 // Explicit API key
-var client = new FirecrawlClient(apiKey: "fc-your-api-key");
+var client = new WebcrawlClient(apiKey: "fc-your-api-key");
 
 // Custom API URL (for self-hosted instances)
-var client = new FirecrawlClient(
+var client = new WebcrawlClient(
     apiKey: "fc-your-api-key",
-    apiUrl: "https://your-firecrawl-instance.com");
+    apiUrl: "https://your-webcrawl-instance.com");
 
 // Custom HttpClient
 var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-var client = new FirecrawlClient(
+var client = new WebcrawlClient(
     apiKey: "fc-your-api-key",
     httpClient: httpClient);
 ```
@@ -243,10 +243,10 @@ endpoint. Parse does not support browser-rendering options like `actions`,
 `changeTracking` / `audio` / `video` formats.
 
 ```csharp
-using Firecrawl;
-using Firecrawl.Models;
+using Webcrawl;
+using Webcrawl.Models;
 
-var client = new FirecrawlClient("fc-your-api-key");
+var client = new WebcrawlClient("fc-your-api-key");
 
 // From a file on disk
 var doc = await client.ParseAsync(
@@ -301,7 +301,7 @@ foreach (var link in data.Links!)
 
 ```csharp
 // Web search
-var results = await client.SearchAsync("firecrawl web scraping",
+var results = await client.SearchAsync("webcrawl web scraping",
     new SearchOptions
     {
         Limit = 5,
@@ -343,7 +343,7 @@ Console.WriteLine($"Remaining credits: {usage.RemainingCredits}");
 ## Error Handling
 
 ```csharp
-using Firecrawl.Exceptions;
+using Webcrawl.Exceptions;
 
 try
 {
@@ -364,7 +364,7 @@ catch (JobTimeoutException ex)
     // Async job timed out
     Console.WriteLine($"Job {ex.JobId} timed out after {ex.TimeoutSeconds}s");
 }
-catch (FirecrawlException ex)
+catch (WebcrawlException ex)
 {
     // General API error
     Console.WriteLine($"Error {ex.StatusCode}: {ex.Message}");

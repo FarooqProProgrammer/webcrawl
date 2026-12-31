@@ -14,7 +14,7 @@ endobj
 5 0 obj
 << /Length 5170 >>
 stream
-BT /F1 18 Tf 72 730 Td (Firecrawl mislabeled PDF fixture) Tj ET
+BT /F1 18 Tf 72 730 Td (Webcrawl mislabeled PDF fixture) Tj ET
 BT /F1 12 Tf 72 706 Td (Served with an image content type, but the bytes are a PDF.) Tj ET
 BT /F1 9 Tf 72 680 Td (Fixture body line 01 of 44: the bytes are a PDF although the header says image/jp2.) Tj ET
 BT /F1 9 Tf 72 667 Td (Fixture body line 02 of 44: the bytes are a PDF although the header says image/jp2.) Tj ET

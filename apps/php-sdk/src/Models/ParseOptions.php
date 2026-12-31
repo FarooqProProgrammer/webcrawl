@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Firecrawl\Models;
+namespace Webcrawl\Models;
 
-use Firecrawl\Exceptions\FirecrawlException;
+use Webcrawl\Exceptions\WebcrawlException;
 
 /**
  * Options for parsing uploaded files via `/v2/parse`.
@@ -81,18 +81,18 @@ final class ParseOptions
         ?bool $checkPromptInjection = null,
     ): self {
         if ($timeout !== null && $timeout <= 0) {
-            throw new FirecrawlException('timeout must be positive');
+            throw new WebcrawlException('timeout must be positive');
         }
 
         if ($proxy !== null && $proxy !== '' && !in_array($proxy, ['auto', 'basic'], true)) {
-            throw new FirecrawlException("parse only supports proxy values 'auto' or 'basic'");
+            throw new WebcrawlException("parse only supports proxy values 'auto' or 'basic'");
         }
 
         if ($formats !== null) {
             foreach ($formats as $fmt) {
                 $type = self::extractFormatType($fmt);
                 if ($type !== null && in_array($type, self::UNSUPPORTED_FORMATS, true)) {
-                    throw new FirecrawlException('parse does not support format: ' . $type);
+                    throw new WebcrawlException('parse does not support format: ' . $type);
                 }
             }
         }

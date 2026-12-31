@@ -7,8 +7,8 @@ import type { Logger } from "winston";
 import { stat } from "node:fs/promises";
 import { HTML_TO_MARKDOWN_PATH } from "../natives";
 import { convertHTMLToMarkdownWithHttpService } from "./html-to-markdown-client";
-import { postProcessMarkdown } from "@mendable/firecrawl-rs";
-export { getInnerJson } from "@mendable/firecrawl-rs";
+import { postProcessMarkdown } from "@mendable/webcrawl-rs";
+export { getInnerJson } from "@mendable/webcrawl-rs";
 
 type KoffiBoundFunction = ReturnType<IKoffiLib["func"]>;
 

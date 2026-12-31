@@ -1,6 +1,6 @@
 # SIEM Logging for Microsoft Sentinel
 
-Deployment artifacts for sending Firecrawl scrape activity to Microsoft
+Deployment artifacts for sending Webcrawl scrape activity to Microsoft
 Sentinel through the Azure Monitor Logs Ingestion API.
 
 ## Files
@@ -16,7 +16,7 @@ Sentinel through the Azure Monitor Logs Ingestion API.
   connector gallery. Ingestion does not depend on them.
 - `sample-event.json` is a valid input-stream event.
 
-The database schema is maintained as a migration in the Firecrawl database
+The database schema is maintained as a migration in the Webcrawl database
 repository, not in this package.
 
 ## Customer setup
@@ -36,7 +36,7 @@ which only exists after the deployment.
 
    ```
    az ad sp create-for-rbac \
-     --name firecrawl-siem \
+     --name webcrawl-siem \
      --role "Monitoring Metrics Publisher" \
      --scopes <dataCollectionRuleResourceId from the deployment outputs>
    ```
@@ -102,7 +102,7 @@ Operational shape of that queue:
   in the API process, which is the same bound the queue has, applied upstream.
 
 Queue depth comes from `rabbitmq_prometheus`.
-`firecrawl_siem_logging_events_total` breaks out per-event outcomes: `queued`,
+`webcrawl_siem_logging_events_total` breaks out per-event outcomes: `queued`,
 `delivered`, `retried`, `dead_lettered`, `skipped_disabled`, `enqueue_failed`,
 `delivery_failed`, `unparseable`, `unroutable`, `dropped_oversized` and
 `dropped_producer_full`. The last three should normally be flat at zero; any of

@@ -19,9 +19,9 @@ use crate::guard::{self, Blocked, NetworkPolicy};
 pub const USER_AGENT: &str = concat!(
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 ",
   "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 ",
-  "FirecrawlLocal/",
+  "WebcrawlLocal/",
   env!("CARGO_PKG_VERSION"),
-  " (+https://firecrawl.dev/local)"
+  " (+https://webcrawl.dev/local)"
 );
 
 pub const MAX_BODY_BYTES: usize = 32 * 1024 * 1024;
@@ -139,7 +139,7 @@ impl Resolve for GuardedResolver {
         .collect();
       if allowed.is_empty() {
         let err: Box<dyn std::error::Error + Send + Sync> = Box::new(Blocked(format!(
-          "{host} does not resolve to an address Firecrawl Local may reach"
+          "{host} does not resolve to an address Webcrawl Local may reach"
         )));
         return Err(err);
       }

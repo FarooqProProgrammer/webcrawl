@@ -1,15 +1,15 @@
-//! Firecrawl API v2 client.
+//! Webcrawl API v2 client.
 
 use reqwest::Response;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use crate::error::FirecrawlError;
+use crate::error::WebcrawlError;
 
 pub(crate) const API_VERSION: &str = "/v2";
-const CLOUD_API_URL: &str = "https://api.firecrawl.dev";
+const CLOUD_API_URL: &str = "https://api.webcrawl.dev";
 
-/// Firecrawl API v2 client.
+/// Webcrawl API v2 client.
 ///
 /// This client provides access to all v2 API endpoints including scrape, crawl,
 /// search, map, batch scrape, and agent operations.
@@ -17,11 +17,11 @@ const CLOUD_API_URL: &str = "https://api.firecrawl.dev";
 /// # Example
 ///
 /// ```no_run
-/// use firecrawl::Client;
+/// use webcrawl::Client;
 ///
 /// #[tokio::main]
 /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
-///     // Create a client for the Firecrawl cloud service
+///     // Create a client for the Webcrawl cloud service
 ///     let client = Client::new("your-api-key")?;
 ///
 ///     // Or create a client for a self-hosted instance
@@ -38,11 +38,11 @@ pub struct Client {
 }
 
 impl Client {
-    /// Creates a new client for the Firecrawl cloud service.
+    /// Creates a new client for the Webcrawl cloud service.
     ///
     /// # Arguments
     ///
-    /// * `api_key` - Your Firecrawl API key.
+    /// * `api_key` - Your Webcrawl API key.
     ///
     /// # Errors
     ///
@@ -51,19 +51,19 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     ///
     /// let client = Client::new("your-api-key").unwrap();
     /// ```
-    pub fn new(api_key: impl AsRef<str>) -> Result<Self, FirecrawlError> {
+    pub fn new(api_key: impl AsRef<str>) -> Result<Self, WebcrawlError> {
         Client::new_selfhosted(CLOUD_API_URL, Some(api_key))
     }
 
-    /// Creates a new client for a self-hosted Firecrawl instance.
+    /// Creates a new client for a self-hosted Webcrawl instance.
     ///
     /// # Arguments
     ///
-    /// * `api_url` - The base URL of your Firecrawl instance.
+    /// * `api_url` - The base URL of your Webcrawl instance.
     /// * `api_key` - Optional API key (required for cloud, optional for self-hosted).
     ///
     /// # Errors
@@ -73,7 +73,7 @@ impl Client {
     /// # Example
     ///
     /// ```no_run
-    /// use firecrawl::Client;
+    /// use webcrawl::Client;
     ///
     /// // Self-hosted without authentication
     /// let client = Client::new_selfhosted("http://localhost:3000", None::<&str>).unwrap();
@@ -84,7 +84,7 @@ impl Client {
     pub fn new_selfhosted(
         api_url: impl AsRef<str>,
         api_key: Option<impl AsRef<str>>,
-    ) -> Result<Self, FirecrawlError> {
+    ) -> Result<Self, WebcrawlError> {
         // Normalize URL by trimming trailing slashes for consistent comparison
         let url = api_url.as_ref().trim_end_matches('/').to_string();
         let api_key = api_key.map(|k| k.as_ref().to_string());
@@ -143,16 +143,16 @@ impl Client {
         &self,
         response: Response,
         action: impl AsRef<str>,
-    ) -> Result<T, FirecrawlError> {
+    ) -> Result<T, WebcrawlError> {
         let (is_success, status) = (response.status().is_success(), response.status());
 
         let response = response
             .text()
             .await
-            .map_err(FirecrawlError::ResponseParseErrorText)
+            .map_err(WebcrawlError::ResponseParseErrorText)
             .and_then(|response_json| {
                 serde_json::from_str::<Value>(&response_json)
-                    .map_err(FirecrawlError::ResponseParseError)
+                    .map_err(WebcrawlError::ResponseParseError)
             })
             .and_then(|response_value| {
                 // Check for success field, or allow responses without it for status checks
@@ -162,24 +162,24 @@ impl Client {
                     || response_value.get("success").is_none()
                 {
                     serde_json::from_value::<T>(response_value)
-                        .map_err(FirecrawlError::ResponseParseError)
+                        .map_err(WebcrawlError::ResponseParseError)
                 } else {
-                    Err(FirecrawlError::APIError(
+                    Err(WebcrawlError::APIError(
                         action.as_ref().to_string(),
                         serde_json::from_value(response_value)
-                            .map_err(FirecrawlError::ResponseParseError)?,
+                            .map_err(WebcrawlError::ResponseParseError)?,
                     ))
                 }
             });
 
         match &response {
             Ok(_) => response,
-            Err(FirecrawlError::ResponseParseError(_))
-            | Err(FirecrawlError::ResponseParseErrorText(_)) => {
+            Err(WebcrawlError::ResponseParseError(_))
+            | Err(WebcrawlError::ResponseParseErrorText(_)) => {
                 if is_success {
                     response
                 } else {
-                    Err(FirecrawlError::HttpRequestFailed(
+                    Err(WebcrawlError::HttpRequestFailed(
                         action.as_ref().to_string(),
                         status.as_u16(),
                         status.as_str().to_string(),
@@ -197,18 +197,18 @@ impl Client {
 
     /// Resolves a pagination `next` URL against `api_url`, rewriting absolute and
     /// protocol-relative URLs onto the `api_url` origin so credentials never leave it.
-    pub(crate) fn pin_to_api_origin(&self, next: &str) -> Result<reqwest::Url, FirecrawlError> {
+    pub(crate) fn pin_to_api_origin(&self, next: &str) -> Result<reqwest::Url, WebcrawlError> {
         let mut pinned = reqwest::Url::parse(&format!("{}/", self.api_url))
             .ok()
             .filter(reqwest::Url::has_host)
             .ok_or_else(|| {
-                FirecrawlError::Misuse(format!(
+                WebcrawlError::Misuse(format!(
                     "api_url must be an absolute URL, got {:?}",
                     self.api_url
                 ))
             })?;
         let resolved = pinned.join(next).map_err(|e| {
-            FirecrawlError::ResponseParseError(serde::de::Error::custom(format!(
+            WebcrawlError::ResponseParseError(serde::de::Error::custom(format!(
                 "invalid pagination URL {:?}: {}",
                 next, e
             )))
@@ -271,18 +271,18 @@ mod tests {
     #[test]
     fn test_url_builder() {
         let client = Client::new("test-key").unwrap();
-        assert_eq!(client.url("/scrape"), "https://api.firecrawl.dev/v2/scrape");
+        assert_eq!(client.url("/scrape"), "https://api.webcrawl.dev/v2/scrape");
     }
 
     #[test]
     fn test_url_normalization_trailing_slash() {
         // Cloud URL with trailing slash is normalized; no API key required (keyless).
-        let client = Client::new_selfhosted("https://api.firecrawl.dev/", None::<&str>).unwrap();
-        assert_eq!(client.api_url, "https://api.firecrawl.dev");
+        let client = Client::new_selfhosted("https://api.webcrawl.dev/", None::<&str>).unwrap();
+        assert_eq!(client.api_url, "https://api.webcrawl.dev");
 
         // Should also work with an API key
-        let client = Client::new_selfhosted("https://api.firecrawl.dev/", Some("key")).unwrap();
-        assert_eq!(client.api_url, "https://api.firecrawl.dev");
+        let client = Client::new_selfhosted("https://api.webcrawl.dev/", Some("key")).unwrap();
+        assert_eq!(client.api_url, "https://api.webcrawl.dev");
 
         // Self-hosted URL normalization
         let client = Client::new_selfhosted("http://localhost:3000/", None::<&str>).unwrap();
@@ -291,12 +291,12 @@ mod tests {
 
     #[test]
     fn test_pin_to_api_origin() {
-        let client = Client::new_selfhosted("https://api.firecrawl.dev", Some("key")).unwrap();
+        let client = Client::new_selfhosted("https://api.webcrawl.dev", Some("key")).unwrap();
         let pinned = |next: &str| client.pin_to_api_origin(next).unwrap().to_string();
-        let expected = "https://api.firecrawl.dev/v2/crawl/abc?skip=10";
+        let expected = "https://api.webcrawl.dev/v2/crawl/abc?skip=10";
 
         assert_eq!(
-            pinned("https://api.firecrawl.dev/v2/crawl/abc?skip=10"),
+            pinned("https://api.webcrawl.dev/v2/crawl/abc?skip=10"),
             expected
         );
         assert_eq!(
@@ -305,11 +305,11 @@ mod tests {
         );
         assert_eq!(pinned("//evil.example/v2/crawl/abc?skip=10"), expected);
         assert_eq!(
-            pinned("https://api.firecrawl.dev:8443/v2/crawl/abc?skip=10"),
+            pinned("https://api.webcrawl.dev:8443/v2/crawl/abc?skip=10"),
             expected
         );
         assert_eq!(
-            pinned("http://api.firecrawl.dev/v2/crawl/abc?skip=10"),
+            pinned("http://api.webcrawl.dev/v2/crawl/abc?skip=10"),
             expected
         );
         assert_eq!(
@@ -317,7 +317,7 @@ mod tests {
             expected
         );
         assert_eq!(pinned("/v2/crawl/abc?skip=10"), expected);
-        assert_eq!(pinned("https://evil.example"), "https://api.firecrawl.dev/");
+        assert_eq!(pinned("https://evil.example"), "https://api.webcrawl.dev/");
     }
 
     #[test]
@@ -337,7 +337,7 @@ mod tests {
         let client = Client::new("key").unwrap();
         assert!(matches!(
             client.pin_to_api_origin("https://evil.example:99999/v2/crawl/abc"),
-            Err(FirecrawlError::ResponseParseError(_))
+            Err(WebcrawlError::ResponseParseError(_))
         ));
     }
 
@@ -346,7 +346,7 @@ mod tests {
         let client = Client::new_selfhosted("localhost:3002", None::<&str>).unwrap();
         assert!(matches!(
             client.pin_to_api_origin("https://evil.example/v2/crawl/abc"),
-            Err(FirecrawlError::Misuse(_))
+            Err(WebcrawlError::Misuse(_))
         ));
     }
 }

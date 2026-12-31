@@ -18,7 +18,7 @@ const nativeLogEntrySchema = z.union([
   nativeLogEntryFieldsSchema.extend({ timestampMs: z.number() }),
 ]);
 
-/** Matches the NativeLogEntry struct from Rust (@mendable/firecrawl-rs). */
+/** Matches the NativeLogEntry struct from Rust (@mendable/webcrawl-rs). */
 type NativeLogEntry = z.infer<typeof nativeLogEntrySchema>;
 
 const nativeLogsArraySchema = z.array(nativeLogEntrySchema);

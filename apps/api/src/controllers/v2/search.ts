@@ -331,7 +331,7 @@ async function searchControllerInner(
       planApplied: true,
       state: searchState,
     };
-    if (req.headers["x-firecrawl-work-contact-only"] === "true") {
+    if (req.headers["x-webcrawl-work-contact-only"] === "true") {
       searchContext.workContactOnly = true;
     }
 

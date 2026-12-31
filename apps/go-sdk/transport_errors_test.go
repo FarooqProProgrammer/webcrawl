@@ -1,4 +1,4 @@
-package firecrawl
+package webcrawl
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/firecrawl/firecrawl/apps/go-sdk/option"
+	"github.com/webcrawl/webcrawl/apps/go-sdk/option"
 )
 
 var errBodyTooLarge = errors.New("response body too large")
@@ -71,9 +71,9 @@ func TestScrapeBodyReadErrorIsUnwrappable(t *testing.T) {
 	if !errors.Is(err, errBodyTooLarge) {
 		t.Fatalf("expected errors.Is(err, errBodyTooLarge), got %T: %v", err, err)
 	}
-	var fe *FirecrawlError
+	var fe *WebcrawlError
 	if !errors.As(err, &fe) {
-		t.Fatalf("expected *FirecrawlError, got %T: %v", err, err)
+		t.Fatalf("expected *WebcrawlError, got %T: %v", err, err)
 	}
 	if !strings.Contains(fe.Error(), "request failed after 1 retries") {
 		t.Errorf("Error() = %q, want the existing retry message", fe.Error())
@@ -86,7 +86,7 @@ func TestScrapeBodyReadErrorIsUnwrappable(t *testing.T) {
 func TestScrapeRoundTripErrorIsUnwrappable(t *testing.T) {
 	client, err := NewClient(
 		option.WithAPIKey("fc-test"),
-		option.WithAPIURL("http://firecrawl.invalid"),
+		option.WithAPIURL("http://webcrawl.invalid"),
 		option.WithHTTPClient(&http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
 			return nil, errBodyTooLarge
 		})}),
